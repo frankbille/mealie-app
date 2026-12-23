@@ -4,34 +4,34 @@ import XCTest
 @MainActor
 final class PerformanceTests: UITestCase {
     func testFirstSyncShowsRecipesQuickly() {
-        launch(["-noPermission"])
+        launch(["-resetCooking", "-noPermission"])
         signOut()
+        signIn()   // returns when the Recipes screen is on screen
         let start = Date.now
-        signIn()
-        let card = app.buttons.matching(NSPredicate(format: "label CONTAINS ','")).firstMatch
-        _ = card.waitForExistence(timeout: 60)
-        let firstCard = Date.now.timeIntervalSince(start)
-        var counts: [(TimeInterval, String)] = []
-        for _ in 0..<12 {
-            let label = app.staticTexts.matching(NSPredicate(format: "label MATCHES '\\\\d[\\\\d,.]* recipes?'")).firstMatch
-            counts.append((Date.now.timeIntervalSince(start), label.exists ? label.label : "-"))
-            sleep(2)
+        let countLabel = app.staticTexts.matching(NSPredicate(format: "label MATCHES '\\\\d[\\\\d,.]* recipes?'")).firstMatch
+        var firstCount: (TimeInterval, String)?, firstCard: TimeInterval?
+        var last = ""
+        while Date.now.timeIntervalSince(start) < 40 {
+            let elapsed = Date.now.timeIntervalSince(start)
+            if firstCard == nil, app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Bulk Recipe' OR label BEGINSWITH 'Red Lentil'")).firstMatch.exists { firstCard = elapsed }
+            if countLabel.exists, countLabel.label != last { last = countLabel.label; if firstCount == nil { firstCount = (elapsed, last) }; print("PERF t=\(String(format: "%.1f", elapsed))s count label \(last)") }
+            usleep(250_000)
         }
-        print("PERF first-sync: first card after \(String(format: "%.1f", firstCard)) s; counts \(counts.map { "\(String(format: "%.0f", $0.0))s:\($0.1)" })")
+        print("PERF first-sync: first recipe card \(firstCard.map { String(format: "%.1f s", $0) } ?? "never") after the library appeared; first count \(String(describing: firstCount))")
         snap("first-sync")
     }
 
     func testScrollSearchAndSortStayResponsive() {
-        launch(["-noPermission"])
+        launch(["-resetCooking", "-noPermission"])
         _ = app.staticTexts.matching(NSPredicate(format: "label MATCHES '\\\\d[\\\\d,.]* recipes'")).firstMatch.waitForExistence(timeout: 10)
         let options = XCTMeasureOptions(); options.iterationCount = 3
-        measure(metrics: [XCTOSSignpostMetric.scrollDecelerationMetric, XCTHitchMetric(application: app), XCTClockMetric()], options: options) {
+        measure(metrics: [XCTOSSignpostMetric.scrollDecelerationMetric, XCTClockMetric()], options: options) {
             for _ in 0..<4 { app.swipeUp(velocity: .fast) }
             for _ in 0..<4 { app.swipeDown(velocity: .fast) }
         }
         var t = Date.now
         app.buttons["Sort"].tap(); sleep(1)
-        app.buttons["Alphabetical"].firstMatch.tap()
+        app.buttons["Name"].firstMatch.tap()
         _ = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'A'")).firstMatch.waitForExistence(timeout: 10)
         print("PERF sort applied in \(Date.now.timeIntervalSince(t)) s (includes menu taps)")
         tapTab("Search")

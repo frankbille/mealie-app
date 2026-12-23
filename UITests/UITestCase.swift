@@ -57,9 +57,13 @@ class UITestCase: XCTestCase {
     func signOut() {
         app.buttons["Settings"].firstMatch.tap()
         let out = app.buttons["Sign Out"].firstMatch
-        for _ in 0..<4 where !out.isHittable { app.swipeUp() }
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10), "settings did not open")
+        for _ in 0..<5 where !(out.exists && out.isHittable) { app.swipeUp() }
         out.tap()
-        app.sheets.buttons["Sign Out"].firstMatch.tap()
+        sleep(1)
+        let confirm = app.buttons.matching(NSPredicate(format: "label == 'Sign Out'")).allElementsBoundByIndex.reversed().first { $0.isHittable }
+        XCTAssertNotNil(confirm, "no confirmation dialog")
+        confirm?.tap()
         XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 10))
     }
 
