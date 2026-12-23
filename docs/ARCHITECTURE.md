@@ -70,6 +70,7 @@ The package's `LiveTests` are skipped unless `MEALIE_TEST_URL` is set, e.g. to t
 Pitfalls:
 
 - The UI tests need the test server, seeded and running. Remove it afterwards with `docker rm -f mealie-app-dev`.
+  If it was already running, another session is probably using it: share it, and leave it running.
 - Run one build at a time in a checkout. After one build, tests can run on two simulators at the same time.
 - `ui_test.sh` replaces earlier output with the same name. Tests can fail to start with "Busy" on a simulator that has just booted;
   restart the simulator and run again.

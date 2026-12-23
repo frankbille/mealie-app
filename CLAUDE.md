@@ -16,29 +16,40 @@ Keep that file and this one up to date in the same commit when something they de
 
 ## How to work
 
-- **Work independently.** Make implementation and design decisions yourself; they can be refactored later. Ask at the start
-  if you need something only the owner can give. In the final message, name the choices they may want to change.
+- **Work independently, all the way to a pull request.** Don't ask; make the implementation and design decisions yourself, they
+  can be refactored later. The exception is something only the owner can give, such as access: ask for that at the start.
 - **Delegate to cheaper subagents.** The owner asks for this explicitly, to save tokens: give the coding, testing and broad
-  searching to Sonnet or Haiku agents, and keep planning, review of the diff and screenshots, and merging in the main session.
+  searching to Sonnet or Haiku agents, and keep planning, review of the diff and screenshots, and the pull request in the main session.
   Do a change of a few lines directly. Give each agent exact behaviour, files, checks and its own simulator, and ask for a
   short report. Agents working at the same time need separate git worktrees (`.claude/worktrees/`, ignored by git).
 - **Verify in the running app**, not only by building: tests plus a look at the screenshots, on iPhone and iPad, in both
-  languages when text changed. See "Before finishing" below.
+  languages when text changed. See "Before opening the pull request" below.
 - **Find the cause of a failing test.** Don't call it flaky without evidence: one that looked like timing was a real bug.
-- **Only touch this folder**, and only stop programs and containers you started. Clean them up afterwards.
+- **Only touch the checkout you were started in**, and only stop programs and containers you started. Clean them up afterwards.
+  Other sessions may be working in other worktrees at the same time, on the same simulators and test server.
 - **Use simulators.** The owner's iPhone is their personal phone: install on it only if they offer it in that session.
 - **Report briefly and plainly**: what changed as seen in the app, what was tested, and what was not.
+
+## Pull requests
+
+The result of every piece of work is a pull request to `main`, tested and ready to review. The owner decides about merging.
+
+- **Describe the change itself**: what is different in the app, and what was and wasn't tested. Don't justify or defend
+  decisions; the owner takes that up in the session if they disagree.
+- **Show before and after screenshots** in the description, side by side, of every screen that looks different, so the change can
+  be judged without running the app. Take the "before" ones from `main`. `gh pr create --attach` uploads images. Use the seeded
+  test recipes, never the owner's own. Leave screenshots out when nothing visible changed.
 
 ## Git
 
 - Every commit must use the email `github@frankbille.dk`. The computer's global git email is a different one that must not end
   up here, and a new clone falls back to it. Check with `git config user.email` before the first commit; if it is wrong:
   `git config --local user.email github@frankbille.dk`.
-- Commit along the way, in sensible steps, on a branch. Merge to `main` when the work is tested and the owner wants it there.
-- Push only when asked. Never use `git push --mirror` or `--all`: local tool checkpoints (`refs/orca/`) hold the other email.
+- Commit along the way, in sensible steps. Never commit or push to `main` directly.
+- Never use `git push --mirror` or `--all`: local tool checkpoints (`refs/orca/`) hold the other email.
 - The GitHub repo is private. Still, never commit real server addresses, passwords, tokens or the owner's own recipes.
 
-## Before finishing
+## Before opening the pull request
 
 1. `swift test` in `Packages/MealieKit`.
 2. `scripts/check_strings.sh` if any text changed.
