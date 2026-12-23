@@ -8,6 +8,6 @@ let package = Package(
     dependencies: [.package(url: "https://github.com/groue/GRDB.swift", from: "7.12.0")],
     targets: [
         .target(name: "MealieKit", dependencies: [.product(name: "GRDB", package: "GRDB.swift")]),
-        .testTarget(name: "MealieKitTests", dependencies: ["MealieKit"]),
+        .testTarget(name: "MealieKitTests", dependencies: ["MealieKit"], resources: [.copy("Fixtures")]),
     ]
 )
