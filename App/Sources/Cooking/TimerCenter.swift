@@ -9,17 +9,28 @@ final class TimerCenter {
     /// Finished and not yet dismissed.
     private(set) var ringing: Set<UUID> = []
     private(set) var notificationsDenied = false
+    /// Recipe pages currently showing their own pill; the tab bar accessory hides meanwhile.
+    var pageHostsPill = 0
+
+    /// Timers worth a pill: a finished one is already in the ringing banner.
+    var pillTimers: [CookTimer] { timers.filter { !ringing.contains($0.id) } }
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let alarm = AlarmSound()
     @ObservationIgnored private var watcher: Task<Void, Never>?
     private static let key = "cooking.timers.v1"
+    /// A timer that ended longer ago than this is stale on launch: nobody is waiting for it any more.
+    static let staleAfter: TimeInterval = 15 * 60
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         if let data = defaults.data(forKey: Self.key), let saved = try? JSONDecoder().decode([CookTimer].self, from: data) {
             timers = saved
+            dropStale()
         }
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-resetCooking") { reset() }
+        #endif
         refresh()
         Task { await updateAuthorization(request: false) }
     }
@@ -35,7 +46,12 @@ final class TimerCenter {
                               duration: TimeInterval(seconds), endDate: .now.addingTimeInterval(TimeInterval(seconds)))
         timers.append(timer)
         changed()
-        Task { await updateAuthorization(request: true); schedule(timer) }
+        let id = timer.id
+        Task {
+            await updateAuthorization(request: true)
+            // Cancelled, paused or extended while the permission prompt was up: schedule what is true now.
+            if let current = timers.first(where: { $0.id == id }), current.isRunning { schedule(current) }
+        }
     }
 
     func togglePause(_ id: UUID) {
@@ -56,6 +72,18 @@ final class TimerCenter {
     }
 
     func dismissAllRinging() { ringing.forEach(dismiss) }
+
+    /// Sign-out: nothing of this account's cooking may linger.
+    func reset() {
+        let ids = timers.map(\.id.uuidString)
+        timers = []
+        ringing = []
+        alarm.stop()
+        watcher?.cancel()
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
+        defaults.removeObject(forKey: Self.key)
+        CookingProgressStore(defaults: defaults).clearAll()
+    }
 
     /// Call when the app becomes active and after any change; fires whatever has run out.
     func refresh() {
@@ -80,6 +108,15 @@ final class TimerCenter {
         if timer.isRunning { schedule(timer) } else {
             UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id.uuidString])
         }
+    }
+
+    private func dropStale() {
+        let cutoff = Date.now.addingTimeInterval(-Self.staleAfter)
+        let stale = timers.filter { $0.endDate.map { $0 < cutoff } == true }
+        guard !stale.isEmpty else { return }
+        timers.removeAll { timer in stale.contains { $0.id == timer.id } }
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: stale.map(\.id.uuidString))
+        if let data = try? JSONEncoder().encode(timers) { defaults.set(data, forKey: Self.key) }
     }
 
     private func changed() {

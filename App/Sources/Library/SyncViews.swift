@@ -64,7 +64,7 @@ struct EmptyLibraryView: View {
         } description: {
             Text(message)
         } actions: {
-            Button("Try Again") { Task { await store.sync(force: true) } }
+            Button("Retry") { Task { await store.sync(force: true) } }
                 .buttonStyle(.glassProminent)
                 .tint(Theme.accent)
         }

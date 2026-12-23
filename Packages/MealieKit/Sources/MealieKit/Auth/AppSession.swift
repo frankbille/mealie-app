@@ -43,7 +43,12 @@ public final class AppSession {
     /// Restores the stored account synchronously, so launch goes straight to recipes even offline.
     public static func live() -> AppSession {
         let support = URL.applicationSupportDirectory.appending(path: "Mealie", directoryHint: .isDirectory)
+        #if DEBUG
+        let offline = ProcessInfo.processInfo.arguments.contains("-offline")
+        return AppSession(credentials: KeychainCredentialStore(), baseDirectory: support, protocols: offline ? [OfflineProtocol.self] : [])
+        #else
         return AppSession(credentials: KeychainCredentialStore(), baseDirectory: support)
+        #endif
     }
 
     public static func preview() -> AppSession { AppSession(phase: .signedIn(.preview())) }

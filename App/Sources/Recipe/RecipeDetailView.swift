@@ -6,7 +6,7 @@ struct RecipeDetailView: View {
     let recipeID: UUID
     @Environment(RecipeStore.self) private var store
     @Environment(CookingCoordinator.self) private var coordinator
-    @Environment(TimerCenter.self) private var timers
+    @Environment(AppSession.self) private var session
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var model = RecipeModel()
     @State private var progress: CookingProgress?
@@ -35,7 +35,9 @@ struct RecipeDetailView: View {
         .scrollEdgeEffectStyle(.soft, for: .top)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }
-        .safeAreaInset(edge: .bottom, spacing: 0) { if canCook { startBar } }
+        .toolbarVisibility(sizeClass == .compact ? .hidden : .automatic, for: .tabBar)
+        .hostsTimerPill()
+        .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
         .task(id: store.summary(for: recipeID)?.updatedAt) { await model.refresh(store: store) }
         .onAppear { progress = CookingProgressStore().load(recipeID) }
         .onChange(of: coordinator.target == nil) { progress = CookingProgressStore().load(recipeID) }
@@ -108,6 +110,8 @@ struct RecipeDetailView: View {
             if let url = model.detail?.sourceURL {
                 ShareLink(item: url) { Image(systemName: "square.and.arrow.up") }
                 Link(destination: url) { Image(systemName: "safari") }.accessibilityLabel("Open original recipe")
+            } else if let detail = model.detail, let url = session.account?.webURL(recipeSlug: detail.slug) {
+                ShareLink(item: url, message: Text(detail.name)) { Image(systemName: "square.and.arrow.up") }
             } else {
                 ShareLink(item: model.shareText) { Image(systemName: "square.and.arrow.up") }
             }
@@ -116,13 +120,29 @@ struct RecipeDetailView: View {
 
     private var canCook: Bool { model.detail.map { !$0.steps.isEmpty || !$0.ingredients.isEmpty } ?? false }
 
+    private var bottomBar: some View {
+        VStack(spacing: 8) {
+            FloatingTimerPill()
+            if canCook { startBar }
+        }
+        .padding(.bottom, 8)
+        .frame(maxWidth: .infinity)
+        // Large accessibility sizes would otherwise let this bar take half the screen.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .background(alignment: .bottom) {
+            // Page text scrolls underneath; fade it out instead of letting it show between the pill and the button.
+            LinearGradient(colors: [Color(.systemBackground).opacity(0), Color(.systemBackground).opacity(0.92)], startPoint: .top, endPoint: .center)
+                .ignoresSafeArea(edges: .bottom).allowsHitTesting(false)
+        }
+    }
+
     private var startBar: some View {
         HStack(spacing: 12) {
             Button {
                 coordinator.cook(recipeID, scale: model.scale, fresh: progress == nil)
             } label: {
                 Label(progress.map { $0.page >= 1 ? "Continue cooking – step \($0.page)" : "Continue cooking" } ?? "Start cooking", systemImage: "frying.pan.fill")
-                    .font(.headline).frame(maxWidth: .infinity, minHeight: 36)
+                    .font(.headline).lineLimit(1).minimumScaleFactor(0.75).frame(maxWidth: .infinity, minHeight: 36)
             }
             .buttonStyle(.glassProminent).tint(Theme.accent)
             if progress != nil {
@@ -133,9 +153,7 @@ struct RecipeDetailView: View {
             }
         }
         .frame(maxWidth: 560)
-        .padding(.horizontal, 20).padding(.top, 8)
-        .padding(.bottom, timers.timers.isEmpty ? 8 : FloatingTimerPill.clearance + 8)
-        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 20)
     }
 }
 

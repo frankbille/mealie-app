@@ -19,24 +19,27 @@ final class CookingCoordinator {
     }
 }
 
-/// Screens with their own bottom bar should leave `FloatingTimerPill.clearance` free while timers exist.
-/// The single hook into the app: owns timers, the cooking cover, the floating timer pill and the ringing banner.
+/// The single hook into the app: owns timers, the cooking cover and the ringing banner.
+/// The floating timer pill lives in the library (tab bar accessory) and on the recipe page.
 private struct CookingHost: ViewModifier {
     @Environment(AppSession.self) private var session
     @Environment(\.scenePhase) private var scenePhase
     @State private var coordinator = CookingCoordinator()
     @State private var timers = TimerCenter()
 
+    private var isSignedIn: Bool {
+        if case .signedIn = session.phase { true } else { false }
+    }
+
     func body(content: Content) -> some View {
         @Bindable var coordinator = coordinator
-        host(content)
+        content
             .environment(coordinator)
             .environment(timers)
-            .overlay(alignment: .bottom) {
-                if !timers.timers.isEmpty && coordinator.target == nil { FloatingTimerPill().environment(coordinator).environment(timers).padding(.bottom, 4) }
-            }
             .overlay(alignment: .top) {
-                if !timers.ringing.isEmpty && coordinator.target == nil { RingingBanner().environment(coordinator).environment(timers).padding(.horizontal).padding(.top, 4) }
+                if isSignedIn && !timers.ringing.isEmpty && coordinator.target == nil {
+                    RingingBanner().environment(coordinator).environment(timers).padding(.horizontal).padding(.top, 4)
+                }
             }
             .fullScreenCover(item: $coordinator.target) { target in
                 if case .signedIn(let store) = session.phase {
@@ -44,17 +47,10 @@ private struct CookingHost: ViewModifier {
                 }
             }
             .onChange(of: scenePhase) { if scenePhase == .active { timers.refresh() } }
-            .animation(.snappy, value: timers.timers.isEmpty)
-    }
-
-    @ViewBuilder private func host(_ content: Content) -> some View {
-        #if DEBUG
-        if let debug = RecipeDebugLaunch.current, case .signedIn(let store) = session.phase {
-            DebugRecipeRoot(debug: debug).environment(store)
-        } else { content }
-        #else
-        content
-        #endif
+            .onChange(of: isSignedIn, initial: true) {
+                if !isSignedIn { coordinator.target = nil; timers.reset() }
+            }
+            .animation(.snappy, value: timers.ringing.isEmpty)
     }
 }
 

@@ -1,7 +1,7 @@
 name: Mealie
 options:
   bundleIdPrefix: dk.frankbille
-  deploymentTarget: {iOS: "26.0"}
+  deploymentTarget: {iOS: "26.1"}
   createIntermediateGroups: true
 packages:
   MealieKit: {path: Packages/MealieKit}

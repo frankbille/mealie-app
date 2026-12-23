@@ -34,7 +34,7 @@ final class CookingSession {
         self.page = min(max(proposed, 0), detail.steps.count + 1)
         stepIngredients = StepIngredientMatcher.ingredientIndices(for: detail)
         stepTimers = detail.steps.map { StepTimerParser.timers(in: MarkdownBlocks.clean($0.text)).uniqued() }
-        if fresh { persist() }
+        if fresh || startPage != nil { persist() }
     }
 
     func ingredients(forStep index: Int) -> [RecipeDetail.Ingredient] {

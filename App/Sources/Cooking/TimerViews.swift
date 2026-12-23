@@ -61,6 +61,7 @@ struct TimerBar: View {
             }
             .scrollIndicators(.hidden)
             .padding(.vertical, 6)
+            .background(.bar)
             if center.notificationsDenied {
                 Label("Notifications are off, so timers only sound while Mealie is open.", systemImage: "bell.slash")
                     .font(.footnote).foregroundStyle(.secondary).padding(.horizontal).padding(.bottom, 4)
@@ -69,33 +70,75 @@ struct TimerBar: View {
     }
 }
 
-/// Visible on every screen outside the preparation view while any timer exists.
+/// What the pill says: next timer to finish, its recipe and how many more there are.
+private struct TimerPillContent: View {
+    let timers: [CookTimer]
+
+    var body: some View {
+        if let timer = timers.min(by: { $0.remaining() < $1.remaining() }) {
+            HStack(spacing: 8) {
+                Image(systemName: "timer").foregroundStyle(Theme.accent)
+                if let end = timer.endDate {
+                    Text(timerInterval: Date.now...max(end, .now.addingTimeInterval(1)), countsDown: true).monospacedDigit()
+                } else { Text(DurationText.clock(timer.remaining())).monospacedDigit() }
+                Text(timer.recipeName).lineLimit(1).foregroundStyle(.secondary)
+                if timers.count > 1 { Text("+\(timers.count - 1)").foregroundStyle(.secondary) }
+            }
+            .font(.subheadline.weight(.semibold))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Timer, \(DurationText.clock(timer.remaining())) left, \(timer.recipeName)")
+        }
+    }
+}
+
+/// The pill as a standalone glass capsule, for pages that own their bottom edge (the recipe page).
 struct FloatingTimerPill: View {
-    static let clearance: CGFloat = 56
     @Environment(TimerCenter.self) private var center
     @Environment(CookingCoordinator.self) private var coordinator
 
     var body: some View {
-        if let timer = center.timers.min(by: { $0.remaining() < $1.remaining() }) {
+        if let timer = center.pillTimers.min(by: { $0.remaining() < $1.remaining() }) {
             Button { coordinator.cook(timer.recipeID, page: timer.stepIndex + 1) } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "timer").foregroundStyle(Theme.accent)
-                    if center.ringing.contains(timer.id) { Text("Done") }
-                    else if let end = timer.endDate {
-                        Text(timerInterval: Date.now...max(end, .now.addingTimeInterval(1)), countsDown: true).monospacedDigit()
-                    } else { Text(DurationText.clock(timer.remaining())).monospacedDigit() }
-                    Text(timer.recipeName).lineLimit(1).foregroundStyle(.secondary)
-                    if center.timers.count > 1 { Text("+\(center.timers.count - 1)").foregroundStyle(.secondary) }
-                }
-                .font(.subheadline.weight(.semibold))
-                .padding(.horizontal, 16).frame(minHeight: 44)
-                .glassEffect(.regular.interactive(), in: .capsule)
+                TimerPillContent(timers: center.pillTimers)
+                    .padding(.horizontal, 16).frame(minHeight: 44)
+                    // Page text scrolls underneath; the material keeps the pill readable.
+                    .background(.regularMaterial, in: .capsule)
+                    .glassEffect(.regular.interactive(), in: .capsule)
             }
             .buttonStyle(.plain)
-            .padding(.vertical, 6)
-            .accessibilityLabel("Timer, \(DurationText.clock(timer.remaining())) left, \(timer.recipeName)")
             .accessibilityHint("Returns to the recipe")
         }
+    }
+}
+
+/// Content of the tab bar's bottom accessory, which supplies its own glass.
+struct TimerAccessory: View {
+    let center: TimerCenter
+    let coordinator: CookingCoordinator
+
+    var body: some View {
+        if let timer = center.pillTimers.min(by: { $0.remaining() < $1.remaining() }) {
+            Button { coordinator.cook(timer.recipeID, page: timer.stepIndex + 1) } label: {
+                TimerPillContent(timers: center.pillTimers).frame(maxWidth: .infinity, minHeight: 44).contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Returns to the recipe")
+        }
+    }
+}
+
+extension View {
+    /// Marks a page that shows `FloatingTimerPill` itself, so the tab bar accessory steps aside.
+    func hostsTimerPill() -> some View { modifier(HostsTimerPill()) }
+}
+
+private struct HostsTimerPill: ViewModifier {
+    @Environment(TimerCenter.self) private var center
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { center.pageHostsPill += 1 }
+            .onDisappear { center.pageHostsPill = max(0, center.pageHostsPill - 1) }
     }
 }
 

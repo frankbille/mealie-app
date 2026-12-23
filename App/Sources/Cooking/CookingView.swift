@@ -26,6 +26,7 @@ private struct CookingRunView: View {
     @ScaledMetric(relativeTo: .title) private var textUnit = 1.0
     @State private var showIngredients = false
     @State private var confirmLeave = false
+    @FocusState private var keysFocused: Bool
 
     static let textSizes: [CGFloat] = [22, 26, 31, 37, 45, 55]
 
@@ -34,14 +35,15 @@ private struct CookingRunView: View {
                                                       startPage: target.page))
     }
 
-    private var fontSize: CGFloat { Self.textSizes[min(max(textLevel, 0), Self.textSizes.count - 1)] * textUnit }
+    /// System text size scales the step text, but capped: the app has its own size menu.
+    private var fontSize: CGFloat { Self.textSizes[min(max(textLevel, 0), Self.textSizes.count - 1)] * min(textUnit, 1.5) }
 
     var body: some View {
         @Bindable var session = session
         GeometryReader { proxy in
             let wide = proxy.size.width >= 900
             VStack(spacing: 0) {
-                header(wide: wide)
+                header(wide: wide).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 HStack(spacing: 0) {
                     if wide {
                         CookingIngredientsPanel(session: session, highlight: highlighted).frame(width: 360)
@@ -49,23 +51,23 @@ private struct CookingRunView: View {
                     }
                     pager
                 }
-                TimerBar(recipeID: session.detail.id)
-                navigationBar
+                TimerBar(recipeID: session.detail.id).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                navigationBar.dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
         }
         .background(Color(.systemBackground))
         .overlay(alignment: .top) { if !timers.ringing.isEmpty { RingingBanner().padding(.horizontal).padding(.top, 60) } }
         .background { keyboardShortcuts }
+        .focusable().focused($keysFocused).focusEffectDisabled()
+        .onKeyPress(.rightArrow) { move(1); return .handled }
+        .onKeyPress(.leftArrow) { move(-1); return .handled }
+        .onAppear { keysFocused = true }
         .keepsScreenAwake()
         .interactiveDismissDisabled()
         .sheet(isPresented: $showIngredients) {
             CookingIngredientsPanel(session: session, highlight: highlighted, onClose: { showIngredients = false })
                 .presentationDetents([.medium, .large])
         }
-        .confirmationDialog("Leave cooking?", isPresented: $confirmLeave, titleVisibility: .visible) {
-            Button("Leave") { dismiss() }
-            Button("Keep cooking", role: .cancel) {}
-        } message: { Text("Your place and your timers are saved.") }
         .sensoryFeedback(.selection, trigger: session.page)
     }
 
@@ -80,6 +82,10 @@ private struct CookingRunView: View {
         VStack(spacing: 10) {
             HStack(spacing: 12) {
                 CloseButton { session.isDone ? leave() : (confirmLeave = true) }
+                    .confirmationDialog("Leave cooking?", isPresented: $confirmLeave, titleVisibility: .visible) {
+                        Button("Leave") { dismiss() }
+                        Button("Keep cooking", role: .cancel) {}
+                    } message: { Text("Your place and your timers are saved.") }
                 Spacer(minLength: 0)
                 VStack(spacing: 2) {
                     Text(progressTitle).font(.headline).monospacedDigit()
@@ -140,12 +146,10 @@ private struct CookingRunView: View {
         .padding(.horizontal, 16).padding(.vertical, 8)
     }
 
-    /// Arrow keys and space on a hardware keyboard.
+    /// Space on a hardware keyboard; arrow keys are `onKeyPress` above because a scroll view eats plain shortcuts.
     private var keyboardShortcuts: some View {
         Group {
-            Button("Next") { move(1) }.keyboardShortcut(.rightArrow, modifiers: [])
-            Button("Next ") { move(1) }.keyboardShortcut(.space, modifiers: [])
-            Button("Previous") { move(-1) }.keyboardShortcut(.leftArrow, modifiers: [])
+            Button("Next") { move(1) }.keyboardShortcut(.space, modifiers: [])
         }
         .opacity(0).accessibilityHidden(true).allowsHitTesting(false)
     }

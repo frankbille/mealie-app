@@ -20,12 +20,20 @@ struct LibraryView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var selection = LibraryTab.initial
+    @Environment(TimerCenter.self) private var timers
+    @Environment(CookingCoordinator.self) private var coordinator
     @State private var searchFocusRequest = 0
+    @State private var recipesPath: [UUID] = []
+
+    /// A recipe page shows its own pill above "Start cooking", so the accessory would only double it.
+    private var showsTimerAccessory: Bool {
+        !timers.pillTimers.isEmpty && coordinator.target == nil && timers.pageHostsPill == 0
+    }
 
     var body: some View {
         TabView(selection: $selection) {
             Tab("Recipes", systemImage: "book.pages", value: LibraryTab.recipes) {
-                NavigationStack { RecipeCollectionView(scope: .all, title: "Recipes", isRoot: true) }
+                NavigationStack(path: $recipesPath) { RecipeCollectionView(scope: .all, title: "Recipes", isRoot: true) }
             }
             Tab("Favorites", systemImage: "heart", value: LibraryTab.favorites) {
                 NavigationStack { RecipeCollectionView(scope: .favorites, title: "Favorites", isRoot: true) }
@@ -57,6 +65,8 @@ struct LibraryView: View {
             }
         }
         .tabViewStyle(.sidebarAdaptable)
+        .tabViewBottomAccessory(isEnabled: showsTimerAccessory) { TimerAccessory(center: timers, coordinator: coordinator) }
+        .debugLaunchActions(path: $recipesPath)
         .tint(Theme.accent)
         .background { shortcuts }
         .task { await store.sync() }

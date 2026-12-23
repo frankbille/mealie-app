@@ -29,4 +29,8 @@ struct CookingProgressStore {
     }
 
     func clear(_ id: UUID) { defaults.removeObject(forKey: key(id)) }
+
+    func clearAll() {
+        for name in defaults.dictionaryRepresentation().keys where name.hasPrefix("cooking.progress.") { defaults.removeObject(forKey: name) }
+    }
 }

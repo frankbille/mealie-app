@@ -53,6 +53,9 @@ final class AppDatabase: Sendable {
                 tokenize = 'unicode61 remove_diacritics 2', prefix = '1 2 3');
             """)
         }
+        // Details stored before the yield and ingredient mapping fixes keep their old text until the server changes the
+        // recipe. A cleared stamp makes the next sync fetch them again; they stay readable meanwhile.
+        m.registerMigration("v2-refetch-details") { db in try db.execute(sql: "UPDATE recipeDetail SET stamp = NULL") }
         return m
     }
 

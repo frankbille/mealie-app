@@ -8,6 +8,8 @@ struct RecipeCollectionView: View {
     var isRoot = false
 
     @Environment(RecipeStore.self) private var store
+    @Environment(TimerCenter.self) private var timers
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @AppStorage(SortOption.storageKey) private var sort: SortOption = .recentlyAdded
     @State private var filter = RecipeFilter()
     @State private var results = RecipeResults()
@@ -48,6 +50,8 @@ struct RecipeCollectionView: View {
                     RecipeGrid(recipes: output.recipes, namespace: namespace)
                 }
                 .refreshable { await store.sync(force: true) }
+                // The iPad accessory floats over the content instead of above a bottom tab bar.
+                .contentMargins(.bottom, sizeClass == .regular && !timers.pillTimers.isEmpty ? 64 : 0, for: .scrollContent)
             }
         } else {
             Color.clear
