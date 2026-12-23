@@ -23,6 +23,28 @@ final class LibraryTests: UITestCase {
         snap("3-scaled-step")
     }
 
+    /// The recipe page and an interrupted cooking session must never disagree about quantities.
+    func testServingsStayInStepWithCookingInProgress() {
+        let recipe = ["-noPermission", "-recipe", "red-lentil-and-tomato-soup"]
+        func oil(_ amount: String) -> XCUIElement {
+            app.buttons.matching(NSPredicate(format: "label CONTAINS 'olive oil' AND label CONTAINS %@", amount)).firstMatch
+        }
+        launch(["-resetCooking"] + recipe)
+        XCTAssertTrue(app.buttons["More servings"].waitForExistence(timeout: 8))
+        scrollTo(app.buttons["More servings"])
+        for _ in 0..<4 { app.buttons["More servings"].tap() }
+        startCooking(); next()
+        XCTAssertTrue(oil("2 tablespoons").waitForExistence(timeout: 3))
+
+        relaunch(recipe)
+        XCTAssertTrue(oil("2 tablespoons").waitForExistence(timeout: 8), "recipe page forgot the servings being cooked")
+        scrollTo(app.buttons["Fewer servings"])
+        for _ in 0..<4 { app.buttons["Fewer servings"].tap() }
+        startCooking()
+        XCTAssertTrue(oil("1 tablespoon").waitForExistence(timeout: 3), "continuing ignored the new servings")
+        XCTAssertFalse(oil("2 tablespoons").exists)
+    }
+
     func testFavoriteAppearsInFavorites() {
         launch(["-resetCooking", "-noPermission", "-recipe", "red-lentil-and-tomato-soup"])
         let add = app.buttons["Add to favorites"], remove = app.buttons["Remove from favorites"]

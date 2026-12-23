@@ -15,7 +15,14 @@ final class RecipeModel {
     var checked: Set<UUID> = []
     var descriptionExpanded = false
     /// 1 = as written.
-    var scale: Double = 1 { didSet { Self.rememberedScales[recipeID] = scale } }
+    var scale: Double = 1 {
+        didSet {
+            Self.rememberedScales[recipeID] = scale
+            // A cooking session in progress must follow, or "Continue cooking" would show other quantities than this page.
+            let store = CookingProgressStore()
+            if var progress = store.load(recipeID) { progress.scale = scale; store.save(progress) }
+        }
+    }
 
     @ObservationIgnored private var recipeID = UUID()
     @ObservationIgnored private var bound = false
@@ -28,7 +35,7 @@ final class RecipeModel {
         guard !bound else { return }
         bound = true
         recipeID = id
-        scale = Self.rememberedScales[id] ?? 1
+        scale = CookingProgressStore().load(id)?.scale ?? Self.rememberedScales[id] ?? 1
         summary = store.summary(for: id)
         detail = store.detail(for: id)
     }
