@@ -9,7 +9,7 @@ final class ScreenshotTests: UITestCase {
         launch(["-resetCooking", "-noPermission", "-recipe", soup, "-timers", "-cook", "1"])
         // Preparation step with timers running.
         XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 5)); sleep(1); snap("3-prep-step")
-        app.buttons["Close"].firstMatch.tap(); app.buttons["Leave"].tap()
+        app.buttons["Close"].firstMatch.tap(); app.buttons["Save and Leave"].tap()
         sleep(1); snap("2-recipe")
         app.swipeUp(); sleep(1); snap("2b-recipe-ingredients")
         app.navigationBars.buttons.firstMatch.tap()
