@@ -12,11 +12,28 @@ enum AppAppearance: String, CaseIterable, Identifiable {
         case .dark: "Dark"
         }
     }
-    var colorScheme: ColorScheme? {
+    var interfaceStyle: UIUserInterfaceStyle {
         switch self {
-        case .system: nil
+        case .system: .unspecified
         case .light: .light
         case .dark: .dark
+        }
+    }
+}
+
+/// Styles the whole window: `preferredColorScheme` doesn't reach sheets that are already presented.
+struct WindowAppearance: UIViewRepresentable {
+    let appearance: AppAppearance
+
+    func makeUIView(context: Context) -> StyleView { StyleView() }
+    func updateUIView(_ view: StyleView, context: Context) { view.style = appearance.interfaceStyle }
+
+    final class StyleView: UIView {
+        var style = UIUserInterfaceStyle.unspecified { didSet { window?.overrideUserInterfaceStyle = style } }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            window?.overrideUserInterfaceStyle = style
         }
     }
 }

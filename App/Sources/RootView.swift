@@ -13,7 +13,7 @@ struct RootView: View {
             }
         }
         .tint(Theme.accent)
-        .preferredColorScheme(appearance.colorScheme)
+        .background { WindowAppearance(appearance: appearance) }
         .animation(.smooth, value: isSignedIn)
     }
 
