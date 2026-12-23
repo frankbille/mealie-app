@@ -5,6 +5,7 @@ struct RecipeStepsView: View {
     let model: RecipeModel
     @Environment(TimerCenter.self) private var timers
     @Environment(RecipeStore.self) private var store
+    @Environment(CookingCoordinator.self) private var coordinator
 
     var body: some View {
         let steps = model.detail?.steps ?? []
@@ -39,18 +40,24 @@ struct RecipeStepsView: View {
     }
 
     @ViewBuilder private func timerChips(index: Int) -> some View {
-        let matches = index < model.stepTimers.count ? model.stepTimers[index] : []
-        if !matches.isEmpty, let detail = model.detail {
+        let stepTimers = index < model.stepTimers.count ? model.stepTimers[index] : []
+        if !stepTimers.isEmpty, let detail = model.detail {
             FlowLayout(spacing: 8) {
-                ForEach(matches, id: \.seconds) { match in
+                ForEach(stepTimers, id: \.seconds) { step in
+                    let running = timers.running(recipe: detail.id, step: index, seconds: step.seconds)
+                    let duration = DurationText.short(step.seconds)
                     Button {
-                        timers.start(recipeID: detail.id, recipeName: detail.name, stepIndex: index,
-                                     label: DurationText.short(match.seconds), seconds: match.seconds)
+                        // A second tap goes to the timer rather than starting its twin.
+                        if running != nil { coordinator.cook(detail.id, scale: model.scale, page: index + 1) }
+                        else {
+                            timers.start(recipeID: detail.id, recipeName: detail.name, stepIndex: index,
+                                         name: step.name, seconds: step.seconds)
+                        }
                     } label: {
-                        Label(DurationText.short(match.seconds), systemImage: "timer").frame(minHeight: 32)
+                        Label(duration, systemImage: running == nil ? "timer" : "timer.circle.fill").frame(minHeight: 32)
                     }
                     .buttonStyle(.bordered).buttonBorderShape(.capsule).tint(Theme.accent)
-                    .accessibilityLabel("Start \(DurationText.short(match.seconds)) timer")
+                    .accessibilityLabel(running == nil ? "Start \(duration) timer" : "\(duration) timer running")
                 }
             }
         }

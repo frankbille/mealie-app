@@ -20,7 +20,7 @@ targets:
     type: application
     platform: iOS
     sources: [App/Sources, App/Resources]
-    dependencies: [{package: MealieKit}]
+    dependencies: [{package: MealieKit}, {target: MealieTimers}]
     info:
       path: App/Info.plist
       properties:
@@ -32,6 +32,8 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         NSLocalNetworkUsageDescription: Mealie connects to the recipe server on your home network.
+        NSAlarmKitUsageDescription: Kitchen timers count down on the Lock Screen and ring when your food needs you.
+        NSSupportsLiveActivities: true
         NSAppTransportSecurity: {NSAllowsArbitraryLoads: true}
         CFBundleURLTypes:
           - CFBundleURLName: oauth
@@ -42,6 +44,22 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  # Draws running timers on the Lock Screen and in the Dynamic Island.
+  MealieTimers:
+    type: app-extension
+    platform: iOS
+    sources: [TimerWidget, App/Sources/Cooking/TimerShared.swift]
+    info:
+      path: TimerWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Mealie
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension: {NSExtensionPointIdentifier: com.apple.widgetkit-extension}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dk.frankbille.mealie.timers
+        TARGETED_DEVICE_FAMILY: "1,2"
   MealieUITests:
     type: bundle.ui-testing
     platform: iOS

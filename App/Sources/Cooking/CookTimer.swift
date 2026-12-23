@@ -2,42 +2,24 @@ import Foundation
 
 /// Date-based, so it keeps counting while the app is suspended or relaunched.
 nonisolated struct CookTimer: Codable, Identifiable, Hashable, Sendable {
+    /// Also the id of its system alarm.
     var id = UUID()
     var recipeID: UUID
     var recipeName: String
     /// Zero-based index into the recipe's steps.
     var stepIndex: Int
+    /// What is being timed; nil when the recipe text doesn't tell.
+    var name: String?
+    /// The duration as text.
     var label: String
     var duration: TimeInterval
-    /// Set while running.
-    var endDate: Date?
-    /// Set while paused.
-    var pausedRemaining: TimeInterval?
+    var endDate: Date
+    /// The system rings it (AlarmKit); otherwise a notification and the app's own sound do.
+    var hasSystemAlarm: Bool?
 
-    var isRunning: Bool { endDate != nil }
+    var title: String { name ?? String(localized: "Step \(stepIndex + 1)") }
 
-    func remaining(at date: Date = .now) -> TimeInterval {
-        if let endDate { return max(0, endDate.timeIntervalSince(date)) }
-        return pausedRemaining ?? duration
-    }
-
-    mutating func pause(at date: Date = .now) {
-        guard isRunning else { return }
-        pausedRemaining = remaining(at: date)
-        endDate = nil
-    }
-
-    mutating func resume(at date: Date = .now) {
-        guard !isRunning else { return }
-        endDate = date.addingTimeInterval(pausedRemaining ?? duration)
-        pausedRemaining = nil
-    }
-
-    mutating func add(_ seconds: TimeInterval, at date: Date = .now) {
-        if let endDate { self.endDate = max(endDate, date).addingTimeInterval(seconds) }
-        else { pausedRemaining = (pausedRemaining ?? duration) + seconds }
-        duration += seconds
-    }
+    func remaining(at date: Date = .now) -> TimeInterval { max(0, endDate.timeIntervalSince(date)) }
 }
 
 nonisolated enum DurationText {

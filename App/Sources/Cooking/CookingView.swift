@@ -22,6 +22,7 @@ private struct CookingRunView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(TimerCenter.self) private var timers
+    @Environment(CookingCoordinator.self) private var coordinator
     @AppStorage("cooking.textLevel") private var textLevel = 3
     @ScaledMetric(relativeTo: .title) private var textUnit = 1.0
     @State private var showIngredients = false
@@ -55,7 +56,13 @@ private struct CookingRunView: View {
             }
         }
         .background(Color(.systemBackground))
-        .overlay(alignment: .top) { if !timers.ringing.isEmpty { RingingBanner().padding(.horizontal).padding(.top, 60) } }
+        .overlay(alignment: .top) { if !timers.bannerTimers.isEmpty { RingingBanner().padding(.horizontal).padding(.top, 60) } }
+        .onChange(of: coordinator.requestedPage, initial: true) {
+            guard let page = coordinator.requestedPage else { return }
+            coordinator.requestedPage = nil
+            showIngredients = false
+            withAnimation(reduceMotion ? nil : .snappy) { session.page = min(page, session.donePage) }
+        }
         .background { StepKeys(move: move).accessibilityHidden(true) }
         .onAppear { session.begin() }
         .keepsScreenAwake()

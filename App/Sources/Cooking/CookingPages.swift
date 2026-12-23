@@ -38,20 +38,19 @@ struct StepPage: View {
 
     private var timerButtons: some View {
         VStack(alignment: .leading, spacing: 12) {
-            ForEach(session.stepTimers[index], id: \.seconds) { match in
-                let existing = timers.running(recipe: session.detail.id, step: index, seconds: match.seconds)
-                Button {
-                    guard existing == nil else { return }
-                    timers.start(recipeID: session.detail.id, recipeName: session.detail.name, stepIndex: index,
-                                 label: DurationText.short(match.seconds), seconds: match.seconds)
-                } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: existing == nil ? "timer" : "timer.circle.fill")
-                        Text(existing == nil ? "Start \(DurationText.short(match.seconds)) timer" : "\(DurationText.short(match.seconds)) timer running")
+            ForEach(session.stepTimers[index], id: \.seconds) { step in
+                if let timer = timers.running(recipe: session.detail.id, step: index, seconds: step.seconds) {
+                    RunningTimerRow(timer: timer, timers: timers)
+                } else {
+                    Button {
+                        timers.start(recipeID: session.detail.id, recipeName: session.detail.name, stepIndex: index,
+                                     name: step.name, seconds: step.seconds)
+                    } label: {
+                        Label("Start \(DurationText.short(step.seconds)) timer", systemImage: "timer")
+                            .font(.title3.weight(.semibold)).frame(minHeight: 56).padding(.horizontal, 8)
                     }
-                    .font(.title3.weight(.semibold)).frame(minHeight: 56).padding(.horizontal, 8)
+                    .buttonStyle(.glass).buttonBorderShape(.capsule).tint(Theme.accent)
                 }
-                .buttonStyle(.glass).buttonBorderShape(.capsule).tint(Theme.accent)
             }
         }
     }

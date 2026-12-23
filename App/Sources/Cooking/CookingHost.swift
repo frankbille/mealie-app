@@ -14,6 +14,15 @@ struct CookingTarget: Identifiable, Hashable {
 @MainActor @Observable
 final class CookingCoordinator {
     var target: CookingTarget?
+    /// A page for the preparation view that is already open to turn to.
+    var requestedPage: Int?
+
+    /// Opens cooking where the timer was started.
+    func show(_ timer: CookTimer) {
+        if target?.recipeID == timer.recipeID { requestedPage = timer.stepIndex + 1 }
+        else { cook(timer.recipeID, page: timer.stepIndex + 1) }
+    }
+
     func cook(_ recipeID: UUID, scale: Double = 1, fresh: Bool = false, page: Int? = nil) {
         target = CookingTarget(recipeID: recipeID, scale: scale, fresh: fresh, page: page)
     }
@@ -37,7 +46,7 @@ private struct CookingHost: ViewModifier {
             .environment(coordinator)
             .environment(timers)
             .overlay(alignment: .top) {
-                if isSignedIn && !timers.ringing.isEmpty && coordinator.target == nil {
+                if isSignedIn && !timers.bannerTimers.isEmpty && coordinator.target == nil {
                     RingingBanner().environment(coordinator).environment(timers).padding(.horizontal).padding(.top, 4)
                 }
             }
@@ -46,11 +55,15 @@ private struct CookingHost: ViewModifier {
                     CookingView(target: target).environment(store).environment(timers).environment(coordinator)
                 }
             }
-            .onChange(of: scenePhase) { if scenePhase == .active { timers.refresh() } }
+            .onChange(of: scenePhase) { if scenePhase == .active { timers.becameActive() } }
+            // A tap on the Live Activity. Single sign-on has its own callback in the same scheme, which this ignores.
+            .onOpenURL { url in
+                if isSignedIn, let timer = TimerLink.timerID(in: url).flatMap(timers.timer) { coordinator.show(timer) }
+            }
             .onChange(of: isSignedIn, initial: true) {
                 if !isSignedIn { coordinator.target = nil; timers.reset() }
             }
-            .animation(.snappy, value: timers.ringing.isEmpty)
+            .animation(.snappy, value: timers.bannerTimers.isEmpty)
     }
 }
 

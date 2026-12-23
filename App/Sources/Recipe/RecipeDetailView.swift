@@ -141,7 +141,7 @@ struct RecipeDetailView: View {
 
     private var bottomBar: some View {
         VStack(spacing: 8) {
-            FloatingTimerPill()
+            FloatingTimerPill(recipeID: recipeID)
             if canCook { startBar }
         }
         .padding(.bottom, 8)
