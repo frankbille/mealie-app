@@ -5,12 +5,14 @@ import XCTest
 final class LibraryTests: UITestCase {
     func testScalingServingsChangesQuantitiesEverywhere() {
         launch(["-resetCooking", "-noPermission", "-recipe", "red-lentil-and-tomato-soup"])
-        let oil = app.buttons.matching(NSPredicate(format: "label CONTAINS 'olive oil'")).firstMatch
+        // Plain text on the recipe page; only the preparation view has ingredients to check off.
+        let oil = text(containing: "olive oil")
         _ = oil.waitForExistence(timeout: 5)
         scrollTo(oil)
         let before = oil.label
         for _ in 0..<4 { app.buttons["More servings"].tap() }
         let after = oil.label
+        XCTAssertFalse(button(containing: "olive oil").exists, "ingredients on the recipe page should not be tappable")
         XCTAssertNotEqual(before, after, "quantity unchanged after doubling servings"); snap("1-scaled-recipe")
         XCTAssertTrue(after.contains("2 tablespoons"), "expected doubled oil, got \(after)")
         app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast)
@@ -37,7 +39,8 @@ final class LibraryTests: UITestCase {
         XCTAssertTrue(oil("2 tablespoons").waitForExistence(timeout: 3))
 
         relaunch(recipe)
-        XCTAssertTrue(oil("2 tablespoons").waitForExistence(timeout: 8), "recipe page forgot the servings being cooked")
+        let listed = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'olive oil' AND label CONTAINS '2 tablespoons'")).firstMatch
+        XCTAssertTrue(listed.waitForExistence(timeout: 8), "recipe page forgot the servings being cooked")
         scrollTo(app.buttons["Fewer servings"])
         for _ in 0..<4 { app.buttons["Fewer servings"].tap() }
         startCooking()

@@ -16,7 +16,19 @@ struct IngredientText: View {
     }
 }
 
-/// Tap-to-check row used on the recipe page, the gather page and the step ingredient lists.
+/// Plain row for reading on the recipe page. Checking off belongs to the preparation view.
+struct IngredientRow: View {
+    let ingredient: RecipeDetail.Ingredient
+    let scale: Double
+
+    var body: some View {
+        IngredientText(parts: IngredientFormatter.parts(for: ingredient, scale: scale))
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+    }
+}
+
+/// Tap-to-check row used in the preparation view: the gather page, the steps and the complete list.
 struct CheckableIngredientRow: View {
     let ingredient: RecipeDetail.Ingredient
     let scale: Double

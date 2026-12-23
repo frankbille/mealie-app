@@ -38,7 +38,6 @@ struct RecipeIngredientsView: View {
     let model: RecipeModel
 
     var body: some View {
-        @Bindable var model = model
         VStack(alignment: .leading, spacing: 12) {
             Text("Ingredients").font(Theme.headingFont).accessibilityAddTraits(.isHeader)
             ScaleControl(model: model)
@@ -51,14 +50,11 @@ struct RecipeIngredientsView: View {
                         Text(title).font(.headline).padding(.top, 10).padding(.bottom, 2).accessibilityAddTraits(.isHeader)
                     }
                     ForEach(section.ingredients) { ingredient in
-                        CheckableIngredientRow(ingredient: ingredient, scale: model.scale, isChecked: model.checked.contains(ingredient.id)) {
-                            if !model.checked.insert(ingredient.id).inserted { model.checked.remove(ingredient.id) }
-                        }
+                        IngredientRow(ingredient: ingredient, scale: model.scale)
                         Divider()
                     }
                 }
             }
         }
-        .sensoryFeedback(.selection, trigger: model.checked)
     }
 }
