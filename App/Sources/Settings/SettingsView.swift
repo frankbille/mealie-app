@@ -10,19 +10,10 @@ struct SettingsView: View {
     @State private var confirmSignOut = false
 
     var body: some View {
-        @Bindable var store = store
         NavigationStack {
             Form {
                 accountSection
                 syncSection
-                Section {
-                    Toggle("Download All Photos", isOn: $store.downloadsAllPhotos)
-                    LabeledContent("Storage Used", value: ByteCountFormatter.string(fromByteCount: store.storageBytes, countStyle: .file))
-                } header: {
-                    Text("Offline")
-                } footer: {
-                    Text("Keeps full-size photos on this device so recipes look their best in the kitchen without Wi-Fi.")
-                }
                 Section("Appearance") {
                     Picker("Theme", selection: $appearance) {
                         ForEach(AppAppearance.allCases) { Text($0.title).tag($0) }
@@ -77,11 +68,14 @@ struct SettingsView: View {
     }
 
     private var syncSection: some View {
-        Section {
+        @Bindable var store = store
+        return Section {
             LabeledContent("Status") { status }
             if let lastSync = store.lastSync {
                 LabeledContent("Last Synced") { Text(lastSync, format: .relative(presentation: .named)) }
             }
+            Toggle("Sync Images", isOn: $store.downloadsAllPhotos)
+            LabeledContent("Storage Used", value: ByteCountFormatter.string(fromByteCount: store.storageBytes, countStyle: .file))
             Button {
                 Task { await store.sync(force: true) }
             } label: {
@@ -95,7 +89,9 @@ struct SettingsView: View {
                 Text(message).font(.footnote).foregroundStyle(.secondary).textSelection(.enabled)
             }
         } header: {
-            Text("Sync")
+            Text("Synchronization")
+        } footer: {
+            Text("Recipes are always saved on this device. With image sync on, all images are downloaded too; otherwise an image is saved the first time you see it.")
         }
     }
 
@@ -103,14 +99,25 @@ struct SettingsView: View {
         if case .syncing = store.syncState { true } else { false }
     }
 
+    /// One line for recipes and images together; what is happening to the recipes comes first.
     @ViewBuilder private var status: some View {
-        switch store.syncState {
-        case .idle: Text("Up to date").foregroundStyle(.secondary)
-        case .syncing(let progress):
-            if let progress { Text(progress, format: .percent.precision(.fractionLength(0))).foregroundStyle(.secondary) }
-            else { Text("Syncing").foregroundStyle(.secondary) }
-        case .offline: Text("\(Image(systemName: "icloud.slash")) Offline").foregroundStyle(.secondary)
-        case .failed: Text("\(Image(systemName: "exclamationmark.triangle")) Failed").foregroundStyle(.red)
+        Group {
+            switch store.syncState {
+            case .syncing(let progress):
+                if let progress { Text("Syncing recipes \(progress.formatted(.percent.precision(.fractionLength(0))))") }
+                else { Text("Syncing recipes") }
+            case .offline: Text("\(Image(systemName: "icloud.slash")) Offline")
+            case .failed: Text("\(Image(systemName: "exclamationmark.triangle")) Failed").foregroundStyle(.red)
+            case .idle:
+                switch store.imageSync {
+                case .idle: Text("Up to date")
+                case .downloading(let done, let total): Text("Downloading images \(done) of \(total)").monospacedDigit()
+                case .waitingForWiFi: Text("Images waiting for Wi-Fi")
+                }
+            }
         }
+        .foregroundStyle(.secondary)
+        .multilineTextAlignment(.trailing)
+        .accessibilityIdentifier("sync-status")
     }
 }

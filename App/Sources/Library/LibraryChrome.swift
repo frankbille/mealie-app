@@ -5,6 +5,7 @@ import SwiftUI
 struct LibraryChrome: ViewModifier {
     var showsSettings = true
     @Environment(AppSession.self) private var session
+    @Environment(RecipeStore.self) private var store
     @State private var showSettings = DebugLaunch.screen == "settings"
     @State private var showSignIn = false
 
@@ -19,6 +20,9 @@ struct LibraryChrome: ViewModifier {
                     ToolbarItem(placement: .topBarLeading) {
                         Button { showSettings = true } label: { Image(systemName: "gearshape") }
                             .accessibilityLabel("Settings")
+                    }
+                    if store.showsSyncActivity {
+                        ToolbarItem(placement: .topBarLeading) { SyncIndicator { showSettings = true } }
                     }
                 }
             }

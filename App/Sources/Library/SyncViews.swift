@@ -1,6 +1,20 @@
 import MealieKit
 import SwiftUI
 
+/// Small arrows beside the Settings button while recipes or images are coming in.
+struct SyncIndicator: View {
+    let action: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "arrow.triangle.2.circlepath")
+                .symbolEffect(.rotate, options: .repeat(.continuous), isActive: !reduceMotion)
+        }
+        .accessibilityLabel("Synchronizing")
+    }
+}
+
 /// Tiny status beside the result count. Detail lives in Settings.
 struct SyncBadge: View {
     @Environment(RecipeStore.self) private var store
@@ -8,9 +22,7 @@ struct SyncBadge: View {
     var body: some View {
         Group {
             switch store.syncState {
-            case .idle: EmptyView()
-            case .syncing:
-                HStack(spacing: 6) { ProgressView().controlSize(.mini); Text("Syncing") }
+            case .idle, .syncing: EmptyView() // the indicator beside Settings shows that
             case .offline:
                 Label("Offline", systemImage: "icloud.slash")
             case .failed:

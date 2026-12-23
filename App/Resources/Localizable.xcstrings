@@ -520,12 +520,12 @@
         }
       }
     },
-    "Download All Photos" : {
+    "Downloading images %lld of %lld" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hent alle billeder"
+            "value" : "Henter billeder %1$lld af %2$lld"
           }
         }
       }
@@ -722,6 +722,36 @@
         }
       }
     },
+    "Image" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Billede"
+          }
+        }
+      }
+    },
+    "Image not available" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Billedet er ikke tilgængeligt"
+          }
+        }
+      }
+    },
+    "Images waiting for Wi-Fi" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Billeder venter på Wi-Fi"
+          }
+        }
+      }
+    },
     "Ingredients" : {
       "localizations" : {
         "da" : {
@@ -738,16 +768,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lav videre"
-          }
-        }
-      }
-    },
-    "Keeps full-size photos on this device so recipes look their best in the kitchen without Wi-Fi." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gemmer billederne i fuld størrelse på enheden, så opskrifterne ser bedst ud i køkkenet uden Wi-Fi."
           }
         }
       }
@@ -1232,6 +1252,16 @@
         }
       }
     },
+    "Recipes are always saved on this device. With image sync on, all images are downloaded too; otherwise an image is saved the first time you see it." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opskrifter gemmes altid på enheden. Når billedsynkronisering er slået til, hentes alle billeder også; ellers gemmes et billede, første gang du ser det."
+          }
+        }
+      }
+    },
     "Recipes will appear here once they are synced." : {
       "localizations" : {
         "da" : {
@@ -1398,6 +1428,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Del"
+          }
+        }
+      }
+    },
+    "Shows the image large" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viser billedet i stort format"
           }
         }
       }
@@ -1598,12 +1638,12 @@
         }
       }
     },
-    "Sync" : {
+    "Sync Images" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Synkronisering"
+            "value" : "Synkroniser billeder"
           }
         }
       }
@@ -1618,12 +1658,42 @@
         }
       }
     },
-    "Syncing" : {
+    "Synchronization" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synkronisering"
+          }
+        }
+      }
+    },
+    "Synchronizing" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synkroniserer"
+          }
+        }
+      }
+    },
+    "Syncing recipes" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synkroniserer opskrifter"
+          }
+        }
+      }
+    },
+    "Syncing recipes %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synkroniserer opskrifter %@"
           }
         }
       }

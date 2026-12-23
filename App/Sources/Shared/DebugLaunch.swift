@@ -11,10 +11,10 @@ enum DebugLaunch {
         #endif
     }()
 
-    /// `-offline` must visibly fail a sync, even right after a successful one.
+    /// `-offline` must visibly fail a sync, and `-slowSync` run one, even right after a successful one.
     static let forcesSync: Bool = {
         #if DEBUG
-        ProcessInfo.processInfo.arguments.contains("-offline")
+        !Set(["-offline", "-slowSync"]).isDisjoint(with: ProcessInfo.processInfo.arguments)
         #else
         false
         #endif

@@ -23,7 +23,7 @@ final class DanishTests: UITestCase {
         tapTab("Favoritter"); sleep(1); snap("da-3-favorites")
         tapTab("Kogebøger"); sleep(1); snap("da-4-cookbooks")
         app.buttons["Indstillinger"].firstMatch.tap()
-        for label in ["Indstillinger", "Konto", "Synkroniser nu"] { expect(label) }
+        for label in ["Indstillinger", "Konto", "Synkronisering", "Synkroniser nu"] { expect(label) }
         snap("da-5-settings")
         scrollTo(app.buttons["Log ud"])
         for label in ["Udseende", "Lys", "Mørk", "Log ud"] { expect(label) }
