@@ -18,4 +18,4 @@ for test in json.load(open(f"{out}/manifest.json")):
         name = a["suggestedHumanReadableName"].split("_0_")[0] + ".png"
         if a["exportedFileName"].endswith(".png"): os.replace(f"{out}/{a['exportedFileName']}", f"{out}/{name}")
 P
-sips -Z 1000 "$out"/*.png >/dev/null 2>&1; ls "$out" | grep png
+sips -Z 1000 "$out"/*.png >/dev/null 2>&1; ls "$out" | grep png | grep png

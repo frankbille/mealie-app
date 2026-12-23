@@ -65,7 +65,11 @@ struct LibraryView: View {
             }
         }
         .tabViewStyle(.sidebarAdaptable)
-        .tabViewBottomAccessory(isEnabled: showsTimerAccessory) { TimerAccessory(center: timers, coordinator: coordinator) }
+        .tabViewBottomAccessory(isEnabled: showsTimerAccessory && sizeClass != .regular) { TimerAccessory(center: timers, coordinator: coordinator) }
+        // On iPad the accessory is a wide, see-through bar over the photos; a compact pill reads better there.
+        .overlay(alignment: .bottom) {
+            if showsTimerAccessory && sizeClass == .regular { FloatingTimerPill().padding(.bottom, 8) }
+        }
         .debugLaunchActions(path: $recipesPath)
         .tint(Theme.accent)
         .background { shortcuts }

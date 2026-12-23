@@ -39,7 +39,8 @@ class UITestCase: XCTestCase {
         launch(arguments)
     }
 
-    func signIn() {
+    /// Enters the server address and waits for the sign-in methods.
+    func connect() {
         let server = app.textFields.firstMatch
         server.tap()
         if let old = server.value as? String, old.hasPrefix("http") {
@@ -48,6 +49,11 @@ class UITestCase: XCTestCase {
         server.typeText("localhost:9925\n")
         let password = app.secureTextFields.firstMatch
         XCTAssertTrue(password.waitForExistence(timeout: 15), "server was not recognised")
+    }
+
+    func signIn() {
+        connect()
+        let password = app.secureTextFields.firstMatch
         app.textFields.firstMatch.tap()
         app.textFields.firstMatch.typeText("changeme@example.com")
         password.tap()
@@ -56,6 +62,8 @@ class UITestCase: XCTestCase {
     }
 
     func signOut() {
+        // A timer left ringing by an earlier test covers the navigation bar.
+        while app.buttons["Stop"].firstMatch.exists { app.buttons["Stop"].firstMatch.tap(); usleep(500_000) }
         app.buttons["Settings"].firstMatch.tap()
         let out = app.buttons["Sign Out"].firstMatch
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10), "settings did not open")

@@ -94,8 +94,8 @@ struct SettingsView: View {
         case .syncing(let progress):
             if let progress { Text(progress, format: .percent.precision(.fractionLength(0))).foregroundStyle(.secondary) }
             else { Text("Syncing").foregroundStyle(.secondary) }
-        case .offline: Label("Offline", systemImage: "icloud.slash").foregroundStyle(.secondary)
-        case .failed: Label("Failed", systemImage: "exclamationmark.triangle").foregroundStyle(.red)
+        case .offline: Text("\(Image(systemName: "icloud.slash")) Offline").foregroundStyle(.secondary)
+        case .failed: Text("\(Image(systemName: "exclamationmark.triangle")) Failed").foregroundStyle(.red)
         }
     }
 }

@@ -49,4 +49,5 @@ schemes:
   Mealie:
     build: {targets: {Mealie: all, MealieUITests: [test]}}
     test: {targets: [MealieUITests]}
-    run: {config: Debug}
+    # Installed from Xcode for daily use, so Run gives the optimised build. Tests still use Debug.
+    run: {config: Release}

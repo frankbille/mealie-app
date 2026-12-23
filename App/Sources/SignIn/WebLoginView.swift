@@ -71,6 +71,14 @@ private struct WebLoginView: UIViewRepresentable {
         func watch(_ webView: WKWebView) {
             self.webView = webView
             webView.configuration.websiteDataStore.httpCookieStore.add(self)
+            // Mealie sets the cookie from a background request without loading a new page, and WebKit doesn't
+            // reliably report that change, so look regularly for as long as the page is open.
+            Task { [weak self] in
+                while let self, self.webView != nil, !self.delivered {
+                    self.checkCookies()
+                    try? await Task.sleep(for: .milliseconds(500))
+                }
+            }
         }
 
         func authorized(_ request: URLRequest) -> URLRequest {

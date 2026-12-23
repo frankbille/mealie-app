@@ -18,4 +18,11 @@ Native SwiftUI app (iOS/iPadOS 26+, Swift 6) for browsing and cooking from a sel
 Test server: `docker run -d --name mealie-app-dev -p 127.0.0.1:9925:9000 -e BASE_URL=http://localhost:9925 ghcr.io/mealie-recipes/mealie:latest`,
 then `python3 scripts/seed_dev_server.py`. Login `changeme@example.com` / `MyPassword`.
 
+Single sign-on: run `python3 scripts/mock_oidc.py` and recreate the container with `-e OIDC_AUTH_ENABLED=true -e OIDC_SIGNUP_ENABLED=true
+-e OIDC_CONFIGURATION_URL=http://host.docker.internal:9555/.well-known/openid-configuration -e OIDC_CLIENT_ID=mealie -e OIDC_CLIENT_SECRET=secret
+-e OIDC_PROVIDER_NAME=TestID`. Without it the single sign-on tests are skipped.
+
+Tests: `swift test` in `Packages/MealieKit`; `scripts/bt.sh <simulator>` then `scripts/ui_test.sh <simulator> <output> [Class[/test]]`
+for the UI, with screenshots in `.build/ui/<output>`.
+
 Launch argument `-preview` runs the app on built-in sample data without a server.
