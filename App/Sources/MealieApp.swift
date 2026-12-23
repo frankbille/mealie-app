@@ -8,6 +8,6 @@ struct MealieApp: App {
     init() { applySerifNavigationTitles() }
 
     var body: some Scene {
-        WindowGroup { RootView().environment(session) }
+        WindowGroup { RootView().cookingHost().environment(session) }
     }
 }
