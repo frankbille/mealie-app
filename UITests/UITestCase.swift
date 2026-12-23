@@ -22,7 +22,8 @@ class UITestCase: XCTestCase {
             Self.sessionChecked = true
             launch(["-noPermission"]); app.terminate()
         }
-        app.launchArguments = arguments
+        // Sort order is persisted by the app; pin it so tests do not depend on what a previous run chose.
+        app.launchArguments = arguments + ["-librarySort", "recentlyAdded"]
         app.launch()
         let server = app.textFields.firstMatch
         let deadline = Date.now + 20
