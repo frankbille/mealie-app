@@ -69,6 +69,26 @@ final class DanishTests: UITestCase {
         sleep(1); snap("da-9-pill")
     }
 
+    func testStopCooking() {
+        launchDanish(["-recipe", soup])
+        button(containing: "Begynd at lave mad").tap()
+        button(containing: "Begynd at lave mad").tap()
+        expect("Trin 1 af 4")
+        app.buttons["Luk"].firstMatch.tap()
+        for label in ["Forlad madlavningen?", "Gem og forlad", "Stop madlavningen", "Lav videre"] { expect(label) }
+        sleep(1); snap("da-1-leave-dialog")
+        app.buttons["Gem og forlad"].tap()
+        let stop = app.buttons["stop-cooking"]
+        XCTAssertTrue(stop.waitForExistence(timeout: 5))
+        XCTAssertEqual(stop.label, "Stop madlavningen")
+        sleep(1); snap("da-2-recipe-page")
+        stop.tap()
+        expect("Stop madlavningen?"); sleep(1); snap("da-3-stop-dialog")
+        app.buttons.matching(NSPredicate(format: "label == 'Stop madlavningen' AND identifier != 'stop-cooking'")).firstMatch.tap()
+        XCTAssertTrue(button(containing: "Begynd at lave mad").waitForExistence(timeout: 5))
+        XCTAssertFalse(stop.exists)
+    }
+
     func testSignInScreen() {
         launch(["-noPermission", "-resetCooking"])
         signOut()

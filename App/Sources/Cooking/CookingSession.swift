@@ -14,6 +14,8 @@ final class CookingSession {
     @ObservationIgnored let stepIngredients: [[Int]]
     @ObservationIgnored let stepTimers: [[StepTimerParser.Match]]
     @ObservationIgnored private let store: CookingProgressStore
+    @ObservationIgnored private let savesOnBegin: Bool
+    @ObservationIgnored private var isStopped = false
 
     var stepCount: Int { detail.steps.count }
     var donePage: Int { stepCount + 1 }
@@ -34,8 +36,16 @@ final class CookingSession {
         self.page = min(max(proposed, 0), detail.steps.count + 1)
         stepIngredients = StepIngredientMatcher.ingredientIndices(for: detail)
         stepTimers = detail.steps.map { StepTimerParser.timers(in: MarkdownBlocks.clean($0.text)).uniqued() }
-        if fresh || startPage != nil { persist() }
+        savesOnBegin = fresh || startPage != nil
     }
+
+    /// The view is on screen. Not part of `init`: SwiftUI builds and discards sessions while re-rendering,
+    /// which would bring back progress that was just stopped.
+    func begin() { if savesOnBegin { persist() } }
+
+    /// Nothing is saved from here on, not even a page change while the view is being dismissed.
+    /// Clearing what is already saved is `TimerCenter.stopCooking`.
+    func stop() { isStopped = true }
 
     func ingredients(forStep index: Int) -> [RecipeDetail.Ingredient] {
         stepIngredients[index].map { detail.ingredients[$0] }
@@ -54,6 +64,7 @@ final class CookingSession {
     func finish() { store.clear(detail.id) }
 
     private func persist() {
+        guard !isStopped else { return }
         guard !isDone else { store.clear(detail.id); return }
         store.save(CookingProgress(recipeID: detail.id, page: page, checked: checked, scale: scale, savedAt: .now))
     }

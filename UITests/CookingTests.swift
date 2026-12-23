@@ -38,11 +38,9 @@ final class CookingTests: UITestCase {
         XCTAssertTrue(app.staticTexts["Step 2 of 4"].waitForExistence(timeout: 3))
         app.buttons["Close"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Leave cooking?"].waitForExistence(timeout: 3)); snap("1-confirm-leave")
-        // Dismiss by tapping outside; the popover has no Cancel button on every device.
-        if app.buttons["Keep cooking"].exists { app.buttons["Keep cooking"].tap() }
-        else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap() }
+        app.buttons["Keep cooking"].tap()
         XCTAssertTrue(app.staticTexts["Step 2 of 4"].exists)
-        app.buttons["Close"].firstMatch.tap(); app.buttons["Leave"].tap()
+        app.buttons["Close"].firstMatch.tap(); app.buttons["Save and Leave"].tap()
 
         // Recipe page: "Continue cooking" and the pill share the bottom edge without overlapping.
         let cont = button(containing: "Continue cooking – step 2")
@@ -60,7 +58,7 @@ final class CookingTests: UITestCase {
         XCTAssertTrue(app.navigationBars["Favorites"].waitForExistence(timeout: 3), "tab bar taps must not be eaten by the pill")
         pill.tap()
         XCTAssertTrue(app.staticTexts["Step 1 of 4"].waitForExistence(timeout: 3), "pill should return to the timer's step"); snap("4-from-pill")
-        app.buttons["Close"].firstMatch.tap(); app.buttons["Leave"].tap()
+        app.buttons["Close"].firstMatch.tap(); app.buttons["Save and Leave"].tap()
 
     }
 
@@ -69,7 +67,7 @@ final class CookingTests: UITestCase {
         startCooking(); next()
         button(containing: "Start 8 min timer").tap()
         next()
-        app.buttons["Close"].firstMatch.tap(); app.buttons["Leave"].tap()
+        app.buttons["Close"].firstMatch.tap(); app.buttons["Save and Leave"].tap()
         relaunch(["-noPermission"])
         XCTAssertTrue(pill.waitForExistence(timeout: 5), "timer lost on relaunch"); snap("1-relaunched")
         openRecipeBySearch("lentil", card: "Red Lentil")
@@ -78,6 +76,76 @@ final class CookingTests: UITestCase {
         resume.tap()
         XCTAssertTrue(app.staticTexts["Step 2 of 4"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.buttons["Pause"].exists)
+    }
+
+    func testStopFromRecipePage() {
+        launch(["-resetCooking", "-noPermission", "-recipe", soup])
+        startCooking(); next()
+        button(containing: "Start 8 min timer").tap()
+        app.buttons["Close"].firstMatch.tap(); app.buttons["Save and Leave"].tap()
+        let cont = button(containing: "Continue cooking – step 1")
+        XCTAssertTrue(cont.waitForExistence(timeout: 3)); snap("stop-1-recipe-page")
+
+        let stop = app.buttons["stop-cooking"]
+        stop.tap()
+        XCTAssertTrue(app.staticTexts["Stop cooking?"].waitForExistence(timeout: 3)); snap("stop-2-confirm")
+        app.buttons["Keep cooking"].tap()
+        XCTAssertTrue(cont.waitForExistence(timeout: 3), "cancelling must keep the session")
+        XCTAssertTrue(pill.exists, "cancelling must keep the timer")
+
+        stop.tap()
+        confirmStop()
+        assertNotInProgress(); snap("stop-3-stopped")
+        XCTAssertFalse(app.staticTexts["Gather ingredients"].exists, "stopping must not open cooking")
+
+        app.navigationBars.buttons.firstMatch.tap()
+        openRecipeBySearch("lentil", card: "Red Lentil")
+        assertNotInProgress()
+        relaunch(["-noPermission", "-recipe", soup])
+        assertNotInProgress()
+    }
+
+    func testStopFromCookingLeavesOtherRecipesAlone() {
+        launch(["-resetCooking", "-noPermission", "-recipe", "ovnbagte-kyllingelar-med-kartofler-og-timian", "-timers"])
+        XCTAssertTrue(pill.waitForExistence(timeout: 5))
+        relaunch(["-noPermission", "-recipe", soup])
+        // A first run that is stopped without ever having been left: nothing may save it again while it closes.
+        startCooking(); next()
+        button(containing: "Start 8 min timer").tap()
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 3))
+        app.buttons["Close"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Leave cooking?"].waitForExistence(timeout: 3)); snap("quit-1-dialog")
+        confirmStop()
+        assertNotInProgress(); snap("quit-2-stopped")
+        XCTAssertTrue(pill.exists, "the other recipe's timers must survive")
+
+        startCooking()
+        XCTAssertTrue(app.staticTexts["Gather ingredients"].exists, "should start from the beginning")
+        next()
+        XCTAssertTrue(app.staticTexts["Step 1 of 4"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["Pause"].exists, "the stopped timer is still there")
+        XCTAssertTrue(button(containing: "Start 8 min timer").exists)
+        app.buttons["Close"].firstMatch.tap(); confirmStop()
+
+        relaunch(["-noPermission", "-recipe", soup])
+        assertNotInProgress()
+        XCTAssertTrue(pill.waitForExistence(timeout: 3))
+        pill.tap()
+        XCTAssertTrue(app.buttons.matching(identifier: "Pause").element(boundBy: 1).waitForExistence(timeout: 5), "both of the other timers should run")
+        snap("quit-3-other-recipe")
+    }
+
+    private func assertNotInProgress(file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(button(containing: "Start cooking").waitForExistence(timeout: 5), "no start button", file: file, line: line)
+        XCTAssertFalse(button(containing: "Continue cooking").exists, "still in progress", file: file, line: line)
+        XCTAssertFalse(app.buttons["stop-cooking"].exists, "stop button left behind", file: file, line: line)
+    }
+
+    /// The destructive button in the dialog, not the one on the recipe page that opens it.
+    private func confirmStop() {
+        let confirm = app.buttons.matching(NSPredicate(format: "label == 'Stop Cooking' AND identifier != 'stop-cooking'")).firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 3), "no confirmation dialog")
+        confirm.tap()
     }
 
     func testPillStaysClearOfSearchKeyboard() {

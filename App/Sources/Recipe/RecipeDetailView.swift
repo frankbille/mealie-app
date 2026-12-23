@@ -7,9 +7,11 @@ struct RecipeDetailView: View {
     @Environment(RecipeStore.self) private var store
     @Environment(CookingCoordinator.self) private var coordinator
     @Environment(AppSession.self) private var session
+    @Environment(TimerCenter.self) private var timers
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var model = RecipeModel()
     @State private var progress: CookingProgress?
+    @State private var confirmStop = false
     @State private var shareTask: Task<Void, Never>?
     @State private var isSharing = false
     @State private var shareFrame = CGRect.zero
@@ -168,10 +170,16 @@ struct RecipeDetailView: View {
             }
             .buttonStyle(.glassProminent).tint(Theme.accent)
             if progress != nil {
-                Button {
-                    coordinator.cook(recipeID, scale: model.scale, fresh: true)
-                } label: { Image(systemName: "arrow.counterclockwise").frame(width: 36, height: 36) }
-                .buttonStyle(.glass).accessibilityLabel("Start over")
+                Button { confirmStop = true } label: { Image(systemName: "stop.fill").frame(width: 36, height: 36) }
+                    .buttonStyle(.glass)
+                    .accessibilityLabel("Stop Cooking").accessibilityIdentifier("stop-cooking")
+                    .alert("Stop cooking?", isPresented: $confirmStop) {
+                        Button("Stop Cooking", role: .destructive) {
+                            timers.stopCooking(recipeID: recipeID)
+                            progress = nil
+                        }
+                        Button("Keep cooking", role: .cancel) {}
+                    } message: { Text("Your place, checked ingredients and timers for this recipe will be cleared.") }
             }
         }
         .frame(maxWidth: 560)

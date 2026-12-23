@@ -73,6 +73,14 @@ final class TimerCenter {
 
     func dismissAllRinging() { ringing.forEach(dismiss) }
 
+    /// "Stop Cooking": the recipe is no longer in progress. Its saved place, timers and alerts go; other recipes keep theirs.
+    func stopCooking(recipeID: UUID) {
+        CookingProgressStore(defaults: defaults).clear(recipeID)
+        let ids = timers(forRecipe: recipeID).map(\.id)
+        ids.forEach(dismiss)
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ids.map(\.uuidString))
+    }
+
     /// Sign-out: nothing of this account's cooking may linger.
     func reset() {
         let ids = timers.map(\.id.uuidString)
