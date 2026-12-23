@@ -263,6 +263,22 @@ private final class OSAllocatedData: @unchecked Sendable {
         #expect(!store.showsSyncActivity)
     }
 
+    @Test func anInterruptedDownloadGoesOnWhenTheAppOpensAgain() async throws {
+        let h = harness()
+        defer { h.cleanup() }
+        let store = try await h.signedInStore()
+        store.downloadsAllPhotos = true
+        await settle(store)
+        let images = try #require(FileManager.default.enumerator(at: h.directory, includingPropertiesForKeys: nil)?
+            .compactMap { $0 as? URL }.filter { $0.lastPathComponent.hasSuffix(".webp") })
+        #expect(!images.isEmpty)
+        for file in images { try FileManager.default.removeItem(at: file) }
+
+        await store.sync() // within a minute of the last one, so the recipes are not asked for
+        await settle(store)
+        for file in images { #expect(FileManager.default.fileExists(atPath: file.path)) }
+    }
+
     @Test func openingARecipeFetchesANewerVersion() async throws {
         UserDefaults.standard.set(false, forKey: key)
         defer { UserDefaults.standard.removeObject(forKey: key) }

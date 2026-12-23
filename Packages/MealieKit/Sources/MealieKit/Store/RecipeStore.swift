@@ -39,6 +39,8 @@ public final class RecipeStore {
     @ObservationIgnored private var imageListener: Task<Void, Never>?
     @ObservationIgnored private var reveal: Task<Void, Never>?
     @ObservationIgnored private var settle: Task<Void, Never>?
+    /// Image runs started so far.
+    @ObservationIgnored private var imageRuns = 0
     @ObservationIgnored private var refreshedAt: [UUID: Date] = [:]
     /// How often opening a recipe asks the server about it.
     @ObservationIgnored var refreshInterval: TimeInterval = 60
@@ -140,8 +142,11 @@ public final class RecipeStore {
         let assertion = BackgroundAssertion { Task { await engine.cancel() } }
         defer { assertion.end() }
         #endif
+        let runs = imageRuns
         await engine.sync(force: force)
         await catchUp()
+        // Too soon to sync again, but the app may have been closed or suspended halfway through the images.
+        if runs == imageRuns, syncState == .idle, imageSync == .idle, lastSync != nil, downloadsAllPhotos { syncImages() }
     }
 
     /// Returns only once what the engine has sent is visible in the properties above.
@@ -191,6 +196,7 @@ public final class RecipeStore {
 
     private func syncImages() {
         guard let database = backend?.database else { return }
+        imageRuns += 1
         let index = StepImageIndex(all: { database.stepImageSources() }, recipe: { database.detail(for: $0)?.imageSources })
         images.startSync(recipes, downloads: downloadsAllPhotos, steps: index)
     }
