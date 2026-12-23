@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import os
 #if canImport(UIKit)
 import UIKit
 #endif
@@ -111,12 +112,13 @@ public final class RecipeStore {
     public func sync(force: Bool = false) async {
         guard let engine = backend?.engine else { return }
         #if canImport(UIKit)
-        var task = UIBackgroundTaskIdentifier.invalid
-        task = UIApplication.shared.beginBackgroundTask(withName: "Mealie sync") {
+        let task = OSAllocatedUnfairLock(initialState: UIBackgroundTaskIdentifier.invalid)
+        let id = UIApplication.shared.beginBackgroundTask(withName: "Mealie sync") {
             Task { await engine.cancel() }
-            UIApplication.shared.endBackgroundTask(task)
+            UIApplication.shared.endBackgroundTask(task.withLock { $0 })
         }
-        defer { if task != .invalid { UIApplication.shared.endBackgroundTask(task) } }
+        task.withLock { $0 = id }
+        defer { UIApplication.shared.endBackgroundTask(id) }
         #endif
         await engine.sync(force: force)
         // Return only once the results are visible in the properties above.
