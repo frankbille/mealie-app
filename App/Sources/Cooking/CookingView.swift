@@ -115,7 +115,7 @@ private struct CookingRunView: View {
                 Group {
                     if page == 0 { GatherPage(session: session, fontSize: fontSize) }
                     else if page == session.donePage { DonePage(session: session) { leave() } }
-                    else { StepPage(session: session, index: page - 1, fontSize: fontSize) }
+                    else { StepPage(session: session, index: page - 1, fontSize: fontSize, timers: timers) }
                 }
                 .tag(page)
             }

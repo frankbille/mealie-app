@@ -7,7 +7,8 @@ struct StepPage: View {
     let session: CookingSession
     let index: Int
     let fontSize: CGFloat
-    @Environment(TimerCenter.self) private var timers
+    /// Passed explicitly: page-style TabView hosts pages outside the normal environment chain.
+    let timers: TimerCenter
 
     var body: some View {
         let step = session.detail.steps[index]
@@ -88,7 +89,7 @@ struct GatherPage: View {
                         CheckableIngredientRow(ingredient: ingredient, scale: session.scale, isChecked: session.isChecked(ingredient.id), minHeight: 52) {
                             session.toggle(ingredient.id)
                         }
-                        .font(.system(size: max(20, fontSize * 0.75)))
+                        .font(.system(size: max(20, fontSize * 0.62)))
                         Divider()
                     }
                 }

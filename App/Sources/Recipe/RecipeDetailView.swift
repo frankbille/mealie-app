@@ -6,6 +6,7 @@ struct RecipeDetailView: View {
     let recipeID: UUID
     @Environment(RecipeStore.self) private var store
     @Environment(CookingCoordinator.self) private var coordinator
+    @Environment(TimerCenter.self) private var timers
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var model = RecipeModel()
     @State private var progress: CookingProgress?
@@ -132,7 +133,8 @@ struct RecipeDetailView: View {
             }
         }
         .frame(maxWidth: 560)
-        .padding(.horizontal, 20).padding(.vertical, 8)
+        .padding(.horizontal, 20).padding(.top, 8)
+        .padding(.bottom, timers.timers.isEmpty ? 8 : FloatingTimerPill.clearance + 8)
         .frame(maxWidth: .infinity)
     }
 }

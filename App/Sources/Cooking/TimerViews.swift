@@ -71,6 +71,7 @@ struct TimerBar: View {
 
 /// Visible on every screen outside the preparation view while any timer exists.
 struct FloatingTimerPill: View {
+    static let clearance: CGFloat = 56
     @Environment(TimerCenter.self) private var center
     @Environment(CookingCoordinator.self) private var coordinator
 
@@ -79,7 +80,8 @@ struct FloatingTimerPill: View {
             Button { coordinator.cook(timer.recipeID, page: timer.stepIndex + 1) } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "timer").foregroundStyle(Theme.accent)
-                    if let end = timer.endDate {
+                    if center.ringing.contains(timer.id) { Text("Done") }
+                    else if let end = timer.endDate {
                         Text(timerInterval: Date.now...max(end, .now.addingTimeInterval(1)), countsDown: true).monospacedDigit()
                     } else { Text(DurationText.clock(timer.remaining())).monospacedDigit() }
                     Text(timer.recipeName).lineLimit(1).foregroundStyle(.secondary)

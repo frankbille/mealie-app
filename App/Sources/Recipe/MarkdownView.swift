@@ -22,6 +22,7 @@ struct MarkdownView: View {
             }
         }
         .font(font)
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
         .tint(Theme.accent)
     }

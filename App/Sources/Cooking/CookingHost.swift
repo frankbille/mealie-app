@@ -19,6 +19,7 @@ final class CookingCoordinator {
     }
 }
 
+/// Screens with their own bottom bar should leave `FloatingTimerPill.clearance` free while timers exist.
 /// The single hook into the app: owns timers, the cooking cover, the floating timer pill and the ringing banner.
 private struct CookingHost: ViewModifier {
     @Environment(AppSession.self) private var session
@@ -31,11 +32,11 @@ private struct CookingHost: ViewModifier {
         host(content)
             .environment(coordinator)
             .environment(timers)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                if !timers.timers.isEmpty && coordinator.target == nil { FloatingTimerPill() }
+            .overlay(alignment: .bottom) {
+                if !timers.timers.isEmpty && coordinator.target == nil { FloatingTimerPill().environment(coordinator).environment(timers).padding(.bottom, 4) }
             }
             .overlay(alignment: .top) {
-                if !timers.ringing.isEmpty && coordinator.target == nil { RingingBanner().padding(.horizontal).padding(.top, 4) }
+                if !timers.ringing.isEmpty && coordinator.target == nil { RingingBanner().environment(coordinator).environment(timers).padding(.horizontal).padding(.top, 4) }
             }
             .fullScreenCover(item: $coordinator.target) { target in
                 if case .signedIn(let store) = session.phase {

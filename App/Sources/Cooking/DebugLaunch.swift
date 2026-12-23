@@ -32,6 +32,9 @@ struct DebugRecipeRoot: View {
                     timers.start(recipeID: recipe.id, recipeName: recipe.name, stepIndex: 1, label: "20 min", seconds: 1200)
                     timers.start(recipeID: recipe.id, recipeName: recipe.name, stepIndex: 1, label: "3 min", seconds: 180)
                 }
+                if ProcessInfo.processInfo.arguments.contains("-ring") {
+                    timers.start(recipeID: recipe.id, recipeName: recipe.name, stepIndex: 2, label: "2 s", seconds: 2)
+                }
                 if let page = debug.cookPage { coordinator.cook(recipe.id, fresh: true, page: page) }
             }
     }
