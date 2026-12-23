@@ -1,0 +1,410 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		00EC992B824BAA495B90FD0B /* MealieKit in Frameworks */ = {isa = PBXBuildFile; productRef = D4D58C1016DE17382DA3A5DC /* MealieKit */; };
+		6A879C2124C077015F3667B6 /* RecipeDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A16FE9EE26FB0D4B0D49F9AE /* RecipeDetailView.swift */; };
+		7A14F97F456591EFAF5DE9DE /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4635D786F2207C23508C1454 /* LibraryView.swift */; };
+		C587065CD7FECCB32D0D145D /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41B31BAD31E6676885C37FCE /* Theme.swift */; };
+		C96A5E5D44D1B7008DFB84AD /* MealieApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89C11EEB48AF60F6E24DCBA1 /* MealieApp.swift */; };
+		D04BCDDB5D86C843EA434062 /* RecipeImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 022ED3E8A42285082DF5509A /* RecipeImage.swift */; };
+		D9530D604B51A96D165646F3 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76312C1FAB8F1D0423DC5954 /* RootView.swift */; };
+		F557DB0ABCD930279FB528E8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6FB72EDC48E8F4DC0C29D807 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		022ED3E8A42285082DF5509A /* RecipeImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeImage.swift; sourceTree = "<group>"; };
+		319B075192809E790FD7BEAA /* MealieKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MealieKit; path = Packages/MealieKit; sourceTree = SOURCE_ROOT; };
+		41B31BAD31E6676885C37FCE /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		4635D786F2207C23508C1454 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
+		6FB72EDC48E8F4DC0C29D807 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		76312C1FAB8F1D0423DC5954 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		89C11EEB48AF60F6E24DCBA1 /* MealieApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealieApp.swift; sourceTree = "<group>"; };
+		A16FE9EE26FB0D4B0D49F9AE /* RecipeDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeDetailView.swift; sourceTree = "<group>"; };
+		F74903B3FF05EB42DA0AB564 /* Mealie.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Mealie.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		E482CE6899F312F8AE60860D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				00EC992B824BAA495B90FD0B /* MealieKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		03A401D6A8876B0DF7577FFC /* Library */ = {
+			isa = PBXGroup;
+			children = (
+				4635D786F2207C23508C1454 /* LibraryView.swift */,
+			);
+			path = Library;
+			sourceTree = "<group>";
+		};
+		296C84A3E6F5DF1C98BB3B40 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				022ED3E8A42285082DF5509A /* RecipeImage.swift */,
+				41B31BAD31E6676885C37FCE /* Theme.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		5DD39BC3C85E5F1E70513CC9 /* Recipe */ = {
+			isa = PBXGroup;
+			children = (
+				A16FE9EE26FB0D4B0D49F9AE /* RecipeDetailView.swift */,
+			);
+			path = Recipe;
+			sourceTree = "<group>";
+		};
+		8CD763AB7515A828FFA75987 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				89C11EEB48AF60F6E24DCBA1 /* MealieApp.swift */,
+				76312C1FAB8F1D0423DC5954 /* RootView.swift */,
+				03A401D6A8876B0DF7577FFC /* Library */,
+				5DD39BC3C85E5F1E70513CC9 /* Recipe */,
+				296C84A3E6F5DF1C98BB3B40 /* Shared */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		8D0DB882A201D673F05D7705 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				319B075192809E790FD7BEAA /* MealieKit */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		9740009EFBAB845EFD134F1B /* App */ = {
+			isa = PBXGroup;
+			children = (
+				A058AA5F6A25F9F54BAEC292 /* Resources */,
+				8CD763AB7515A828FFA75987 /* Sources */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		A058AA5F6A25F9F54BAEC292 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				6FB72EDC48E8F4DC0C29D807 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		C983F316D86F2CAEAAA91752 = {
+			isa = PBXGroup;
+			children = (
+				9740009EFBAB845EFD134F1B /* App */,
+				8D0DB882A201D673F05D7705 /* Packages */,
+				CB292CC8A8242D79F7B4B186 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		CB292CC8A8242D79F7B4B186 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F74903B3FF05EB42DA0AB564 /* Mealie.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		836704EEAB264AE401ABF476 /* Mealie */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D7262064A56B8CB0E56D58D8 /* Build configuration list for PBXNativeTarget "Mealie" */;
+			buildPhases = (
+				EA613A160047EBA3DEBFD405 /* Sources */,
+				0064883FFD429D88944071B8 /* Resources */,
+				E482CE6899F312F8AE60860D /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Mealie;
+			packageProductDependencies = (
+				D4D58C1016DE17382DA3A5DC /* MealieKit */,
+			);
+			productName = Mealie;
+			productReference = F74903B3FF05EB42DA0AB564 /* Mealie.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AEE4BDE3AB29F1E839C02416 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					836704EEAB264AE401ABF476 = {
+						DevelopmentTeam = R73TT8S79V;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = EB005422B2E1C48F14B0034D /* Build configuration list for PBXProject "Mealie" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = C983F316D86F2CAEAAA91752;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				51448D847A7EBD676AE3A100 /* XCLocalSwiftPackageReference "Packages/MealieKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = CB292CC8A8242D79F7B4B186 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				836704EEAB264AE401ABF476 /* Mealie */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		0064883FFD429D88944071B8 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F557DB0ABCD930279FB528E8 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		EA613A160047EBA3DEBFD405 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7A14F97F456591EFAF5DE9DE /* LibraryView.swift in Sources */,
+				C96A5E5D44D1B7008DFB84AD /* MealieApp.swift in Sources */,
+				6A879C2124C077015F3667B6 /* RecipeDetailView.swift in Sources */,
+				D04BCDDB5D86C843EA434062 /* RecipeImage.swift in Sources */,
+				D9530D604B51A96D165646F3 /* RootView.swift in Sources */,
+				C587065CD7FECCB32D0D145D /* Theme.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		6382ABCCAE620265A42003CE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dk.frankbille.mealie;
+				SDKROOT = iphoneos;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		875862B826B375D33E01127B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = R73TT8S79V;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		9B44565929B5BFEE14441EC3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = R73TT8S79V;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		A583EC362604DC192C237983 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dk.frankbille.mealie;
+				SDKROOT = iphoneos;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		D7262064A56B8CB0E56D58D8 /* Build configuration list for PBXNativeTarget "Mealie" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6382ABCCAE620265A42003CE /* Debug */,
+				A583EC362604DC192C237983 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EB005422B2E1C48F14B0034D /* Build configuration list for PBXProject "Mealie" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				875862B826B375D33E01127B /* Debug */,
+				9B44565929B5BFEE14441EC3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		51448D847A7EBD676AE3A100 /* XCLocalSwiftPackageReference "Packages/MealieKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/MealieKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		D4D58C1016DE17382DA3A5DC /* MealieKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MealieKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = AEE4BDE3AB29F1E839C02416 /* Project object */;
+}

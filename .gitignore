@@ -1,0 +1,9 @@
+.DS_Store
+.build/
+DerivedData/
+.swiftpm/
+xcuserdata/
+*.xcuserstate
+.claude/worktrees/
+.claude/settings.local.json
+__pycache__/
