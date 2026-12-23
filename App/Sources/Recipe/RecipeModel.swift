@@ -12,7 +12,6 @@ final class RecipeModel {
     private(set) var loading = Loading.idle
     private(set) var sections: [IngredientSection] = []
     private(set) var stepTimers: [[StepTimerParser.Match]] = []
-    var checked: Set<UUID> = []
     var descriptionExpanded = false
     /// 1 = as written.
     var scale: Double = 1 {

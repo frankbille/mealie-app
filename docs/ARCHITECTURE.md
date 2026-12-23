@@ -28,6 +28,7 @@ Settled with the owner or learned the hard way; don't undo them by accident.
 
 - **Sharing** uses Mealie's share links (`/api/shared/recipes`), public and valid for 30 days by default. A link with at least
   14 days left is reused. There is deliberately no "open in browser" and no link to the original recipe site.
+- **Ingredients on the recipe page** are plain text, without bullets or anything to tap. Checking off belongs to the preparation view.
 - **Leaving cooking** keeps the place for 12 hours. "Stop Cooking", on the recipe page and in the X dialog, clears the place, the
   ticked ingredients and that recipe's timers, and never restarts cooking. Both go through `TimerCenter.stopCooking`.
 - **Settings has one Synchronization group** with one status line for recipes and images. "Sync Images" only decides whether images
