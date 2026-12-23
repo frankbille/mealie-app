@@ -42,8 +42,10 @@ Settled with the owner or learned the hard way; don't undo them by accident.
 ## Development
 
 Needs Xcode, XcodeGen (`brew install xcodegen`) and Docker. Simulators: `xcrun simctl list devices available`; the scripts take the id.
+Boot them first (`xcrun simctl boot <id>`) and shut them down afterwards.
 
 Test server: `docker run -d --name mealie-app-dev -p 127.0.0.1:9925:9000 -e BASE_URL=http://localhost:9925 ghcr.io/mealie-recipes/mealie:latest`,
+wait until it answers: `curl -s -o /dev/null --retry 60 --retry-delay 1 --retry-all-errors http://localhost:9925/api/app/about`,
 then `python3 scripts/seed_dev_server.py` (`--step-images` only adds the recipe with pictures in its steps). Login `changeme@example.com` / `MyPassword`.
 
 Single sign-on: run `python3 scripts/mock_oidc.py` and recreate the container with `-e OIDC_AUTH_ENABLED=true -e OIDC_SIGNUP_ENABLED=true
@@ -62,7 +64,8 @@ More launch arguments (DEBUG only) open a place directly, which is the quickest 
 `DebugLaunch.swift`); `-recipe <slug>` with `-cook <page>`, `-timers`, `-timer <seconds>` or `-ring` (`RecipeDebugLaunch.swift`);
 `-resetCooking`; `-noPermission` skips the notification prompt; `-AppleLanguages "(da)" -AppleLocale da_DK` for Danish.
 
-The package's `LiveTests` are skipped unless `MEALIE_TEST_URL` is set, e.g. to the test server. `PerformanceTests` run only when named.
+The package's `LiveTests` are skipped unless `MEALIE_TEST_URL` is set, e.g. to the test server. The UI suite's
+`PerformanceTests` run only when named: `scripts/ui_test.sh <simulator> <output> PerformanceTests`.
 
 Pitfalls:
 
