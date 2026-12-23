@@ -2,7 +2,7 @@ import Foundation
 import os
 @testable import MealieKit
 
-struct MockResponse {
+struct MockResponse: Sendable {
     var status = 200
     var headers: [String: String] = ["Content-Type": "application/json"]
     var body = Data()

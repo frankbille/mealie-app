@@ -80,12 +80,11 @@ public final class AppSession {
             if let oldID = old.mintedTokenID, mintedID != nil { await revoke(oldID, using: live) }
         } else {
             teardownStore()
-            let directory = accountDirectory(account)
+            guard let store = makeStore(for: session) else { throw MealieError.badResponse }
             // Another user or server: nothing from the previous account may remain.
             if let siblings = try? FileManager.default.contentsOfDirectory(at: baseDirectory, includingPropertiesForKeys: nil) {
-                for url in siblings where url != directory { try? FileManager.default.removeItem(at: url) }
+                for url in siblings where url.lastPathComponent != accountDirectory(account).lastPathComponent { try? FileManager.default.removeItem(at: url) }
             }
-            guard let store = makeStore(for: session) else { throw MealieError.badResponse }
             phase = .signedIn(store)
             Task { await store.sync(force: true) }
         }

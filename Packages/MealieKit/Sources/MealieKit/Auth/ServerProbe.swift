@@ -64,7 +64,8 @@ enum ServerProbe {
     private static func probe(base: URL, headers: [HTTPHeader], protocols: [AnyClass]) async throws -> ServerInfo {
         let client = APIClient(baseURL: base, headers: headers, timeout: 8, protocols: protocols)
         let (data, response) = try await client.send("/api/app/about", authenticated: false)
-        let about = try APIClient.decode(About.self, from: data)
+        let about: About
+        do { about = try APIClient.decode(About.self, from: data) } catch MealieError.badResponse { throw MealieError.notMealie }
         // http -> https upgrades by the server itself are fine; anything else is not "this server".
         var root = base
         if let final = response.url, final.host() == base.host(), final.path.hasSuffix("/api/app/about") {
