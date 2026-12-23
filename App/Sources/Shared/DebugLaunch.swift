@@ -10,4 +10,13 @@ enum DebugLaunch {
         nil
         #endif
     }()
+
+    /// `-offline` must visibly fail a sync, even right after a successful one.
+    static let forcesSync: Bool = {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-offline")
+        #else
+        false
+        #endif
+    }()
 }

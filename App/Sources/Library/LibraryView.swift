@@ -69,7 +69,7 @@ struct LibraryView: View {
         .debugLaunchActions(path: $recipesPath)
         .tint(Theme.accent)
         .background { shortcuts }
-        .task { await store.sync() }
+        .task { await store.sync(force: DebugLaunch.forcesSync) }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await store.sync() } }
         }

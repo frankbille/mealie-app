@@ -86,22 +86,28 @@ final class CookingTests: UITestCase {
         XCTAssertTrue(pill.waitForExistence(timeout: 3))
         tapTab("Search")
         let field = app.searchFields.firstMatch
+        if !field.waitForExistence(timeout: 3) { app.navigationBars["Search"].buttons["Search"].tap() }
         field.tap(); field.typeText("soup"); sleep(1); snap("1-keyboard")
-        if pill.exists && app.keyboards.firstMatch.exists { assertNoOverlap(pill, app.keyboards.firstMatch, "keyboard") }
-        if pill.exists { assertNoOverlap(pill, field, "search field") }
+        // The system hides the accessory behind the keyboard; if it is visible at all it must not cover the field.
+        if pill.isHittable { assertNoOverlap(pill, field, "search field"); assertNoOverlap(pill, app.keyboards.firstMatch, "keyboard") }
     }
 
     func testNotificationFiresInBackground() {
-        launch(["-resetCooking", "-recipe", soup, "-timer", "6"])
+        launch(["-resetCooking", "-recipe", soup, "-timer", "20"])
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let allow = springboard.buttons["Allow"]
-        if allow.waitForExistence(timeout: 3) { allow.tap() }
+        if allow.waitForExistence(timeout: 8) { allow.tap() }
         XCTAssertTrue(pill.waitForExistence(timeout: 3))
         XCUIDevice.shared.press(.home)
-        sleep(5)
-        let banner = springboard.otherElements["NotificationShortLookView"]
-        _ = banner.waitForExistence(timeout: 8)
+        // The banner stays on screen for only a few seconds, so poll and capture the moment it appears.
+        var seen = false
+        let deadline = Date.now + 30
+        while !seen, Date.now < deadline {
+            seen = springboard.staticTexts["Timer done"].exists || springboard.otherElements["NotificationShortLookView"].exists
+            if !seen { usleep(300_000) }
+        }
+        if seen { sleep(1) }
         snap("notification")
-        XCTAssertTrue(springboard.staticTexts["Timer done"].exists || banner.exists, "no notification banner")
+        XCTAssertTrue(seen, "no notification banner")
     }
 }

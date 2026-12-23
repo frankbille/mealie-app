@@ -6,9 +6,6 @@ final class OfflineTests: UITestCase {
     func testEverythingWorksWithoutServer() {
         launch(["-offline", "-noPermission"])
         XCTAssertTrue(app.staticTexts["37 recipes"].waitForExistence(timeout: 5), "library lost offline")
-        // A sync right after a successful one is skipped, so ask for one.
-        app.typeKey("r", modifierFlags: .command)
-        sleep(3); snap("0-after-refresh")
         XCTAssertTrue(app.descendants(matching: .any)["Offline"].firstMatch.waitForExistence(timeout: 20), "offline indicator missing"); snap("1-library-offline")
         XCTAssertFalse(button(containing: "Sign in again").exists, "being offline must not ask to sign in")
         let card = button(containing: "Gul karrypasta")

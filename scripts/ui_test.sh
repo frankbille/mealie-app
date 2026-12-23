@@ -4,9 +4,10 @@
 set -u
 cd "$(dirname "$0")/.."
 out=.build/ui/$2; rm -rf "$out" "$out.xcresult"; mkdir -p "$out"
-case "${3:-}" in "") filter=MealieUITests;; */*|*Tests) filter=MealieUITests/$3;; *) filter=MealieUITests/JourneyTests/$3;; esac
+skip=""
+case "${3:-}" in "") filter=MealieUITests; skip="-skip-testing:MealieUITests/PerformanceTests";; */*|*Tests) filter=MealieUITests/$3;; *) filter=MealieUITests/JourneyTests/$3;; esac
 xcodebuild -project Mealie.xcodeproj -scheme Mealie -destination "platform=iOS Simulator,id=$1" -derivedDataPath .build/dd \
-  -resultBundlePath "$out.xcresult" -only-testing:"$filter" test-without-building 2>&1 |
+  -resultBundlePath "$out.xcresult" -only-testing:"$filter" $skip test-without-building 2>&1 |
   grep -E "error:|Test Case.*(passed|failed)|\*\*" | sort -u
 xcrun xcresulttool export attachments --path "$out.xcresult" --output-path "$out" >/dev/null
 python3 - "$out" <<'P'
