@@ -20,8 +20,9 @@ Keep that file and this one up to date in the same commit when something they de
   can be refactored later. The exception is something only the owner can give, such as access: ask for that at the start.
 - **Delegate to cheaper subagents.** The owner asks for this explicitly, to save tokens: give the coding, testing and broad
   searching to Sonnet or Haiku agents, and keep planning, review of the diff and screenshots, and the pull request in the main session.
-  Do a change of a few lines directly. Give each agent exact behaviour, files, checks and its own simulator, and ask for a
-  short report. Agents working at the same time need separate git worktrees (`.claude/worktrees/`, ignored by git).
+  For a change of a few lines, write the code directly, but still delegate the test runs and screenshots. If you don't delegate,
+  say why in the report. Give each agent exact behaviour, files, checks and its own simulator, and ask for a short report.
+  Agents working at the same time need separate git worktrees (`.claude/worktrees/`, ignored by git).
 - **Verify in the running app**, not only by building: tests plus a look at the screenshots, on iPhone and iPad, in both
   languages when text changed. See "Before opening the pull request" below.
 - **Find the cause of a failing test.** Don't call it flaky without evidence: one that looked like timing was a real bug.
