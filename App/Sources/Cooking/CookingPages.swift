@@ -1,0 +1,162 @@
+import MealieKit
+import SwiftUI
+
+private let pageWidth: CGFloat = 820
+
+struct StepPage: View {
+    let session: CookingSession
+    let index: Int
+    let fontSize: CGFloat
+    @Environment(TimerCenter.self) private var timers
+
+    var body: some View {
+        let step = session.detail.steps[index]
+        ScrollView {
+            VStack(alignment: .leading, spacing: 26) {
+                if let heading = step.heading?.trimmingCharacters(in: .whitespacesAndNewlines), !heading.isEmpty {
+                    Text(heading).font(.system(size: fontSize * 0.8, weight: .semibold, design: .serif)).foregroundStyle(Theme.accent)
+                }
+                if MarkdownBlocks.plain(step.text).isEmpty {
+                    Text("This step has no text.").foregroundStyle(.secondary).font(.system(size: fontSize))
+                } else {
+                    MarkdownView(text: step.text, font: .system(size: fontSize), spacing: fontSize * 0.5)
+                        .lineSpacing(fontSize * 0.2)
+                }
+                timerButtons
+                stepIngredients
+            }
+            .frame(maxWidth: pageWidth, alignment: .leading)
+            .padding(.horizontal, 24).padding(.vertical, 20)
+            .frame(maxWidth: .infinity)
+        }
+        .accessibilityLabel("Step \(index + 1)")
+    }
+
+    private var timerButtons: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(session.stepTimers[index], id: \.seconds) { match in
+                let existing = timers.running(recipe: session.detail.id, step: index, seconds: match.seconds)
+                Button {
+                    guard existing == nil else { return }
+                    timers.start(recipeID: session.detail.id, recipeName: session.detail.name, stepIndex: index,
+                                 label: DurationText.short(match.seconds), seconds: match.seconds)
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: existing == nil ? "timer" : "timer.circle.fill")
+                        Text(existing == nil ? "Start \(DurationText.short(match.seconds)) timer" : "\(DurationText.short(match.seconds)) timer running")
+                    }
+                    .font(.title3.weight(.semibold)).frame(minHeight: 56).padding(.horizontal, 8)
+                }
+                .buttonStyle(.glass).buttonBorderShape(.capsule).tint(Theme.accent)
+            }
+        }
+    }
+
+    @ViewBuilder private var stepIngredients: some View {
+        let items = session.ingredients(forStep: index)
+        if !items.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("For this step").font(.subheadline.weight(.semibold)).textCase(.uppercase).foregroundStyle(.secondary)
+                    .padding(.bottom, 4).accessibilityAddTraits(.isHeader)
+                ForEach(items) { ingredient in
+                    CheckableIngredientRow(ingredient: ingredient, scale: session.scale, isChecked: session.isChecked(ingredient.id), minHeight: 52) {
+                        session.toggle(ingredient.id)
+                    }
+                    .font(.system(size: max(20, fontSize * 0.72)))
+                }
+            }
+            .padding(20).frame(maxWidth: .infinity, alignment: .leading)
+            .background(.fill.tertiary, in: .rect(cornerRadius: Theme.cardRadius))
+        }
+    }
+}
+
+struct GatherPage: View {
+    let session: CookingSession
+    let fontSize: CGFloat
+
+    var body: some View {
+        let sections = IngredientSection.group(session.detail.ingredients)
+        let ready = session.detail.ingredients.filter { session.isChecked($0.id) }.count
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Gather your ingredients").font(.system(size: fontSize * 1.1, weight: .bold, design: .serif))
+                Text(subtitle(ready: ready)).font(.title3).foregroundStyle(.secondary).padding(.bottom, 8)
+                ForEach(sections) { section in
+                    if let title = section.title { Text(title).font(.title3.weight(.semibold)).padding(.top, 12) }
+                    ForEach(section.ingredients) { ingredient in
+                        CheckableIngredientRow(ingredient: ingredient, scale: session.scale, isChecked: session.isChecked(ingredient.id), minHeight: 52) {
+                            session.toggle(ingredient.id)
+                        }
+                        .font(.system(size: max(20, fontSize * 0.75)))
+                        Divider()
+                    }
+                }
+            }
+            .frame(maxWidth: pageWidth, alignment: .leading)
+            .padding(.horizontal, 24).padding(.vertical, 20)
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    private func subtitle(ready: Int) -> String {
+        var parts: [String] = []
+        if let servings = session.detail.servings, servings > 0 {
+            parts.append(String(localized: "For \((servings * session.scale).formatted(.number.precision(.fractionLength(0...1)))) servings"))
+        }
+        parts.append(String(localized: "\(ready) of \(session.detail.ingredients.count) ready"))
+        return parts.joined(separator: " · ")
+    }
+}
+
+struct DonePage: View {
+    let session: CookingSession
+    let close: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var appeared = false
+
+    var body: some View {
+        VStack(spacing: 18) {
+            Image(systemName: "checkmark.seal.fill").font(.system(size: 96)).foregroundStyle(Theme.accent)
+                .symbolEffect(.bounce, value: reduceMotion ? false : appeared)
+            Text("Enjoy your meal!").font(.system(.largeTitle, design: .serif, weight: .bold))
+            Text(session.detail.name).font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center)
+        }
+        .padding(32).frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onAppear { appeared = true }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The complete ingredient list: a sheet on iPhone, a permanent side panel on wide iPad.
+struct CookingIngredientsPanel: View {
+    let session: CookingSession
+    let highlight: Set<UUID>
+    var onClose: (() -> Void)?
+
+    var body: some View {
+        let sections = IngredientSection.group(session.detail.ingredients)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Text("Ingredients").font(Theme.headingFont)
+                    Spacer()
+                    if let onClose { Button("Done", action: onClose).buttonStyle(.glassProminent).tint(Theme.accent) }
+                }
+                .padding(.bottom, 8)
+                ForEach(sections) { section in
+                    if let title = section.title { Text(title).font(.headline).padding(.top, 10) }
+                    ForEach(section.ingredients) { ingredient in
+                        CheckableIngredientRow(ingredient: ingredient, scale: session.scale, isChecked: session.isChecked(ingredient.id)) {
+                            session.toggle(ingredient.id)
+                        }
+                        .padding(.horizontal, 8)
+                        .background(highlight.contains(ingredient.id) ? Theme.accent.opacity(0.15) : .clear, in: .rect(cornerRadius: 10))
+                    }
+                }
+            }
+            .padding(20)
+        }
+        .background(.background.secondary)
+    }
+}

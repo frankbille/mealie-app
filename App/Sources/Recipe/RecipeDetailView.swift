@@ -1,10 +1,152 @@
 import MealieKit
 import SwiftUI
 
-// STUB: replaced by the recipe agent. Pushed onto a NavigationStack; expects RecipeStore in the environment.
+/// Pushed onto a NavigationStack; expects RecipeStore, CookingCoordinator and TimerCenter in the environment.
 struct RecipeDetailView: View {
     let recipeID: UUID
     @Environment(RecipeStore.self) private var store
+    @Environment(CookingCoordinator.self) private var coordinator
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @State private var model = RecipeModel()
+    @State private var progress: CookingProgress?
 
-    var body: some View { Text(store.detail(for: recipeID)?.name ?? "") }
+    var body: some View {
+        let _ = model.bind(store: store, id: recipeID)
+        let hasPhoto = model.hasPhoto
+        ScrollViewReader { proxy in ScrollView {
+            VStack(spacing: -28) {
+                if hasPhoto {
+                    RecipeHero(id: recipeID, version: model.imageVersion, height: sizeClass == .regular ? 480 : 420)
+                }
+                content
+                    .padding(.horizontal, 20).padding(.top, 24).padding(.bottom, 32)
+                    .frame(maxWidth: .infinity)
+                    .background(Color(.systemBackground), in: UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28))
+                    .zIndex(1)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .task { await debugScroll(proxy) } }
+        .tint(Theme.accent)
+        .scrollEdgeEffectStyle(.soft, for: .bottom)
+        .background(alignment: .top) { if !hasPhoto { warmWash } }
+        .ignoresSafeArea(edges: hasPhoto ? .top : [])
+        .scrollEdgeEffectStyle(.soft, for: .top)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { toolbar }
+        .safeAreaInset(edge: .bottom, spacing: 0) { if canCook { startBar } }
+        .task(id: store.summary(for: recipeID)?.updatedAt) { await model.refresh(store: store) }
+        .onAppear { progress = CookingProgressStore().load(recipeID) }
+        .onChange(of: coordinator.target == nil) { progress = CookingProgressStore().load(recipeID) }
+    }
+
+    private func debugScroll(_ proxy: ScrollViewProxy) async {
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-scroll"), args.indices.contains(i + 1) else { return }
+        try? await Task.sleep(for: .milliseconds(600))
+        proxy.scrollTo(args[i + 1], anchor: .top)
+        #endif
+    }
+
+    // MARK: Layout
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 28) {
+            RecipeHeader(model: model)
+            if let detail = model.detail {
+                if sizeClass == .regular {
+                    HStack(alignment: .top, spacing: 40) {
+                        RecipeIngredientsView(model: model).frame(width: 340).id("ingredients")
+                        VStack(alignment: .leading, spacing: 28) { RecipeStepsView(model: model).id("steps"); extras(detail) }
+                    }
+                } else {
+                    RecipeIngredientsView(model: model).id("ingredients")
+                    RecipeStepsView(model: model).id("steps")
+                    extras(detail)
+                }
+            } else {
+                unavailable
+            }
+        }
+        .frame(maxWidth: 1100, alignment: .leading)
+    }
+
+    @ViewBuilder private func extras(_ detail: RecipeDetail) -> some View {
+        RecipeNotesView(detail: detail)
+        RecipeNutritionView(facts: detail.nutrition)
+    }
+
+    private var warmWash: some View {
+        LinearGradient(colors: [Theme.accent.opacity(0.16), .clear], startPoint: .top, endPoint: .bottom)
+            .frame(height: 260).ignoresSafeArea(edges: .top)
+    }
+
+    /// Header is already visible; this explains why the body is missing.
+    private var unavailable: some View {
+        VStack(spacing: 12) {
+            if model.loading == .loading {
+                ProgressView()
+                Text("Downloading recipe…").foregroundStyle(.secondary)
+            } else {
+                Image(systemName: "icloud.slash").font(.largeTitle).foregroundStyle(.secondary)
+                Text("Not available offline yet").font(.headline)
+                Text("This recipe hasn't been saved on this device. Connect to your server to download it.")
+                    .multilineTextAlignment(.center).foregroundStyle(.secondary)
+                Button("Try Again") { Task { await model.refresh(store: store) } }.buttonStyle(.bordered)
+            }
+        }
+        .frame(maxWidth: .infinity).padding(.vertical, 24)
+    }
+
+    // MARK: Toolbar and cooking button
+
+    @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            FavoriteButton(recipeID: recipeID)
+            if let url = model.detail?.sourceURL {
+                ShareLink(item: url) { Image(systemName: "square.and.arrow.up") }
+                Link(destination: url) { Image(systemName: "safari") }.accessibilityLabel("Open original recipe")
+            } else {
+                ShareLink(item: model.shareText) { Image(systemName: "square.and.arrow.up") }
+            }
+        }
+    }
+
+    private var canCook: Bool { model.detail.map { !$0.steps.isEmpty || !$0.ingredients.isEmpty } ?? false }
+
+    private var startBar: some View {
+        HStack(spacing: 12) {
+            Button {
+                coordinator.cook(recipeID, scale: model.scale, fresh: progress == nil)
+            } label: {
+                Label(progress.map { $0.page >= 1 ? "Continue cooking – step \($0.page)" : "Continue cooking" } ?? "Start cooking", systemImage: "frying.pan.fill")
+                    .font(.headline).frame(maxWidth: .infinity, minHeight: 36)
+            }
+            .buttonStyle(.glassProminent).tint(Theme.accent)
+            if progress != nil {
+                Button {
+                    coordinator.cook(recipeID, scale: model.scale, fresh: true)
+                } label: { Image(systemName: "arrow.counterclockwise").frame(width: 36, height: 36) }
+                .buttonStyle(.glass).accessibilityLabel("Start over")
+            }
+        }
+        .frame(maxWidth: 560)
+        .padding(.horizontal, 20).padding(.vertical, 8)
+        .frame(maxWidth: .infinity)
+    }
+}
+
+private struct FavoriteButton: View {
+    let recipeID: UUID
+    @Environment(RecipeStore.self) private var store
+
+    var body: some View {
+        let isFavorite = store.summary(for: recipeID)?.isFavorite ?? false
+        Button { store.toggleFavorite(recipeID) } label: {
+            Image(systemName: isFavorite ? "heart.fill" : "heart").foregroundStyle(isFavorite ? Theme.accent : Color.primary)
+        }
+        .accessibilityLabel(isFavorite ? "Remove from favorites" : "Add to favorites")
+        .sensoryFeedback(.impact, trigger: isFavorite)
+    }
 }
