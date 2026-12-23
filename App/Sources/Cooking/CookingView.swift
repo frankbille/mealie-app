@@ -61,7 +61,7 @@ private struct CookingRunView: View {
         .focusable().focused($keysFocused).focusEffectDisabled()
         .onKeyPress(.rightArrow) { move(1); return .handled }
         .onKeyPress(.leftArrow) { move(-1); return .handled }
-        .onAppear { keysFocused = true }
+        .onAppear { keysFocused = true; session.begin() }
         .keepsScreenAwake()
         .interactiveDismissDisabled()
         .sheet(isPresented: $showIngredients) {
@@ -82,10 +82,11 @@ private struct CookingRunView: View {
         VStack(spacing: 10) {
             HStack(spacing: 12) {
                 CloseButton { session.isDone ? leave() : (confirmLeave = true) }
-                    .confirmationDialog("Leave cooking?", isPresented: $confirmLeave, titleVisibility: .visible) {
-                        Button("Leave") { dismiss() }
+                    .alert("Leave cooking?", isPresented: $confirmLeave) {
+                        Button("Save and Leave") { dismiss() }
+                        Button("Stop Cooking", role: .destructive) { stopCooking() }
                         Button("Keep cooking", role: .cancel) {}
-                    } message: { Text("Your place and your timers are saved.") }
+                    } message: { Text("Save and Leave keeps your place and timers. Stop Cooking clears them.") }
                 Spacer(minLength: 0)
                 VStack(spacing: 2) {
                     Text(progressTitle).font(.headline).monospacedDigit()
@@ -158,6 +159,12 @@ private struct CookingRunView: View {
 
     private func move(_ delta: Int) {
         withAnimation(reduceMotion ? nil : .snappy) { delta > 0 ? session.next() : session.previous() }
+    }
+
+    private func stopCooking() {
+        session.stop()
+        timers.stopCooking(recipeID: session.detail.id)
+        dismiss()
     }
 
     private func leave() {

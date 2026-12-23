@@ -792,16 +792,6 @@
         }
       }
     },
-    "Leave" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Forlad"
-          }
-        }
-      }
-    },
     "Leave cooking?" : {
       "localizations" : {
         "da" : {
@@ -1332,6 +1322,26 @@
         }
       }
     },
+    "Save and Leave" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gem og forlad"
+          }
+        }
+      }
+    },
+    "Save and Leave keeps your place and timers. Stop Cooking clears them." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gem og forlad beholder dit trin og dine timere. Stop madlavningen sletter dem."
+          }
+        }
+      }
+    },
     "Scale" : {
       "localizations" : {
         "da" : {
@@ -1512,16 +1522,6 @@
         }
       }
     },
-    "Start over" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start forfra"
-          }
-        }
-      }
-    },
     "Status" : {
       "localizations" : {
         "da" : {
@@ -1574,6 +1574,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stop"
+          }
+        }
+      }
+    },
+    "Stop Cooking" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop madlavningen"
+          }
+        }
+      }
+    },
+    "Stop cooking?" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop madlavningen?"
           }
         }
       }
@@ -1904,12 +1924,12 @@
         }
       }
     },
-    "Your place and your timers are saved." : {
+    "Your place, checked ingredients and timers for this recipe will be cleared." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dit trin og dine timere er gemt."
+            "value" : "Dit trin, de afkrydsede ingredienser og timerne for denne opskrift slettes."
           }
         }
       }

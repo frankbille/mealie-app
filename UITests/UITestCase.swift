@@ -118,7 +118,7 @@ class UITestCase: XCTestCase {
 
     /// Enters the preparation view with the big button on the recipe page.
     func startCooking() {
-        let start = button(containing: "cooking")
+        let start = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Start cooking' OR label BEGINSWITH 'Continue cooking'")).firstMatch
         XCTAssertTrue(start.waitForExistence(timeout: 8), "no cooking button")
         start.tap()
         XCTAssertTrue(app.staticTexts["Gather ingredients"].waitForExistence(timeout: 5) || app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Step'")).firstMatch.exists)
