@@ -148,6 +148,63 @@ final class CookingTests: UITestCase {
         confirm.tap()
     }
 
+    /// Arrows and space must keep working whatever was last touched or covered the steps.
+    func testHardwareKeyboardOnIPad() throws {
+        try XCTSkipUnless(isPad)
+        defer { XCUIDevice.shared.orientation = .portrait }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        launch(["-resetCooking", "-noPermission", "-recipe", soup])
+        startCooking(); next()
+        assertStep(1)
+        assertKeys("untouched")
+        text(containing: "olive oil in").tap()
+        assertKeys("after tapping the step text")
+        app.staticTexts.matching(identifier: "Ingredients").firstMatch.tap()
+        assertKeys("after tapping the side panel")
+        next(); assertStep(2); app.buttons["Previous step"].tap(); assertStep(1)
+        assertKeys("after the step buttons")
+        app.swipeLeft(); assertStep(2)
+        // Not `swipeRight()`, which moves nothing on an iPad in landscape.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.6))
+            .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.6)))
+        assertStep(1)
+        assertKeys("after swiping")
+        app.buttons["Text size"].tap(); app.buttons["Large"].firstMatch.tap()
+        assertKeys("after the text size menu")
+
+        app.buttons["Close"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Leave cooking?"].waitForExistence(timeout: 3))
+        app.typeKey(.rightArrow, modifierFlags: []); sleep(1)
+        app.buttons["Keep cooking"].tap()
+        assertStep(1, "a key pressed under the alert turned the page")
+        assertKeys("after the alert")
+
+        // Portrait is narrow: the ingredients are a sheet there.
+        XCUIDevice.shared.orientation = .portrait
+        let list = app.buttons["All ingredients"]
+        XCTAssertTrue(list.waitForExistence(timeout: 5))
+        assertKeys("after rotating")
+        list.tap()
+        let done = app.buttons["Done"].firstMatch
+        XCTAssertTrue(done.waitForExistence(timeout: 3))
+        app.typeKey(.rightArrow, modifierFlags: []); sleep(1)
+        done.tap()
+        assertStep(1, "a key pressed under the sheet turned the page")
+        assertKeys("after the sheet")
+    }
+
+    private func assertStep(_ step: Int, _ message: String = "", file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(app.staticTexts["Step \(step) of 4"].waitForExistence(timeout: 3), "not on step \(step) \(message)", file: file, line: line)
+    }
+
+    /// Starts and ends on step 1; one page per key press.
+    private func assertKeys(_ when: String, file: StaticString = #filePath, line: UInt = #line) {
+        app.typeKey(.rightArrow, modifierFlags: []); assertStep(2, "right arrow \(when)", file: file, line: line)
+        app.typeKey(.leftArrow, modifierFlags: []); assertStep(1, "left arrow \(when)", file: file, line: line)
+        app.typeKey(.space, modifierFlags: []); assertStep(2, "space \(when)", file: file, line: line)
+        app.typeKey(.leftArrow, modifierFlags: []); assertStep(1, "left arrow \(when)", file: file, line: line)
+    }
+
     func testPillStaysClearOfSearchKeyboard() {
         launch(["-resetCooking", "-noPermission", "-recipe", soup, "-timers"])
         app.navigationBars.buttons.firstMatch.tap()
