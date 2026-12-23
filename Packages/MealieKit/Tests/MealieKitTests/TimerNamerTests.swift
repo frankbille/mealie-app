@@ -66,6 +66,13 @@ import Testing
         #expect(names("Boil the Pasta for 9 minutes.", ["Pasta"]) == ["Boil pasta"])
         #expect(names("Refrigerate the marinated chicken thighs for 2 hours.", ["boneless skinless chicken thighs"]) == ["Refrigerate"])
     }
+    @Test func whatIsCookedRatherThanWhatIsAdded() {
+        #expect(names("Add the salt and simmer the sauce for 10 minutes.", ["salt"]) == ["Simmer sauce"])
+        #expect(names("Heat the oil and fry the onions for 5 minutes.", ["olive oil", "onions"]) == ["Fry onions"])
+        #expect(names("Kom olivenolie og salt i og steg i 5 minutter.", ["olivenolie", "salt"]) == ["Steg"])
+        #expect(names("Brown the butter for 3 minutes.", ["butter"]) == ["Brown butter"])
+        #expect(names("Tilsæt løg og svits kødet i 5 minutter.", ["løg", "hakket kød"]) == ["Svits kød"])
+    }
     @Test func headingWithoutAction() {
         #expect(names("Leave for 5 minutes.", heading: " The topping ") == ["The topping"])
         #expect(names("Leave for 5 minutes.", heading: "A very long heading that will not fit") == [nil])

@@ -10,18 +10,22 @@ public enum TimerNamer {
         let sentences = sentences(of: text)
         guard let index = sentences.lastIndex(where: { $0.lowerBound <= match.range.lowerBound }) else { return nil }
         let words = words(in: sentences[index], of: text)
-        let actions = words.indices.compactMap { i in action(at: i, in: words).map { (word: words[i], action: $0) } }
+        let actions = words.indices.compactMap { i in action(at: i, in: words).map { (index: i, word: words[i], action: $0) } }
         let before = actions.filter { $0.word.range.upperBound <= match.range.lowerBound }
         // "Cook, stirring, for 5 minutes" is cooking: "stirring" only counts when there is nothing else.
         let found = before.last { $0.word.text != "stirring" } ?? before.last
             ?? actions.first { $0.word.range.lowerBound >= match.range.upperBound }
-        guard let template = found?.action else {
+        guard let found else {
             let title = heading?.trimmingCharacters(in: CharacterSet(charactersIn: "*_#: \n\t")) ?? ""
             return title.isEmpty || title.count > 30 ? nil : title
         }
-        var food = mentions(of: foods, in: words).min { $0.order < $1.order }?.name
+        let template = found.action
+        let mentioned = mentions(of: foods, in: words)
+        // "Add the salt and simmer the sauce": what follows the action is what it is done to.
+        let object = mentioned.filter { (1...3).contains($0.order.position - found.index) }
+        var food = (object.isEmpty ? mentioned.filter { !isMinor($0.name) } : object).min { $0.order < $1.order }?.name
         if food == nil, index > 0 {
-            food = mentions(of: foods, in: self.words(in: sentences[index - 1], of: text))
+            food = mentions(of: foods, in: self.words(in: sentences[index - 1], of: text)).filter { !isMinor($0.name) }
                 .min { ($1.order.position, $0.order.rank) < ($0.order.position, $1.order.rank) }?.name
         }
         let plain = template.replacingOccurrences(of: " %", with: "")
@@ -128,6 +132,14 @@ public enum TimerNamer {
 
     /// Things made along the way that no ingredient list mentions.
     private static let made = ["dough", "sauce", "bread", "buns", "cake", "soup", "meat", "dej", "sovs", "brød", "bolle", "boller", "kage", "suppe", "kød"]
+
+    /// Seasoning, fat and water: mentioned everywhere, seldom what the timer is for.
+    private static let minor: Set = ["salt", "pepper", "water", "oil", "butter", "sugar", "peber", "vand", "olie", "smør", "sukker"]
+
+    private static func isMinor(_ food: String) -> Bool {
+        guard let last = food.lowercased().split(whereSeparator: \.isWhitespace).last else { return true }
+        return minor.contains(String(last)) || last.hasSuffix("olie")
+    }
 
     /// `order` sorts the best mention first: earliest, whole name before last word only, longest, then list order.
     private static func mentions(of foods: [String], in words: [Word]) -> [(name: String, order: (position: Int, rank: Int))] {
