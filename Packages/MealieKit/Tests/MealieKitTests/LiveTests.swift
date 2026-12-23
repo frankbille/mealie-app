@@ -45,6 +45,7 @@ private let liveURL = ProcessInfo.processInfo.environment["MEALIE_TEST_URL"]
             #expect(image != nil)
         }
         session.signOut()
+        await session.revocation?.value
         guard case .signedOut = session.phase else { Issue.record("still signed in"); return }
         #expect(credentials.load() == nil)
         #expect(!FileManager.default.fileExists(atPath: dir.path))

@@ -16,11 +16,13 @@ actor SyncEngine {
     let client: APIClient
     let userID: UUID
     let events: AsyncStream<Event>
-    fileprivate let continuation: AsyncStream<Event>.Continuation
+    private let continuation: AsyncStream<Event>.Continuation
     /// Called with a fresh token when a short-lived session token was refreshed.
     private let tokenRefreshed: (@Sendable (String) -> Void)?
     private var running: Task<Void, Never>?
     private var flushing = false
+    /// Events sent so far; lets the store wait until it has applied everything from a sync.
+    private(set) var emitted = 0
     private var lastSyncAt: Date?
     private var published: AppDatabase.Library?
     static let concurrency = 6
@@ -31,6 +33,8 @@ actor SyncEngine {
         (events, continuation) = AsyncStream.makeStream(of: Event.self, bufferingPolicy: .unbounded)
         lastSyncAt = database.meta("lastSync").flatMap(Double.init).map { Date(timeIntervalSince1970: $0) }
     }
+
+    private func send(_ event: Event) { emitted += 1; continuation.yield(event) }
 
     var isSyncing: Bool { running != nil }
 
@@ -48,7 +52,7 @@ actor SyncEngine {
     }
 
     private func performSync() async {
-        continuation.yield(.state(.syncing(progress: nil)))
+        send(.state(.syncing(progress: nil)))
         do {
             try await flushOutbox()
             await refreshTokenIfNeeded()
@@ -59,12 +63,12 @@ actor SyncEngine {
             let now = Date()
             lastSyncAt = now
             try? database.setMeta("lastSync", String(now.timeIntervalSince1970))
-            continuation.yield(.lastSync(now))
-            continuation.yield(.state(.idle))
-            continuation.yield(.storage(storageBytes()))
-            continuation.yield(.synced)
+            send(.lastSync(now))
+            send(.state(.idle))
+            send(.storage(storageBytes()))
+            send(.synced)
         } catch is CancellationError {
-            continuation.yield(.state(.idle))
+            send(.state(.idle))
         } catch {
             fail(error)
         }
@@ -73,10 +77,10 @@ actor SyncEngine {
     private func fail(_ error: Error) {
         switch error as? MealieError {
         case .unauthorized?:
-            continuation.yield(.needsReauthentication)
-            continuation.yield(.state(.failed(message: MealieError.unauthorized.localizedDescription)))
-        case let e? where e.isConnectivity: continuation.yield(.state(.offline))
-        default: continuation.yield(.state(.failed(message: error.localizedDescription)))
+            send(.needsReauthentication)
+            send(.state(.failed(message: MealieError.unauthorized.localizedDescription)))
+        case let e? where e.isConnectivity: send(.state(.offline))
+        default: send(.state(.failed(message: error.localizedDescription)))
         }
     }
 
@@ -138,7 +142,7 @@ actor SyncEngine {
             try? database.saveDetails(buffer)
             buffer.removeAll(keepingCapacity: true)
             lastFlush = Date()
-            continuation.yield(.state(.syncing(progress: Double(done) / Double(jobs.count))))
+            send(.state(.syncing(progress: Double(done) / Double(jobs.count))))
         }
         let client = self.client
         await withTaskGroup(of: Result<(RecipeDetail, Date?)?, Error>.self) { group in
@@ -191,7 +195,7 @@ actor SyncEngine {
 
     /// Fire-and-forget flush after a toggle. Failures stay queued for the next sync.
     func flushQuietly() async {
-        do { try await flushOutbox() } catch MealieError.unauthorized { continuation.yield(.needsReauthentication) } catch {}
+        do { try await flushOutbox() } catch MealieError.unauthorized { send(.needsReauthentication) } catch {}
     }
 
     private func refreshTokenIfNeeded() async {
@@ -205,7 +209,7 @@ actor SyncEngine {
     func publishLibrary() {
         guard let library = try? database.loadLibrary(), library != published else { return }
         published = library
-        continuation.yield(.library(library))
+        send(.library(library))
     }
 
     nonisolated func storageBytes() -> Int64 {
@@ -215,5 +219,5 @@ actor SyncEngine {
 }
 
 extension SyncEngine {
-    func publishStorage(_ bytes: Int64) { continuation.yield(.storage(bytes)) }
+    func publishStorage(_ bytes: Int64) { send(.storage(bytes)) }
 }

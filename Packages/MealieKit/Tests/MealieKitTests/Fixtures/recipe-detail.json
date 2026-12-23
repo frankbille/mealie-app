@@ -1,0 +1,429 @@
+{
+  "id": "6e622a0c-3835-463b-863b-a98164a92c95",
+  "userId": "1f7529a1-32fe-47ac-a52d-f36543b53636",
+  "householdId": "763328fd-e5dc-4f77-b605-cbd4f2c19c26",
+  "groupId": "81134aaa-4755-4d9f-9156-168c5c1a8249",
+  "name": "Red Lentil and Tomato Soup",
+  "slug": "red-lentil-and-tomato-soup",
+  "image": "Yflz",
+  "recipeServings": 4.0,
+  "recipeYieldQuantity": 4.0,
+  "recipeYield": "4 servings",
+  "totalTime": "40 minutes",
+  "prepTime": "10 minutes",
+  "performTime": "30 minutes",
+  "totalTimeSeconds": 2400,
+  "prepTimeSeconds": 600,
+  "performTimeSeconds": 1800,
+  "description": "A smoky, comforting lentil soup that comes together in under 45 minutes.",
+  "recipeCategory": [
+    {
+      "id": "ddb5532e-eff3-4e5c-ad26-16ca984e8022",
+      "groupId": "81134aaa-4755-4d9f-9156-168c5c1a8249",
+      "name": "Soup",
+      "slug": "soup",
+      "recipeCount": 0
+    }
+  ],
+  "tags": [
+    {
+      "id": "2c6a8337-8c76-4359-836e-6f8a7adc182a",
+      "groupId": "81134aaa-4755-4d9f-9156-168c5c1a8249",
+      "name": "vegetarian",
+      "slug": "vegetarian",
+      "recipeCount": 0
+    },
+    {
+      "id": "8046abc4-a882-44d4-b546-5c1f07b5b2ec",
+      "groupId": "81134aaa-4755-4d9f-9156-168c5c1a8249",
+      "name": "one pot",
+      "slug": "one-pot",
+      "recipeCount": 0
+    },
+    {
+      "id": "a0868ff1-1d06-4156-a1f3-f8ee74999108",
+      "groupId": "81134aaa-4755-4d9f-9156-168c5c1a8249",
+      "name": "budget",
+      "slug": "budget",
+      "recipeCount": 0
+    }
+  ],
+  "tools": [
+    {
+      "id": "2f3fbb63-bb83-4a00-9b3b-ad0b080ce13e",
+      "groupId": "81134aaa-4755-4d9f-9156-168c5c1a8249",
+      "name": "Dutch oven",
+      "slug": "dutch-oven",
+      "recipeCount": 0,
+      "householdsWithTool": []
+    },
+    {
+      "id": "92ec5998-7895-44e0-96cd-3bdd412feb0e",
+      "groupId": "81134aaa-4755-4d9f-9156-168c5c1a8249",
+      "name": "Stick blender",
+      "slug": "stick-blender",
+      "recipeCount": 0,
+      "householdsWithTool": []
+    }
+  ],
+  "rating": null,
+  "orgURL": null,
+  "dateAdded": "2026-12-23",
+  "dateUpdated": "2026-12-23T10:43:21.562035Z",
+  "createdAt": "2026-12-23T10:42:06.266286Z",
+  "updatedAt": "2026-12-23T10:43:55.107441Z",
+  "recipeIngredient": [
+    {
+      "quantity": 1.0,
+      "unit": {
+        "id": "1edf61d7-15c6-47e1-be3e-1ac73415f922",
+        "name": "tablespoon",
+        "pluralName": "tablespoons",
+        "description": "",
+        "extras": {},
+        "fraction": true,
+        "abbreviation": "tbsp",
+        "pluralAbbreviation": "tbsp",
+        "useAbbreviation": false,
+        "aliases": [],
+        "standardQuantity": 0.5,
+        "standardUnit": "fluid_ounce",
+        "createdAt": "2026-12-23T10:42:05.934633Z",
+        "updatedAt": "2026-12-23T10:42:05.934634Z"
+      },
+      "food": {
+        "id": "865f798d-043a-4b9c-b6e5-b91669632ba2",
+        "name": "olive oil",
+        "pluralName": null,
+        "description": "",
+        "extras": {},
+        "labelId": null,
+        "aliases": [],
+        "substitutions": [],
+        "householdsWithIngredientFood": [],
+        "label": null,
+        "recipeCount": 0,
+        "createdAt": "2026-12-23T10:42:06.024719Z",
+        "updatedAt": "2026-12-23T10:42:06.024720Z"
+      },
+      "referencedRecipe": null,
+      "note": null,
+      "display": "1 tablespoon olive oil",
+      "title": "Soup base",
+      "originalText": null,
+      "substitutions": [],
+      "referenceId": "e8fc0ac6-ece1-4872-ab02-5a3550bf5826"
+    },
+    {
+      "quantity": 1.0,
+      "unit": {
+        "id": "fcc47fb6-61cf-4c3a-b6bb-16ee7e263361",
+        "name": "piece",
+        "pluralName": "pieces",
+        "description": "",
+        "extras": {},
+        "fraction": true,
+        "abbreviation": "pc",
+        "pluralAbbreviation": "pc",
+        "useAbbreviation": false,
+        "aliases": [],
+        "standardQuantity": null,
+        "standardUnit": null,
+        "createdAt": "2026-12-23T10:42:05.964090Z",
+        "updatedAt": "2026-12-23T10:42:05.964091Z"
+      },
+      "food": {
+        "id": "611c553c-1bd7-4667-8692-0f4d23879591",
+        "name": "onion",
+        "pluralName": null,
+        "description": "",
+        "extras": {},
+        "labelId": null,
+        "aliases": [],
+        "substitutions": [],
+        "householdsWithIngredientFood": [],
+        "label": null,
+        "recipeCount": 0,
+        "createdAt": "2026-12-23T10:42:06.039506Z",
+        "updatedAt": "2026-12-23T10:42:06.039507Z"
+      },
+      "referencedRecipe": null,
+      "note": "finely chopped",
+      "display": "1 piece onion finely chopped",
+      "title": null,
+      "originalText": null,
+      "substitutions": [],
+      "referenceId": "5a153b91-3714-45d3-8e9c-de6dd0899a75"
+    },
+    {
+      "quantity": 1.0,
+      "unit": {
+        "id": "fcc47fb6-61cf-4c3a-b6bb-16ee7e263361",
+        "name": "piece",
+        "pluralName": "pieces",
+        "description": "",
+        "extras": {},
+        "fraction": true,
+        "abbreviation": "pc",
+        "pluralAbbreviation": "pc",
+        "useAbbreviation": false,
+        "aliases": [],
+        "standardQuantity": null,
+        "standardUnit": null,
+        "createdAt": "2026-12-23T10:42:05.964090Z",
+        "updatedAt": "2026-12-23T10:42:05.964091Z"
+      },
+      "food": {
+        "id": "1c700efa-eb8a-447e-9177-eeffeed91d18",
+        "name": "carrot",
+        "pluralName": null,
+        "description": "",
+        "extras": {},
+        "labelId": null,
+        "aliases": [],
+        "substitutions": [],
+        "householdsWithIngredientFood": [],
+        "label": null,
+        "recipeCount": 0,
+        "createdAt": "2026-12-23T10:42:06.060134Z",
+        "updatedAt": "2026-12-23T10:42:06.060135Z"
+      },
+      "referencedRecipe": null,
+      "note": "diced",
+      "display": "1 piece carrot diced",
+      "title": null,
+      "originalText": null,
+      "substitutions": [],
+      "referenceId": "f3f27e18-3db2-4581-bbdc-40bd6ca289ef"
+    },
+    {
+      "quantity": 2.0,
+      "unit": {
+        "id": "969e8987-c0eb-4954-8029-10ec7e738c75",
+        "name": "clove",
+        "pluralName": "cloves",
+        "description": "",
+        "extras": {},
+        "fraction": true,
+        "abbreviation": "clove",
+        "pluralAbbreviation": "clove",
+        "useAbbreviation": false,
+        "aliases": [],
+        "standardQuantity": null,
+        "standardUnit": null,
+        "createdAt": "2026-12-23T10:42:05.955081Z",
+        "updatedAt": "2026-12-23T10:42:05.955082Z"
+      },
+      "food": {
+        "id": "2443c8cf-c494-404a-b3ac-e25a0f943b7b",
+        "name": "garlic",
+        "pluralName": null,
+        "description": "",
+        "extras": {},
+        "labelId": null,
+        "aliases": [],
+        "substitutions": [],
+        "householdsWithIngredientFood": [],
+        "label": null,
+        "recipeCount": 0,
+        "createdAt": "2026-12-23T10:42:06.049190Z",
+        "updatedAt": "2026-12-23T10:42:06.049191Z"
+      },
+      "referencedRecipe": null,
+      "note": "minced",
+      "display": "2 cloves garlic minced",
+      "title": null,
+      "originalText": null,
+      "substitutions": [],
+      "referenceId": "e06ee47e-3a6c-40f1-92e7-3d7415f7d73d"
+    },
+    {
+      "quantity": 200.0,
+      "unit": {
+        "id": "70e92c65-93b2-4124-9369-447615c57726",
+        "name": "gram",
+        "pluralName": "grams",
+        "description": "",
+        "extras": {},
+        "fraction": true,
+        "abbreviation": "g",
+        "pluralAbbreviation": "g",
+        "useAbbreviation": false,
+        "aliases": [],
+        "standardQuantity": 1.0,
+        "standardUnit": "gram",
+        "createdAt": "2026-12-23T10:42:05.900582Z",
+        "updatedAt": "2026-12-23T10:42:05.900583Z"
+      },
+      "food": {
+        "id": "c84dd87c-b7c2-43e8-a0fa-c7318c40d8cc",
+        "name": "red lentils",
+        "pluralName": null,
+        "description": "",
+        "extras": {},
+        "labelId": null,
+        "aliases": [],
+        "substitutions": [],
+        "householdsWithIngredientFood": [],
+        "label": null,
+        "recipeCount": 0,
+        "createdAt": "2026-12-23T10:42:06.072866Z",
+        "updatedAt": "2026-12-23T10:42:06.072867Z"
+      },
+      "referencedRecipe": null,
+      "note": "rinsed",
+      "display": "200 grams red lentils rinsed",
+      "title": "Lentils and tomatoes",
+      "originalText": null,
+      "substitutions": [],
+      "referenceId": "671df2ca-d420-416d-a5b1-0206699f63af"
+    },
+    {
+      "quantity": 400.0,
+      "unit": {
+        "id": "70e92c65-93b2-4124-9369-447615c57726",
+        "name": "gram",
+        "pluralName": "grams",
+        "description": "",
+        "extras": {},
+        "fraction": true,
+        "abbreviation": "g",
+        "pluralAbbreviation": "g",
+        "useAbbreviation": false,
+        "aliases": [],
+        "standardQuantity": 1.0,
+        "standardUnit": "gram",
+        "createdAt": "2026-12-23T10:42:05.900582Z",
+        "updatedAt": "2026-12-23T10:42:05.900583Z"
+      },
+      "food": {
+        "id": "214d5022-4680-4a19-9c56-89ec2f60d85f",
+        "name": "chopped tomatoes",
+        "pluralName": null,
+        "description": "",
+        "extras": {},
+        "labelId": null,
+        "aliases": [],
+        "substitutions": [],
+        "householdsWithIngredientFood": [],
+        "label": null,
+        "recipeCount": 0,
+        "createdAt": "2026-12-23T10:42:06.085183Z",
+        "updatedAt": "2026-12-23T10:42:06.085184Z"
+      },
+      "referencedRecipe": null,
+      "note": "tinned",
+      "display": "400 grams chopped tomatoes tinned",
+      "title": null,
+      "originalText": null,
+      "substitutions": [],
+      "referenceId": "b97bd446-028b-4193-9d9a-67c70aa20e58"
+    }
+  ],
+  "recipeInstructions": [
+    {
+      "id": "805a97f9-86f0-4c44-ba03-34784fec95bb",
+      "title": "Soften the base",
+      "summary": null,
+      "text": "Heat the **olive oil** in a large pot over medium heat. Add the onion and carrot and cook for 8 minutes, stirring, until soft.",
+      "ingredientReferences": [
+        {
+          "referenceId": "e8fc0ac6-ece1-4872-ab02-5a3550bf5826"
+        },
+        {
+          "referenceId": "5a153b91-3714-45d3-8e9c-de6dd0899a75"
+        },
+        {
+          "referenceId": "f3f27e18-3db2-4581-bbdc-40bd6ca289ef"
+        }
+      ],
+      "noteReferences": [],
+      "durationSeconds": 480
+    },
+    {
+      "id": "02cc2762-477c-443c-8708-b53a2d0a98b7",
+      "title": "Soften the base",
+      "summary": null,
+      "text": "Stir in the garlic, cumin and smoked paprika and cook for 1 minute until fragrant.",
+      "ingredientReferences": [
+        {
+          "referenceId": "e06ee47e-3a6c-40f1-92e7-3d7415f7d73d"
+        },
+        {
+          "referenceId": "7ae49bf5-7db0-46d2-9b4f-64643edd6206"
+        },
+        {
+          "referenceId": "0ea4f68d-2c70-4fff-8fc1-168499e46056"
+        }
+      ],
+      "noteReferences": [],
+      "durationSeconds": 60
+    },
+    {
+      "id": "a82f6a6a-ce99-4a58-99eb-4e2c7874fae1",
+      "title": "Simmer",
+      "summary": null,
+      "text": "Add the lentils, tomatoes and stock. Bring to a boil, then reduce the heat and simmer for 20 minutes, until the lentils have broken down.",
+      "ingredientReferences": [
+        {
+          "referenceId": "671df2ca-d420-416d-a5b1-0206699f63af"
+        },
+        {
+          "referenceId": "b97bd446-028b-4193-9d9a-67c70aa20e58"
+        },
+        {
+          "referenceId": "cd55e585-4752-4bdb-9b95-7336d15d0fac"
+        }
+      ],
+      "noteReferences": [],
+      "durationSeconds": 1200
+    },
+    {
+      "id": "100c0afc-54d7-4e88-bc34-67dadbb515af",
+      "title": "Finish",
+      "summary": null,
+      "text": "Blend with a stick blender until smooth and stir in the lemon juice.\n\n- Add more stock if the soup is too thick\n- Season with salt and pepper\n\n**Tip:** scatter the parsley over each bowl before servin",
+      "ingredientReferences": [
+        {
+          "referenceId": "7495d2e4-e7db-4cb8-80ce-b976da85c1ff"
+        },
+        {
+          "referenceId": "f34d66f0-b286-420d-b23c-88b65a86d9ad"
+        }
+      ],
+      "noteReferences": [],
+      "durationSeconds": null
+    }
+  ],
+  "nutrition": {
+    "calories": "210",
+    "carbohydrateContent": "30 g",
+    "cholesterolContent": null,
+    "fatContent": "6 g",
+    "fiberContent": "9 g",
+    "proteinContent": "12 g",
+    "saturatedFatContent": null,
+    "sodiumContent": null,
+    "sugarContent": null,
+    "transFatContent": null,
+    "unsaturatedFatContent": null
+  },
+  "settings": {
+    "public": false,
+    "showNutrition": true,
+    "showAssets": true,
+    "landscapeView": true,
+    "disableComments": false,
+    "locked": false
+  },
+  "assets": null,
+  "notes": [
+    {
+      "title": "Make ahead",
+      "text": "Keeps for 4 days in the fridge and freezes well.",
+      "referenceId": "5660c3f3-6a61-465f-9890-d451e04c63d5"
+    }
+  ],
+  "extras": {},
+  "comments": null
+}

@@ -30,6 +30,7 @@ public final class RecipeStore {
     @ObservationIgnored private var index: [UUID: Int]?
     @ObservationIgnored private let backend: Backend?
     @ObservationIgnored private var listener: Task<Void, Never>?
+    @ObservationIgnored private var applied = 0
     private static let photosKey = "downloadsAllPhotos"
 
     struct Backend {
@@ -118,6 +119,10 @@ public final class RecipeStore {
         defer { if task != .invalid { UIApplication.shared.endBackgroundTask(task) } }
         #endif
         await engine.sync(force: force)
+        // Return only once the results are visible in the properties above.
+        let target = await engine.emitted
+        var spins = 0
+        while applied < target, spins < 2000, listener?.isCancelled == false { await Task.yield(); spins += 1 }
     }
 
     /// Stops background work and closes the database; called before local data is deleted.
@@ -132,6 +137,7 @@ public final class RecipeStore {
     // MARK: Engine events
 
     private func apply(_ event: SyncEngine.Event) {
+        defer { applied += 1 }
         switch event {
         case .state(let state): if state != syncState { syncState = state }
         case .library(var library):

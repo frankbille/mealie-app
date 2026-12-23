@@ -1,0 +1,323 @@
+{
+  "id": "33335075-e08f-4e06-9ebc-0a6af4cd340c",
+  "userId": "1f7529a1-32fe-47ac-a52d-f36543b53636",
+  "householdId": "763328fd-e5dc-4f77-b605-cbd4f2c19c26",
+  "groupId": "81134aaa-4755-4d9f-9156-168c5c1a8249",
+  "name": "Ovnbagte kyllingelår med kartofler og timian",
+  "slug": "ovnbagte-kyllingelar-med-kartofler-og-timian",
+  "image": "oD6V",
+  "recipeServings": 4.0,
+  "recipeYieldQuantity": 4.0,
+  "recipeYield": "4 portioner",
+  "totalTime": "90 minutter",
+  "prepTime": "15 minutter",
+  "performTime": "75 minutter",
+  "totalTimeSeconds": 5400,
+  "prepTimeSeconds": 900,
+  "performTimeSeconds": 4500,
+  "description": "Sprøde kyllingelår og kartofler fra ovnen. Nemt hverdagsmad til hele familien.",
+  "recipeCategory": [
+    {
+      "id": "c5619b25-2317-438a-80be-997c8b870a1b",
+      "groupId": "81134aaa-4755-4d9f-9156-168c5c1a8249",
+      "name": "Dinner",
+      "slug": "dinner",
+      "recipeCount": 0
+    }
+  ],
+  "tags": [
+    {
+      "id": "c0b36914-2a71-49c0-81a3-5355f3443f7c",
+      "groupId": "81134aaa-4755-4d9f-9156-168c5c1a8249",
+      "name": "weeknight",
+      "slug": "weeknight",
+      "recipeCount": 0
+    },
+    {
+      "id": "df7cd40d-0e16-4913-a0e7-1c064853d54b",
+      "groupId": "81134aaa-4755-4d9f-9156-168c5c1a8249",
+      "name": "kid friendly",
+      "slug": "kid-friendly",
+      "recipeCount": 0
+    },
+    {
+      "id": "f8abbef8-ad72-49d8-af1e-6a0b3ff2d006",
+      "groupId": "81134aaa-4755-4d9f-9156-168c5c1a8249",
+      "name": "family favourite",
+      "slug": "family-favourite",
+      "recipeCount": 0
+    }
+  ],
+  "tools": [
+    {
+      "id": "747ab8f4-d4d0-43bf-b030-fd12d4316505",
+      "groupId": "81134aaa-4755-4d9f-9156-168c5c1a8249",
+      "name": "Baking sheet",
+      "slug": "baking-sheet",
+      "recipeCount": 0,
+      "householdsWithTool": []
+    }
+  ],
+  "rating": null,
+  "orgURL": null,
+  "dateAdded": "2026-12-23",
+  "dateUpdated": "2026-12-23T10:43:21.641771Z",
+  "createdAt": "2026-12-23T10:42:06.370791Z",
+  "updatedAt": "2026-12-23T10:43:55.181187Z",
+  "recipeIngredient": [
+    {
+      "quantity": 8.0,
+      "unit": {
+        "id": "be22f43c-2df2-4030-918a-5a1a1ad84a7e",
+        "name": "stk",
+        "pluralName": "stk",
+        "description": "",
+        "extras": {},
+        "fraction": true,
+        "abbreviation": "stk",
+        "pluralAbbreviation": "stk",
+        "useAbbreviation": false,
+        "aliases": [],
+        "standardQuantity": null,
+        "standardUnit": null,
+        "createdAt": "2026-12-23T10:42:05.972569Z",
+        "updatedAt": "2026-12-23T10:42:05.972570Z"
+      },
+      "food": {
+        "id": "f9ee48f0-71b7-4f8a-9af6-350e320cecc9",
+        "name": "kyllingelår",
+        "pluralName": null,
+        "description": "",
+        "extras": {},
+        "labelId": null,
+        "aliases": [],
+        "substitutions": [],
+        "householdsWithIngredientFood": [],
+        "label": null,
+        "recipeCount": 0,
+        "createdAt": "2026-12-23T10:42:06.151709Z",
+        "updatedAt": "2026-12-23T10:42:06.151710Z"
+      },
+      "referencedRecipe": null,
+      "note": null,
+      "display": "8 stk kyllingelår",
+      "title": "Kylling",
+      "originalText": null,
+      "substitutions": [],
+      "referenceId": "7011d0c4-006c-4518-8761-3d96fb645734"
+    },
+    {
+      "quantity": 2.0,
+      "unit": {
+        "id": "04e35419-bb78-4cfd-b2cc-e6f428a9d07e",
+        "name": "spsk",
+        "pluralName": "spsk",
+        "description": "",
+        "extras": {},
+        "fraction": true,
+        "abbreviation": "spsk",
+        "pluralAbbreviation": "spsk",
+        "useAbbreviation": false,
+        "aliases": [],
+        "standardQuantity": null,
+        "standardUnit": null,
+        "createdAt": "2026-12-23T10:42:05.981030Z",
+        "updatedAt": "2026-12-23T10:42:05.981030Z"
+      },
+      "food": {
+        "id": "e6362574-507d-4598-a2b1-dba58e95309e",
+        "name": "olivenolie",
+        "pluralName": null,
+        "description": "",
+        "extras": {},
+        "labelId": null,
+        "aliases": [],
+        "substitutions": [],
+        "householdsWithIngredientFood": [],
+        "label": null,
+        "recipeCount": 0,
+        "createdAt": "2026-12-23T10:42:06.161943Z",
+        "updatedAt": "2026-12-23T10:42:06.161944Z"
+      },
+      "referencedRecipe": null,
+      "note": null,
+      "display": "2 spsk olivenolie",
+      "title": null,
+      "originalText": null,
+      "substitutions": [],
+      "referenceId": "3180d8af-9ab5-487e-964e-73a0cba547ee"
+    },
+    {
+      "quantity": 1.0,
+      "unit": {
+        "id": "fd0cdf0e-3083-454d-afd6-9ec241ca9b4a",
+        "name": "tsk",
+        "pluralName": "tsk",
+        "description": "",
+        "extras": {},
+        "fraction": true,
+        "abbreviation": "tsk",
+        "pluralAbbreviation": "tsk",
+        "useAbbreviation": false,
+        "aliases": [],
+        "standardQuantity": null,
+        "standardUnit": null,
+        "createdAt": "2026-12-23T10:42:05.991621Z",
+        "updatedAt": "2026-12-23T10:42:05.991622Z"
+      },
+      "food": {
+        "id": "66253bc2-b3ce-4950-9c6c-6f605b5204a1",
+        "name": "paprika",
+        "pluralName": null,
+        "description": "",
+        "extras": {},
+        "labelId": null,
+        "aliases": [],
+        "substitutions": [],
+        "householdsWithIngredientFood": [],
+        "label": null,
+        "recipeCount": 0,
+        "createdAt": "2026-12-23T10:42:06.171267Z",
+        "updatedAt": "2026-12-23T10:42:06.171268Z"
+      },
+      "referencedRecipe": null,
+      "note": null,
+      "display": "1 tsk paprika",
+      "title": null,
+      "originalText": null,
+      "substitutions": [],
+      "referenceId": "ebf2957f-ce99-4709-8b0c-252b94c39e38"
+    },
+    {
+      "quantity": 2.0,
+      "unit": {
+        "id": "58934338-1e82-465d-884c-57d02c8a9747",
+        "name": "fed",
+        "pluralName": "fed",
+        "description": "",
+        "extras": {},
+        "fraction": true,
+        "abbreviation": "fed",
+        "pluralAbbreviation": "fed",
+        "useAbbreviation": false,
+        "aliases": [],
+        "standardQuantity": null,
+        "standardUnit": null,
+        "createdAt": "2026-12-23T10:42:06.004002Z",
+        "updatedAt": "2026-12-23T10:42:06.004003Z"
+      },
+      "food": {
+        "id": "ac4a131a-aaba-4fd6-bede-a1046875a419",
+        "name": "hvidløg",
+        "pluralName": null,
+        "description": "",
+        "extras": {},
+        "labelId": null,
+        "aliases": [],
+        "substitutions": [],
+        "householdsWithIngredientFood": [],
+        "label": null,
+        "recipeCount": 0,
+        "createdAt": "2026-12-23T10:42:06.181890Z",
+        "updatedAt": "2026-12-23T10:42:06.181891Z"
+      },
+      "referencedRecipe": null,
+      "note": "presset",
+      "display": "2 fed hvidløg presset",
+      "title": null,
+      "originalText": null,
+      "substitutions": [],
+      "referenceId": "4d202a0a-c32d-4e2e-b83b-fad36ddfe049"
+    }
+  ],
+  "recipeInstructions": [
+    {
+      "id": "3088aeb2-f6e3-438d-bc6e-6120a8bb3445",
+      "title": "Marinade",
+      "summary": null,
+      "text": "Bland olivenolie, paprika og presset hvidløg i en skål. Gnid kyllingelårene med blandingen og lad dem stå i **15 minutter** ved stuetemperatur.",
+      "ingredientReferences": [
+        {
+          "referenceId": "3180d8af-9ab5-487e-964e-73a0cba547ee"
+        },
+        {
+          "referenceId": "ebf2957f-ce99-4709-8b0c-252b94c39e38"
+        },
+        {
+          "referenceId": "4d202a0a-c32d-4e2e-b83b-fad36ddfe049"
+        },
+        {
+          "referenceId": "7011d0c4-006c-4518-8761-3d96fb645734"
+        }
+      ],
+      "noteReferences": [],
+      "durationSeconds": 900
+    },
+    {
+      "id": "325ce499-5a02-41ee-a461-54f7776e86e7",
+      "title": "Ovnen",
+      "summary": null,
+      "text": "Forvarm ovnen til 200 °C. Læg kartoflerne, rødløget og timianen i en stor ovnfast form.",
+      "ingredientReferences": [
+        {
+          "referenceId": "8b37b2a4-4396-422f-bdc8-fcc23e21a4b5"
+        },
+        {
+          "referenceId": "157b972f-407d-46cb-8071-f26c49152b2b"
+        },
+        {
+          "referenceId": "1f01e48f-529e-4945-a3e3-c2bc011f5056"
+        }
+      ],
+      "noteReferences": [],
+      "durationSeconds": null
+    },
+    {
+      "id": "126224d8-6dba-4dd0-ae49-5ee732eb029c",
+      "title": "Ovnen",
+      "summary": null,
+      "text": "Læg kyllingelårene oven på, hæld bouillonen over og bag i 1 time og 15 minutter, til kødet er gennemstegt.\n\n- Kødtermometeret skal vise mindst 74 °C",
+      "ingredientReferences": [
+        {
+          "referenceId": "7011d0c4-006c-4518-8761-3d96fb645734"
+        },
+        {
+          "referenceId": "31e6359e-d66a-4459-8ab7-7856e1d32a32"
+        }
+      ],
+      "noteReferences": [],
+      "durationSeconds": 4500
+    }
+  ],
+  "nutrition": {
+    "calories": "640",
+    "carbohydrateContent": "35 g",
+    "cholesterolContent": null,
+    "fatContent": "32 g",
+    "fiberContent": null,
+    "proteinContent": "48 g",
+    "saturatedFatContent": null,
+    "sodiumContent": null,
+    "sugarContent": null,
+    "transFatContent": null,
+    "unsaturatedFatContent": null
+  },
+  "settings": {
+    "public": false,
+    "showNutrition": true,
+    "showAssets": true,
+    "landscapeView": true,
+    "disableComments": false,
+    "locked": false
+  },
+  "assets": null,
+  "notes": [
+    {
+      "title": "Tip",
+      "text": "Kan forberedes om morgenen og bages om aftenen.",
+      "referenceId": "1f3f36ba-4830-4f39-baba-d651c99272d2"
+    }
+  ],
+  "extras": {},
+  "comments": null
+}

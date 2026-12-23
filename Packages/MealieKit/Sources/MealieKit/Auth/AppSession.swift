@@ -17,6 +17,8 @@ public final class AppSession {
     @ObservationIgnored private let protocols: [AnyClass]
     @ObservationIgnored private var stored: StoredSession?
     @ObservationIgnored private var client: APIClient?
+    /// Exposed so tests can wait for the best-effort token revocation.
+    @ObservationIgnored var revocation: Task<Void, Never>?
 
     private init(phase: Phase) {
         self.phase = phase
@@ -103,7 +105,7 @@ public final class AppSession {
         needsReauthentication = false
         try? FileManager.default.removeItem(at: baseDirectory)
         // Best effort: revoke the token we minted so it doesn't linger on the server.
-        if let id = old?.mintedTokenID, let oldClient { Task { await revoke(id, using: oldClient) } }
+        if let id = old?.mintedTokenID, let oldClient { revocation = Task { await revoke(id, using: oldClient) } }
     }
 
     // MARK: Internals
