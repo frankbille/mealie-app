@@ -45,6 +45,12 @@ public final class AppSession {
         let support = URL.applicationSupportDirectory.appending(path: "Mealie", directoryHint: .isDirectory)
         #if DEBUG
         let offline = ProcessInfo.processInfo.arguments.contains("-offline")
+        if ProcessInfo.processInfo.arguments.contains("-slowSync") {
+            for account in (try? FileManager.default.contentsOfDirectory(at: support, includingPropertiesForKeys: nil)) ?? [] {
+                try? FileManager.default.removeItem(at: account.appending(path: "images"))
+            }
+            return AppSession(credentials: KeychainCredentialStore(), baseDirectory: support, protocols: [SlowProtocol.self])
+        }
         return AppSession(credentials: KeychainCredentialStore(), baseDirectory: support, protocols: offline ? [OfflineProtocol.self] : [])
         #else
         return AppSession(credentials: KeychainCredentialStore(), baseDirectory: support)

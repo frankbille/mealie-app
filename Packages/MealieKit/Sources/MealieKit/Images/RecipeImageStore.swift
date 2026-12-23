@@ -1,7 +1,6 @@
 import CoreGraphics
 import Foundation
 import ImageIO
-import Network
 import os
 
 public enum RecipeImageSize: Sendable { case thumbnail, full }
@@ -10,24 +9,26 @@ public enum RecipeImageSize: Sendable { case thumbnail, full }
 ///
 /// Files live in Application Support (iOS purges Caches) so photos stay available offline.
 public final class RecipeImageStore: Sendable {
-    private struct State: Sendable {
-        var decoding: [String: Task<CGImage?, Never>] = [:]
-        var downloading: [String: Task<Bool, Never>] = [:]
-        var prefetch: Task<Void, Never>?
-    }
-
-    private let directory: URL?
-    private let client: APIClient?
-    private let memory = MemoryCache()
-    private let state = OSAllocatedUnfairLock(initialState: State())
-    private let network = NetworkPolicy()
+    let directory: URL?
+    let client: APIClient?
+    let memory = MemoryCache()
+    let state = OSAllocatedUnfairLock(initialState: State())
+    let network: NetworkPolicy
+    /// Progress of the up-front download; see `startSync`.
+    let syncStates: AsyncStream<ImageSyncState>
+    let syncContinuation: AsyncStream<ImageSyncState>.Continuation
 
     /// Memory-only, for previews.
-    init() { directory = nil; client = nil }
+    init() {
+        directory = nil; client = nil; network = NetworkPolicy(monitoring: false)
+        (syncStates, syncContinuation) = AsyncStream.makeStream(of: ImageSyncState.self, bufferingPolicy: .bufferingNewest(1))
+    }
 
-    init(directory: URL, client: APIClient) {
+    init(directory: URL, client: APIClient, network: NetworkPolicy = NetworkPolicy()) {
         self.directory = directory
         self.client = client
+        self.network = network
+        (syncStates, syncContinuation) = AsyncStream.makeStream(of: ImageSyncState.self, bufferingPolicy: .bufferingNewest(1))
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         var url = directory
         var values = URLResourceValues()
@@ -35,7 +36,14 @@ public final class RecipeImageStore: Sendable {
         try? url.setResourceValues(values)
     }
 
-    deinit { network.stop(); state.withLock { $0.prefetch?.cancel() } }
+    deinit { network.stop(); syncContinuation.finish(); state.withLock { $0.sync?.cancel() } }
+
+    struct State: Sendable {
+        var decoding: [String: Task<CGImage?, Never>] = [:]
+        var downloading: [String: Task<ImageFetch, Never>] = [:]
+        var sync: Task<Void, Never>?
+        var generation = 0
+    }
 
     private static let maxPixels: [RecipeImageSize: Int] = [.thumbnail: 600, .full: 1600]
 
@@ -69,23 +77,23 @@ public final class RecipeImageStore: Sendable {
     private func load(_ id: UUID, _ version: String?, _ size: RecipeImageSize) async -> CGImage? {
         guard directory != nil else { return nil }
         if size == .full {
-            let onDisk = exists(file(id, version, .full)) ? true : await download(id, version, .full)
+            let onDisk = exists(file(id, version, .full)) ? true : await download(id, version, .full) == .stored
             if onDisk {
-                if let image = decode(file(id, version, .full), .full) { memory[Self.key(id, version, .full)] = image; return image }
+                if let image = Self.decode(file(id, version, .full), maxPixels: Self.maxPixels[.full] ?? 1600) { memory[Self.key(id, version, .full)] = image; return image }
             }
             if let thumbnail = memory[Self.key(id, version, .thumbnail)] { return thumbnail }
         }
         if !exists(file(id, version, .thumbnail)) { _ = await download(id, version, .thumbnail) }
-        guard let image = decode(file(id, version, .thumbnail), .thumbnail) else { return nil }
+        guard let image = Self.decode(file(id, version, .thumbnail), maxPixels: Self.maxPixels[.thumbnail] ?? 600) else { return nil }
         memory[Self.key(id, version, .thumbnail)] = image
         return image
     }
 
-    private func decode(_ url: URL?, _ size: RecipeImageSize) -> CGImage? {
+    static func decode(_ url: URL?, maxPixels: Int) -> CGImage? {
         guard let url, let source = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary) else { return nil }
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceShouldCacheImmediately: true, kCGImageSourceThumbnailMaxPixelSize: Self.maxPixels[size] ?? 600,
+            kCGImageSourceShouldCacheImmediately: true, kCGImageSourceThumbnailMaxPixelSize: maxPixels,
         ]
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
@@ -102,28 +110,18 @@ public final class RecipeImageStore: Sendable {
 
     private func exists(_ url: URL?) -> Bool { url.map { FileManager.default.fileExists(atPath: $0.path) } ?? false }
 
-    /// Ensures the file is on disk. Identical concurrent requests share one download; a 404 is remembered per version.
-    @discardableResult
-    func download(_ id: UUID, _ version: String?, _ size: RecipeImageSize) async -> Bool {
-        let key = Self.key(id, version, size)
-        guard let client, let target = file(id, version, size), !exists(file(id, version, size, ext: "404")) else { return false }
-        if exists(target) { return true }
-        let task: Task<Bool, Never> = state.withLock { s in
+    func needsPhoto(_ id: UUID, _ version: String, _ size: RecipeImageSize) -> Bool {
+        !exists(file(id, version, size)) && !exists(file(id, version, size, ext: "404"))
+    }
+
+    /// Concurrent requests for one file share a download.
+    func shared(_ key: String, _ work: @escaping @Sendable () async -> ImageFetch) async -> ImageFetch {
+        let task: Task<ImageFetch, Never> = state.withLock { s in
             if let running = s.downloading[key] { return running }
             let task = Task { [self] in
-                defer { self.state.withLock { _ = $0.downloading.removeValue(forKey: key) } }
-                let name = size == .full ? "original" : "min-original"
-                do {
-                    let data = try await client.send("/api/media/recipes/\(id.uuidString.lowercased())/images/\(name).webp",
-                                                     query: version.map { [.init(name: "version", value: $0)] } ?? []).data
-                    guard let source = CGImageSourceCreateWithData(data as CFData, nil), CGImageSourceGetCount(source) > 0 else { return false }
-                    try data.write(to: target, options: .atomic)
-                    removeOtherVersions(of: id, keeping: version)
-                    return true
-                } catch MealieError.notFound {
-                    if let marker = file(id, version, size, ext: "404") { try? Data().write(to: marker) }
-                    return false
-                } catch { return false }
+                let result = await work()
+                self.state.withLock { _ = $0.downloading.removeValue(forKey: key) }
+                return result
             }
             s.downloading[key] = task
             return task
@@ -131,55 +129,40 @@ public final class RecipeImageStore: Sendable {
         return await task.value
     }
 
+    /// Ensures the file is on disk; a 404 is remembered per version.
+    @discardableResult
+    func download(_ id: UUID, _ version: String?, _ size: RecipeImageSize) async -> ImageFetch {
+        guard let client, let target = file(id, version, size), !exists(file(id, version, size, ext: "404")) else { return .missing }
+        if exists(target) { return .stored }
+        return await shared(Self.key(id, version, size)) { [self] in
+            let name = size == .full ? "original" : "min-original"
+            do {
+                let data = try await client.send("/api/media/recipes/\(id.uuidString.lowercased())/images/\(name).webp",
+                                                 query: version.map { [.init(name: "version", value: $0)] } ?? []).data
+                guard let source = CGImageSourceCreateWithData(data as CFData, nil), CGImageSourceGetCount(source) > 0 else { return .failed }
+                try data.write(to: target, options: .atomic)
+                removeOtherVersions(of: id, keeping: version)
+                return .stored
+            } catch MealieError.notFound {
+                if let marker = file(id, version, size, ext: "404") { try? Data().write(to: marker) }
+                return .missing
+            } catch let error as MealieError where error.stopsSync { return .unreachable }
+            catch { return .failed }
+        }
+    }
+
     private func removeOtherVersions(of id: UUID, keeping version: String?) {
         guard let directory, let names = try? FileManager.default.contentsOfDirectory(atPath: directory.path) else { return }
         let prefix = id.uuidString + "_", keep = prefix + (version ?? "0") + "_"
-        for name in names where name.hasPrefix(prefix) && !name.hasPrefix(keep) {
+        for name in names where name.hasPrefix(prefix) && !name.hasPrefix(keep) && !name.hasPrefix(prefix + "step-") {
             try? FileManager.default.removeItem(at: directory.appending(path: name))
         }
     }
 
-    // MARK: Prefetch
-
-    /// Downloads thumbnails for the library, then full photos when allowed. Resumable: existing files are skipped.
-    func startPrefetch(_ recipes: [RecipeSummary], includeFull: Bool) {
-        guard directory != nil else { return }
-        let task = Task(priority: .utility) { [self] in
-            removeOrphans(keeping: Set(recipes.map(\.id)))
-            await fetchAll(recipes, .thumbnail, requireCheapNetwork: false)
-            if includeFull { await fetchAll(recipes, .full, requireCheapNetwork: true) }
-        }
-        state.withLock { $0.prefetch?.cancel(); $0.prefetch = task }
-    }
-
-    func stopPrefetch() { state.withLock { $0.prefetch?.cancel(); $0.prefetch = nil } }
-
-    private func fetchAll(_ recipes: [RecipeSummary], _ size: RecipeImageSize, requireCheapNetwork: Bool) async {
-        let todo = recipes.filter { r in
-            r.imageVersion != nil && !exists(file(r.id, r.imageVersion, size)) && !exists(file(r.id, r.imageVersion, size, ext: "404"))
-        }
-        await withTaskGroup(of: Void.self) { group in
-            var iterator = todo.makeIterator()
-            func next() {
-                guard !Task.isCancelled, !(requireCheapNetwork && network.isExpensive), let r = iterator.next() else { return }
-                group.addTask { [self] in await download(r.id, r.imageVersion, size) }
-            }
-            for _ in 0..<4 { next() }
-            while await group.next() != nil { next() }
-        }
-    }
-
-    private func removeOrphans(keeping ids: Set<UUID>) {
-        guard let directory, let names = try? FileManager.default.contentsOfDirectory(atPath: directory.path) else { return }
-        for name in names {
-            guard let id = UUID(uuidString: String(name.prefix(36))), !ids.contains(id) else { continue }
-            try? FileManager.default.removeItem(at: directory.appending(path: name))
-        }
-    }
 }
 
 /// NSCache holds decoded images by byte cost, so memory use stays bounded however large the library is.
-private final class MemoryCache: @unchecked Sendable {
+final class MemoryCache: @unchecked Sendable {
     private let cache = NSCache<NSString, CGImageBox>()
     init() { cache.totalCostLimit = 96 * 1024 * 1024; cache.countLimit = 600 }
     subscript(key: String) -> CGImage? {
@@ -192,16 +175,3 @@ private final class MemoryCache: @unchecked Sendable {
 }
 
 private final class CGImageBox { let image: CGImage; init(_ image: CGImage) { self.image = image } }
-
-/// Tracks whether the current network is expensive (cellular, hotspot) or in Low Data Mode.
-private final class NetworkPolicy: Sendable {
-    private let monitor = NWPathMonitor()
-    private let flag = OSAllocatedUnfairLock(initialState: false)
-    init() {
-        let flag = flag
-        monitor.pathUpdateHandler = { path in flag.withLock { $0 = path.isExpensive || path.isConstrained } }
-        monitor.start(queue: DispatchQueue(label: "mealie.network-policy", qos: .utility))
-    }
-    var isExpensive: Bool { flag.withLock { $0 } }
-    func stop() { monitor.cancel() }
-}

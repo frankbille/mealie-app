@@ -104,6 +104,22 @@ final class AppDatabase: Sendable {
         return data.flatMap { try? JSONDecoder().decode(RecipeDetail.self, from: $0) }
     }
 
+    /// Addresses of the pictures in the stored recipes' steps and notes, for the recipes that have any.
+    func stepImageSources() -> [UUID: [String]] {
+        let rows = try? pool.read { db in
+            try Row.fetchAll(db, sql: """
+                SELECT r.id, d.json FROM recipeDetail d JOIN recipe r ON r.rid = d.rid
+                WHERE CAST(d.json AS TEXT) LIKE '%<img%' OR CAST(d.json AS TEXT) LIKE '%![%'
+                """).compactMap { row in UUID.fromDatabaseValue(row[0]).map { ($0, row[1] as Data) } }
+        }
+        var result: [UUID: [String]] = [:]
+        for (id, data) in rows ?? [] {
+            guard let detail = try? JSONDecoder().decode(RecipeDetail.self, from: data) else { continue }
+            if !detail.imageSources.isEmpty { result[id] = detail.imageSources }
+        }
+        return result
+    }
+
     /// Recipes whose detail is missing or older than the listing says.
     func pendingDetails() throws -> [DetailJob] {
         try pool.read { db in
@@ -119,6 +135,10 @@ final class AppDatabase: Sendable {
     }
 
     func slug(for id: UUID) -> String? { try? pool.read { try String.fetchOne($0, sql: "SELECT slug FROM recipe WHERE id = ?", arguments: [id]) } }
+
+    func updatedAt(for id: UUID) -> Date? {
+        Self.date(try? pool.read { try Double.fetchOne($0, sql: "SELECT updatedAt FROM recipe WHERE id = ?", arguments: [id]) })
+    }
 
     func meta(_ key: String) -> String? { try? pool.read { try String.fetchOne($0, sql: "SELECT value FROM meta WHERE key = ?", arguments: [key]) } }
     func setMeta(_ key: String, _ value: String) throws {

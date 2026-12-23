@@ -4,6 +4,7 @@ import SwiftUI
 struct RecipeStepsView: View {
     let model: RecipeModel
     @Environment(TimerCenter.self) private var timers
+    @Environment(RecipeStore.self) private var store
 
     var body: some View {
         let steps = model.detail?.steps ?? []
@@ -34,6 +35,7 @@ struct RecipeStepsView: View {
                 }
             }
         }
+        .recipeImages(store, recipeID: model.detail?.id ?? UUID())
     }
 
     @ViewBuilder private func timerChips(index: Int) -> some View {
@@ -57,9 +59,10 @@ struct RecipeStepsView: View {
 
 struct RecipeNotesView: View {
     let detail: RecipeDetail
+    @Environment(RecipeStore.self) private var store
 
     var body: some View {
-        let notes = detail.notes.filter { !MarkdownBlocks.plain($0.text).isEmpty }
+        let notes = detail.notes.filter { !MarkdownBlocks.parse($0.text).isEmpty }
         if !notes.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Notes").font(Theme.headingFont).accessibilityAddTraits(.isHeader)
@@ -72,6 +75,7 @@ struct RecipeNotesView: View {
                     .background(Theme.accent.opacity(0.1), in: .rect(cornerRadius: 16))
                 }
             }
+            .recipeImages(store, recipeID: detail.id)
         }
     }
 }

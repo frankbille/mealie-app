@@ -17,12 +17,16 @@ public final class RecipeStore {
     public private(set) var lastSync: Date?
     /// Bytes used by the database and photos.
     public private(set) var storageBytes: Int64 = 0
-    /// Download full-size photos for the whole library, not just thumbnails. Persisted; default true.
+    public private(set) var imageSync: ImageSyncState = .idle
+    /// Recipes or images have been coming in for a moment; drives the small indicator. Short bursts don't show.
+    public private(set) var showsSyncActivity = false
+    /// Images are part of synchronization: all of them are downloaded up front. Otherwise each one is
+    /// saved when first shown. Persisted; default true.
     public var downloadsAllPhotos = true {
         didSet {
             guard downloadsAllPhotos != oldValue else { return }
             UserDefaults.standard.set(downloadsAllPhotos, forKey: Self.photosKey)
-            if downloadsAllPhotos { images.startPrefetch(recipes, includeFull: true) }
+            if downloadsAllPhotos { syncImages() } else { images.stopSync() }
         }
     }
     @ObservationIgnored public let images: RecipeImageStore
@@ -32,6 +36,12 @@ public final class RecipeStore {
     @ObservationIgnored private let backend: Backend?
     @ObservationIgnored private var listener: Task<Void, Never>?
     @ObservationIgnored private var applied = 0
+    @ObservationIgnored private var imageListener: Task<Void, Never>?
+    @ObservationIgnored private var reveal: Task<Void, Never>?
+    @ObservationIgnored private var settle: Task<Void, Never>?
+    @ObservationIgnored private var refreshedAt: [UUID: Date] = [:]
+    /// How often opening a recipe asks the server about it.
+    @ObservationIgnored var refreshInterval: TimeInterval = 60
     private static let photosKey = "downloadsAllPhotos"
 
     struct Backend {
@@ -54,10 +64,15 @@ public final class RecipeStore {
         listener = Task { [weak self] in
             for await event in events { self?.apply(event) }
         }
-        Task.detached(priority: .utility) { [engine = backend.engine] in
-            let bytes = engine.storageBytes()
-            await engine.publishStorage(bytes)
+        imageListener = Task { [weak self, states = images.syncStates] in
+            for await state in states { self?.apply(state) }
         }
+        measureStorage()
+    }
+
+    private func measureStorage() {
+        guard let engine = backend?.engine else { return }
+        Task.detached(priority: .utility) { await engine.publishStorage(engine.storageBytes()) }
     }
 
     // MARK: Reading
@@ -90,6 +105,16 @@ public final class RecipeStore {
         return detail
     }
 
+    /// Asks the server whether this one recipe changed, and saves it if so. Call when a recipe is opened,
+    /// after showing what is stored. At most once a minute per recipe; silent when offline.
+    public func refreshRecipe(_ id: UUID) async {
+        guard let engine = backend?.engine, summary(for: id) != nil else { return }
+        if let last = refreshedAt[id], Date().timeIntervalSince(last) < refreshInterval { return }
+        refreshedAt[id] = Date()
+        await engine.refresh(id)
+        await catchUp()
+    }
+
     /// Full-text prefix search over names, descriptions, ingredients, steps, tags. Best match first.
     public func search(_ text: String) async -> [UUID] {
         guard let backend else { return recipes.filter { $0.name.localizedStandardContains(text) }.map(\.id) }
@@ -116,7 +141,12 @@ public final class RecipeStore {
         defer { assertion.end() }
         #endif
         await engine.sync(force: force)
-        // Return only once the results are visible in the properties above.
+        await catchUp()
+    }
+
+    /// Returns only once what the engine has sent is visible in the properties above.
+    private func catchUp() async {
+        guard let engine = backend?.engine else { return }
         let target = await engine.emitted
         var spins = 0
         while applied < target, spins < 2000, listener?.isCancelled == false { await Task.yield(); spins += 1 }
@@ -125,7 +155,9 @@ public final class RecipeStore {
     /// Stops background work and closes the database; called before local data is deleted.
     func shutdown() {
         listener?.cancel()
-        images.stopPrefetch()
+        imageListener?.cancel()
+        reveal?.cancel(); settle?.cancel()
+        images.stopSync()
         guard let backend else { return }
         Task { await backend.engine.shutdown() }
         backend.database.close()
@@ -136,7 +168,7 @@ public final class RecipeStore {
     private func apply(_ event: SyncEngine.Event) {
         defer { applied += 1 }
         switch event {
-        case .state(let state): if state != syncState { syncState = state }
+        case .state(let state): if state != syncState { syncState = state; updateActivity() }
         case .library(var library):
             // A snapshot loaded just before a toggle must not undo it.
             for entry in (try? backend?.database.outbox()) ?? [] {
@@ -148,7 +180,52 @@ public final class RecipeStore {
         case .storage(let bytes): if bytes != storageBytes { storageBytes = bytes }
         case .synced:
             cache.removeAll()
-            images.startPrefetch(recipes, includeFull: downloadsAllPhotos)
+            syncImages()
+        case .recipe(let detail):
+            cache[detail.id] = detail
+            Task.detached(priority: .utility) { [images] in images.removeStepImages(of: detail.id, keeping: detail.imageSources) }
+        }
+    }
+
+    // MARK: Images
+
+    private func syncImages() {
+        guard let database = backend?.database else { return }
+        let index = StepImageIndex(all: { database.stepImageSources() }, recipe: { database.detail(for: $0)?.imageSources })
+        images.startSync(recipes, downloads: downloadsAllPhotos, steps: index)
+    }
+
+    private func apply(_ state: ImageSyncState) {
+        guard state != imageSync else { return }
+        if case .downloading = imageSync {
+            if case .downloading = state {} else { measureStorage() }
+        }
+        imageSync = state
+        updateActivity()
+    }
+
+    /// Shown after 0.7 s of activity and hidden after 0.4 s of quiet, so routine syncs don't flash it and
+    /// the step from recipes to images doesn't make it flicker.
+    private func updateActivity() {
+        var busy = false
+        if case .syncing = syncState { busy = true }
+        if case .downloading = imageSync { busy = true }
+        if busy {
+            settle?.cancel(); settle = nil
+            guard !showsSyncActivity, reveal == nil else { return }
+            reveal = Task { [weak self] in
+                try? await Task.sleep(for: .milliseconds(700))
+                guard let self, !Task.isCancelled else { return }
+                reveal = nil
+                if settle == nil { showsSyncActivity = true }
+            }
+        } else if settle == nil, reveal != nil || showsSyncActivity {
+            settle = Task { [weak self] in
+                try? await Task.sleep(for: .milliseconds(400))
+                guard let self, !Task.isCancelled else { return }
+                reveal?.cancel(); reveal = nil; settle = nil
+                showsSyncActivity = false
+            }
         }
     }
 

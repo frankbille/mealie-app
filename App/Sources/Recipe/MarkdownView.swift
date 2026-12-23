@@ -1,3 +1,4 @@
+import MealieKit
 import SwiftUI
 
 /// Renders step and note text. `size` is the body point size (already scaled for Dynamic Type by the caller).
@@ -15,6 +16,7 @@ struct MarkdownView: View {
                 case .heading(let s): Text(MarkdownCache.inline(s)).fontWeight(.semibold).padding(.top, 4)
                 case .bullet(let s): marker("•", s)
                 case .numbered(let n, let s): marker("\(n).", s)
+                case .image(let source, let alt): StepImageView(source: source, alt: alt)
                 case .quote(let s):
                     Text(MarkdownCache.inline(s)).italic().foregroundStyle(.secondary)
                         .padding(.leading, 12).overlay(alignment: .leading) { Capsule().fill(.tertiary).frame(width: 3) }

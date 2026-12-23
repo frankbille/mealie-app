@@ -157,6 +157,11 @@ public struct RecipeDetail: Identifiable, Hashable, Sendable, Codable {
     }
 }
 
+extension RecipeDetail {
+    /// Addresses of the pictures in the steps and notes.
+    var imageSources: [String] { (steps.map(\.text) + notes.map(\.text)).flatMap(MarkdownBlocks.imageSources) }
+}
+
 /// A category, tag or tool.
 public struct Organizer: Identifiable, Hashable, Sendable, Codable {
     public var id: UUID

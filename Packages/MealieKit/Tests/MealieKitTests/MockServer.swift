@@ -62,6 +62,7 @@ final class FakeMealie: @unchecked Sendable {
         var malformed = false
         var favorite = false
         var tags: [String] = []
+        var steps: [String] = ["Bake 20 minutes"]
     }
     struct State {
         var recipes: [Recipe] = []
@@ -77,6 +78,9 @@ final class FakeMealie: @unchecked Sendable {
         var favoritesOffline = false
         var shares: [(id: UUID, recipeID: UUID, expiresAt: Date)] = []
         var shareListingStatus: MockResponse?
+        /// Served for every media file; nil means there are none.
+        var media: Data?
+        var mediaStatus: MockResponse?
     }
     let host: String
     let userID = UUID()
@@ -110,6 +114,10 @@ final class FakeMealie: @unchecked Sendable {
         return state.withLock { s in
             s.requests.append(request)
             if let all = s.allStatus { return all }
+            if path.contains("/api/media/") {
+                if let status = s.mediaStatus { return status }
+                return s.media.map { MockResponse(headers: ["Content-Type": "image/webp"], body: $0) } ?? .notFound
+            }
             switch (request.httpMethod ?? "GET", path) {
             case ("GET", "/api/app/about"):
                 return .json(["production": true, "version": "v3.0.0", "allowPasswordLogin": true, "enableOidc": false, "allowSignup": false])
@@ -153,7 +161,7 @@ final class FakeMealie: @unchecked Sendable {
                 if r.malformed { return MockResponse(body: Data("[1,2".utf8)) }
                 var json = summaryJSON(r)
                 json["recipeIngredient"] = [["display": "1 cup flour", "quantity": 1, "unit": ["name": "cup"], "food": ["name": "flour"], "referenceId": UUID().uuidString], "garbage", ["quantity": "x"]]
-                json["recipeInstructions"] = [["text": "Bake 20 minutes", "title": "", "summary": "Bake"]]
+                json["recipeInstructions"] = r.steps.map { ["text": $0, "title": "", "summary": "Bake"] }
                 return .json(json)
             case ("GET", "/api/households/cookbooks"):
                 return .json(["page": 1, "per_page": 50, "total": s.cookbooks.count, "total_pages": 1,

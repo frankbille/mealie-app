@@ -113,8 +113,10 @@ enum RecipeMapper {
     static func searchText(_ detail: RecipeDetail) -> (taxonomy: String, ingredients: String, body: String) {
         let taxonomy = (detail.categories + detail.tags + detail.tools).map(\.name).joined(separator: " ")
         let ingredients = detail.ingredients.map { [$0.food?.name, $0.note, $0.display].compactMap { $0 }.joined(separator: " ") }.joined(separator: " ")
-        let body = ([detail.summary] + detail.steps.map { [$0.heading, $0.text].compactMap { $0 }.joined(separator: " ") }
-                    + detail.notes.map { $0.title + " " + $0.text }).joined(separator: " ")
+        // Without picture addresses and HTML, which would otherwise be found by searching for "img" or "api".
+        func words(_ text: String) -> String { text.contains("<") || text.contains("![") ? MarkdownBlocks.plain(text) : text }
+        let body = ([detail.summary] + detail.steps.map { [$0.heading, words($0.text)].compactMap { $0 }.joined(separator: " ") }
+                    + detail.notes.map { $0.title + " " + words($0.text) }).joined(separator: " ")
         return (taxonomy, ingredients, body)
     }
 }

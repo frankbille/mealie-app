@@ -42,6 +42,8 @@ struct RecipeDetailView: View {
         .hostsTimerPill()
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
         .task(id: store.summary(for: recipeID)?.updatedAt) { await model.refresh(store: store) }
+        // What is stored is already on screen; this only asks whether the server has something newer.
+        .task { await store.refreshRecipe(recipeID) }
         .onAppear { progress = CookingProgressStore().load(recipeID) }
         .onChange(of: coordinator.target == nil) { progress = CookingProgressStore().load(recipeID) }
         .onDisappear { shareTask?.cancel() }

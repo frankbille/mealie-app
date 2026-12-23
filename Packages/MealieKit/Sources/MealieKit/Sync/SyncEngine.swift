@@ -8,8 +8,10 @@ actor SyncEngine {
         case lastSync(Date)
         case needsReauthentication
         case storage(Int64)
-        /// A sync finished without a fatal error; photos can be prefetched now.
+        /// A sync finished without a fatal error; images can be fetched now.
         case synced
+        /// One recipe was fetched on its own and saved; sent before the library that reflects it.
+        case recipe(RecipeDetail)
     }
 
     let database: AppDatabase
@@ -82,6 +84,31 @@ actor SyncEngine {
         case let e? where e.isConnectivity: send(.state(.offline))
         default: send(.state(.failed(message: error.localizedDescription)))
         }
+    }
+
+    // MARK: One recipe
+
+    /// Fetches a single recipe and saves it if the server has a newer version. Silent about failures.
+    /// Favorites are not touched, so a toggle still waiting to be sent stays.
+    func refresh(_ id: UUID) async {
+        guard let slug = database.slug(for: id) else { return }
+        let dto: RecipeDetailDTO
+        do {
+            // A renamed recipe has a new slug, but its id still works.
+            do { dto = try await client.recipeDetail(slug: slug) } catch MealieError.notFound {
+                dto = try await client.recipeDetail(slug: id.uuidString.lowercased())
+            }
+        } catch MealieError.unauthorized { send(.needsReauthentication); return } catch { return }
+        guard dto.summary.id == id, let updated = dto.summary.updatedAt else { return }
+        let local = database.updatedAt(for: id) ?? .distantPast
+        guard updated.timeIntervalSince(local) > 0.001 || database.detail(for: id) == nil else { return }
+        let detail = RecipeMapper.detail(dto)
+        do {
+            try database.upsertSummaries([dto.summary])
+            try database.saveDetails([(detail, dto.summary.updatedAt)])
+        } catch { return }
+        send(.recipe(detail))
+        publishLibrary()
     }
 
     // MARK: Steps

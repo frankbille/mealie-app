@@ -8,6 +8,8 @@ final class APIClient: Sendable {
     let baseURL: URL
     private let credentials: OSAllocatedUnfairLock<Credentials>
     private let session: URLSession
+    /// For addresses outside the server: no token, headers, cookies or stored credentials.
+    private let anonymous: URLSession
 
     init(baseURL: URL, headers: [HTTPHeader] = [], token: String? = nil, timeout: TimeInterval = 10, protocols: [AnyClass] = []) {
         self.baseURL = baseURL
@@ -21,6 +23,15 @@ final class APIClient: Sendable {
         configuration.httpMaximumConnectionsPerHost = 8
         configuration.urlCache = nil
         if !protocols.isEmpty { configuration.protocolClasses = protocols }
+        let plain = URLSessionConfiguration.ephemeral
+        plain.timeoutIntervalForRequest = timeout
+        plain.timeoutIntervalForResource = 60
+        plain.httpCookieStorage = nil
+        plain.httpShouldSetCookies = false
+        plain.urlCredentialStorage = nil
+        plain.urlCache = nil
+        if !protocols.isEmpty { plain.protocolClasses = protocols }
+        anonymous = URLSession(configuration: plain)
         session = URLSession(configuration: configuration, delegate: RedirectGuard { credentials.withLock { $0.headers.map(\.name) } }, delegateQueue: nil)
     }
 
@@ -28,6 +39,15 @@ final class APIClient: Sendable {
     var headers: [HTTPHeader] { credentials.withLock(\.headers) }
     func update(token: String?, headers: [HTTPHeader]? = nil) {
         credentials.withLock { $0.token = token; if let headers { $0.headers = headers } }
+    }
+
+    /// GET of a foreign address, without anything that identifies the user. The body is nil when larger than `limit`.
+    func external(_ url: URL, limit: Int) async throws -> (data: Data?, status: Int) {
+        let (file, response) = try await anonymous.download(from: url)
+        defer { try? FileManager.default.removeItem(at: file) }
+        guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+        let size = (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+        return (size <= limit ? try Data(contentsOf: file) : nil, http.statusCode)
     }
 
     static func segment(_ value: String) -> String {

@@ -13,12 +13,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import struct
 import sys
 import threading
 import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 
 USER_AGENT = "mealie-seed-client/1.0"
@@ -557,6 +559,69 @@ def favorites_and_ratings(client: Client, user_id: str, slugs: list[str]) -> Non
     print(f"  favorited 4 recipes, rated {min(6, len(slugs))}")
 
 
+STEP_IMAGE_RECIPE = "Folded Flatbread with Pictures"
+
+
+def drawing(width: int, height: int, background: tuple, discs: list) -> bytes:
+    """A PNG of filled circles (x, y, radius as fractions of the size, colour), so no image files are needed."""
+    rows = bytearray()
+    for y in range(height):
+        row = [background] * width
+        for cx, cy, r, colour in discs:
+            radius, dy = r * min(width, height), y - cy * height
+            if abs(dy) < radius:
+                half = int((radius * radius - dy * dy) ** 0.5)
+                left, right = max(0, int(cx * width) - half), min(width, int(cx * width) + half)
+                row[left:right] = [colour] * (right - left)
+        rows.append(0)
+        for pixel in row:
+            rows.extend(pixel)
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(bytes(rows))) + chunk(b"IEND", b"")
+
+
+def step_image_recipe(client: Client) -> None:
+    """A recipe whose steps hold uploaded pictures, inserted the way Mealie's editor does. Created once."""
+    slug = find_recipe_slug(client, STEP_IMAGE_RECIPE)
+    if slug and client.request("GET", f"/api/recipes/{slug}").get("assets"):
+        print(f"  step image recipe exists: {slug}")
+        return
+    slug = slug or client.request("POST", "/api/recipes", {"name": STEP_IMAGE_RECIPE})
+    recipe_id = client.request("GET", f"/api/recipes/{slug}")["id"]
+    board, dough, crust = (112, 78, 56), (236, 214, 170), (190, 130, 70)
+    pictures = {
+        "rolled": drawing(1200, 800, board, [(0.5, 0.5, 0.42, dough), (0.42, 0.4, 0.05, crust), (0.6, 0.62, 0.04, crust)]),
+        "folded": drawing(700, 1000, (60, 90, 80), [(0.5, 0.35, 0.3, dough), (0.5, 0.62, 0.3, dough), (0.5, 0.48, 0.16, crust)]),
+        "baked": drawing(1200, 800, (40, 40, 46), [(0.5, 0.5, 0.4, crust), (0.38, 0.45, 0.09, dough), (0.62, 0.55, 0.11, dough)]),
+    }
+    tags = {}
+    for name, png in pictures.items():
+        raw = multipart({"name": name, "icon": "mdi-file-image", "extension": "png"}, "file", f"{name}.png", png, "image/png")
+        asset = client.request("POST", f"/api/recipes/{slug}/assets", raw=raw)
+        tags[name] = f"/api/media/recipes/{recipe_id}/assets/{asset['fileName']}"
+
+    def tag(name: str) -> str:
+        return f'<img src="{tags[name]}" height="100%" width="100%"/>'
+
+    steps = build_steps([
+        {"text": "Roll the dough into a thin round and let it rest for 10 minutes." + tag("rolled")},
+        {"text": f"Fold the sides over the middle.\n\n![Folded dough]({tags['folded']})\n\nPress the edges down."},
+        {"text": tag("baked")},
+    ], {})
+    patch_recipe(client, slug, {
+        "description": "A small recipe for trying out pictures inside the steps.",
+        "dateAdded": "2020-01-01",
+        "recipeIngredient": build_ingredients([("flour", None, None, None, "3 dl flour", None, "3 dl flour")])[0],
+        "recipeInstructions": steps,
+        "settings": {"public": False, "showNutrition": False, "showAssets": True},
+    })
+    print(f"  created step image recipe: {slug}")
+
+
 def create_bulk(client: Client, count: int, existing_names: set[str]) -> None:
     names = [f"Bulk Recipe {i:04d}" for i in range(1, count + 1)]
     names = [n for n in names if n not in existing_names]
@@ -582,12 +647,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--url", default="http://localhost:9925", help="Mealie base URL")
     parser.add_argument("--bulk", type=int, default=0, help="extra simple recipes to create")
+    parser.add_argument("--step-images", action="store_true", help="only ensure the recipe with pictures in its steps")
     args = parser.parse_args()
 
     client = Client(args.url)
     client.login()
     me = client.request("GET", "/api/users/self")
     print(f"logged in as {me['username']}")
+
+    if args.step_images:
+        step_image_recipe(client)
+        return 0
 
     print("existing recipes:")
     recipes = client.paginate("/api/recipes")
@@ -640,6 +710,9 @@ def main() -> int:
         print(f"  uploaded image from {source_id} to {len(structured)} structured recipes")
     else:
         print("  WARNING: no imported recipe image available")
+
+    print("step images:")
+    step_image_recipe(client)
 
     print("cookbooks:")
     create_cookbooks(client, cats, tags)

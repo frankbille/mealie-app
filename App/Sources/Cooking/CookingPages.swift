@@ -9,6 +9,8 @@ struct StepPage: View {
     let fontSize: CGFloat
     /// Passed explicitly: page-style TabView hosts pages outside the normal environment chain.
     let timers: TimerCenter
+    /// Optional for the same reason: the step's text must show even without it.
+    @Environment(RecipeStore.self) private var store: RecipeStore?
 
     var body: some View {
         let step = session.detail.steps[index]
@@ -17,11 +19,12 @@ struct StepPage: View {
                 if let heading = step.heading?.trimmingCharacters(in: .whitespacesAndNewlines), !heading.isEmpty {
                     Text(heading).font(.system(size: fontSize * 0.8, weight: .semibold, design: .serif)).foregroundStyle(Theme.accent)
                 }
-                if MarkdownBlocks.plain(step.text).isEmpty {
+                if MarkdownBlocks.parse(step.text).isEmpty {
                     Text("This step has no text.").foregroundStyle(.secondary).font(.system(size: fontSize))
                 } else {
                     MarkdownView(text: step.text, font: .system(size: fontSize), spacing: fontSize * 0.5)
                         .lineSpacing(fontSize * 0.2)
+                        .recipeImages(store, recipeID: session.detail.id, maxHeight: 340)
                 }
                 timerButtons
                 stepIngredients
