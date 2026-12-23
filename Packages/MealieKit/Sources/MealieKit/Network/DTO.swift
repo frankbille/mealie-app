@@ -34,7 +34,7 @@ struct RecipeSummaryDTO: Decodable {
     var totalSeconds: Int?, prepSeconds: Int?, cookSeconds: Int?
     var rating: Double?
     var categories: [OrganizerDTO], tags: [OrganizerDTO], tools: [OrganizerDTO]
-    var dateAdded: Date?, updatedAt: Date?, lastMade: Date?
+    var dateAdded: Date?, createdAt: Date?, updatedAt: Date?, lastMade: Date?
 
     init(from decoder: Decoder) throws {
         let c = try decoder.fields()
@@ -53,7 +53,8 @@ struct RecipeSummaryDTO: Decodable {
         cookSeconds = c.int("performTimeSeconds", "perform_time_seconds")
         rating = c.double("rating")
         categories = c.list("recipeCategory", "recipe_category"); tags = c.list("tags"); tools = c.list("tools")
-        dateAdded = c.date("dateAdded", "date_added", "createdAt", "created_at")
+        dateAdded = c.date("dateAdded", "date_added")
+        createdAt = c.date("createdAt", "created_at")
         updatedAt = c.date("updatedAt", "updated_at", "dateUpdated", "date_updated")
         lastMade = c.date("lastMade", "last_made")
     }
@@ -147,13 +148,14 @@ struct CookbookDTO: Decodable {
 }
 
 struct UserDTO: Decodable {
-    var id: UUID, username: String, fullName: String
+    var id: UUID, username: String, fullName: String, groupSlug: String?
     init(from decoder: Decoder) throws {
         let c = try decoder.fields()
         guard let id = c.uuid("id") else { throw MealieError.badResponse }
         self.id = id
         username = c.string("username") ?? c.string("email") ?? ""
         fullName = c.string("fullName", "full_name") ?? ""
+        groupSlug = c.string("groupSlug", "group_slug")
     }
 }
 

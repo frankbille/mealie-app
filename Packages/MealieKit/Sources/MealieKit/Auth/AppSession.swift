@@ -69,12 +69,12 @@ public final class AppSession {
             token = minted.token; mintedID = minted.id
         }
         let account = Account(serverURL: server.url, userID: user.id, username: user.username,
-                              displayName: user.fullName.nonEmpty ?? user.username)
+                              displayName: user.fullName.nonEmpty ?? user.username, groupSlug: user.groupSlug)
         let session = StoredSession(account: account, token: token, headers: headers, isLongLived: mintedID != nil || isAPIToken(method),
-                                    mintedTokenID: mintedID ?? (stored?.account == account ? stored?.mintedTokenID : nil))
+                                    mintedTokenID: mintedID ?? (stored?.account.isSameUser(as: account) == true ? stored?.mintedTokenID : nil))
         try credentials.save(session)
 
-        if let old = stored, old.account == account, case .signedIn = phase, let live = self.client {
+        if let old = stored, old.account.isSameUser(as: account), case .signedIn = phase, let live = self.client {
             // Same user, same server: keep the store and data, just swap the credentials.
             live.update(token: token, headers: headers)
             if let oldID = old.mintedTokenID, mintedID != nil { await revoke(oldID, using: live) }

@@ -100,6 +100,7 @@ private func fixture(_ name: String) throws -> Data {
     }
 
     @Test func yieldText() {
+        #expect(RecipeMapper.yieldText(quantity: 4, text: "4 servings") == "4 servings")
         #expect(RecipeMapper.yieldText(quantity: 2, text: "loaves") == "2 loaves")
         #expect(RecipeMapper.yieldText(quantity: 0, text: "") == nil)
         #expect(RecipeMapper.yieldText(quantity: 0, text: "1 brød") == "1 brød")

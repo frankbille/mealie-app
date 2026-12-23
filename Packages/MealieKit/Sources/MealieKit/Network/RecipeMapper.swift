@@ -39,9 +39,17 @@ enum RecipeMapper {
 
     static func yieldText(quantity: Double?, text: String?) -> String? {
         let text = text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        // Imported recipes often carry the amount in both fields: 4 and "4 servings".
+        if text.first?.isNumber == true { return text }
         let number = (quantity ?? 0) > 0 ? IngredientFormatter.format(quantity ?? 0, fraction: true, locale: .current) : nil
         let joined = [number, text.isEmpty ? nil : text].compactMap { $0 }.joined(separator: " ")
         return joined.isEmpty ? nil : joined
+    }
+
+    /// `dateAdded` has no time of day, so recipes added on one day would sort arbitrarily; use the creation time for those.
+    private static func added(_ dto: RecipeSummaryDTO) -> Date? {
+        guard let day = dto.dateAdded, let created = dto.createdAt else { return dto.dateAdded ?? dto.createdAt }
+        return abs(created.timeIntervalSince(day)) < 36 * 3600 ? created : day
     }
 
     static func summary(_ dto: RecipeSummaryDTO, isFavorite: Bool = false) -> RecipeSummary {
@@ -50,7 +58,7 @@ enum RecipeMapper {
             totalTime: duration(text: dto.totalTime, seconds: dto.totalSeconds),
             servings: (dto.servings ?? 0) > 0 ? dto.servings : nil, rating: (dto.rating ?? 0) > 0 ? dto.rating : nil,
             categoryIDs: dto.categories.map(\.id), tagIDs: dto.tags.map(\.id), toolIDs: dto.tools.map(\.id),
-            dateAdded: dto.dateAdded, updatedAt: dto.updatedAt, lastMade: dto.lastMade, isFavorite: isFavorite)
+            dateAdded: added(dto), updatedAt: dto.updatedAt, lastMade: dto.lastMade, isFavorite: isFavorite)
     }
 
     static func detail(_ dto: RecipeDetailDTO) -> RecipeDetail {
@@ -69,8 +77,13 @@ enum RecipeMapper {
                                      quantity: (item.quantity ?? 0) > 0 ? item.quantity : nil, unit: unit, food: food,
                                      note: item.note, display: display))
         }
+        var section: String?
         let steps = dto.steps.map { step -> RecipeDetail.Step in
-            .init(id: step.id ?? UUID(), sectionTitle: step.title?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty,
+            // Some recipes repeat the section title on every step in it.
+            let title = step.title?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty
+            let startsSection = title != nil && title != section
+            section = title ?? section
+            return .init(id: step.id ?? UUID(), sectionTitle: startsSection ? title : nil,
                   heading: step.summary?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty, text: step.text, ingredientIDs: step.references)
         }
         return RecipeDetail(

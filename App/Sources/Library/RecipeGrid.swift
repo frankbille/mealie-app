@@ -40,8 +40,5 @@ private struct RecipeCardLink: View {
             }
     }
 
-    /// Mealie's web address for the recipe in the default household ("home").
-    private var webURL: URL? {
-        session.account?.serverURL.appending(path: "g/home/r/\(recipe.slug)")
-    }
+    private var webURL: URL? { session.account?.webURL(recipeSlug: recipe.slug) }
 }
