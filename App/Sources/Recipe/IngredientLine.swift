@@ -7,7 +7,7 @@ struct IngredientText: View {
 
     var body: some View {
         let name = Text(parts.name)
-        let note = parts.note.map { Text(", \($0)").foregroundStyle(.secondary) } ?? Text("")
+        let note = parts.note.map { Text(verbatim: ", \($0)").foregroundStyle(.secondary) } ?? Text(verbatim: "")
         if let quantity = parts.quantity {
             Text("\(Text(quantity).fontWeight(.semibold).foregroundStyle(Theme.accent).monospacedDigit()) \(name)\(note)")
         } else {

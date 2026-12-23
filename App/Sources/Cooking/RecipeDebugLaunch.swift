@@ -34,14 +34,14 @@ private struct DebugLaunchActions: ViewModifier {
             done = true
             path = [recipe.id]
             if debug.seedTimers {
-                timers.start(recipeID: recipe.id, recipeName: recipe.name, stepIndex: 1, label: "20 min", seconds: 1200)
-                timers.start(recipeID: recipe.id, recipeName: recipe.name, stepIndex: 1, label: "3 min", seconds: 180)
+                timers.start(recipeID: recipe.id, recipeName: recipe.name, stepIndex: 1, label: DurationText.short(1200), seconds: 1200)
+                timers.start(recipeID: recipe.id, recipeName: recipe.name, stepIndex: 1, label: DurationText.short(180), seconds: 180)
             }
             if let seconds = debug.shortTimer {
-                timers.start(recipeID: recipe.id, recipeName: recipe.name, stepIndex: 1, label: "\(seconds) s", seconds: seconds)
+                timers.start(recipeID: recipe.id, recipeName: recipe.name, stepIndex: 1, label: DurationText.short(seconds), seconds: seconds)
             }
             if ProcessInfo.processInfo.arguments.contains("-ring") {
-                timers.start(recipeID: recipe.id, recipeName: recipe.name, stepIndex: 2, label: "2 s", seconds: 2)
+                timers.start(recipeID: recipe.id, recipeName: recipe.name, stepIndex: 2, label: DurationText.short(2), seconds: 2)
             }
             if let page = debug.cookPage { coordinator.cook(recipe.id, fresh: true, page: page) }
         }

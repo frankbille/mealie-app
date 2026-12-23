@@ -73,12 +73,6 @@ final class RecipeModel {
         } else if direction > 0 { scale += 1 }
     }
 
-    var shareText: String {
-        guard let detail else { return title }
-        let lines = detail.ingredients.map { "• " + IngredientFormatter.parts(for: $0, scale: 1).flatText }
-        return ([detail.name, ""] + lines).joined(separator: "\n")
-    }
-
     private func prepare() {
         sections = IngredientSection.group(detail?.ingredients ?? [])
         stepTimers = (detail?.steps ?? []).map {
@@ -86,8 +80,4 @@ final class RecipeModel {
             return StepTimerParser.timers(in: MarkdownBlocks.clean($0.text)).filter { seen.insert($0.seconds).inserted }
         }
     }
-}
-
-extension IngredientFormatter.Parts {
-    var flatText: String { [quantity, name].compactMap { $0 }.joined(separator: " ") + (note.map { ", \($0)" } ?? "") }
 }

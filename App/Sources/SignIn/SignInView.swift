@@ -91,7 +91,7 @@ struct SignInView: View {
         VStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Server address").font(.footnote.weight(.medium)).foregroundStyle(.secondary)
-                TextField("mealie.example.com", text: $model.server)
+                TextField(String("mealie.example.com"), text: $model.server)
                     .textContentType(.URL)
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
@@ -147,7 +147,7 @@ struct SignInView: View {
             if info.allowsPassword, info.oidcProviderName != nil || info.nativeOIDC != nil {
                 Text("or").font(.footnote).foregroundStyle(.secondary)
             }
-            if let provider = info.oidcProviderName ?? (info.nativeOIDC != nil ? "your provider" : nil) {
+            if let provider = info.oidcProviderName ?? (info.nativeOIDC != nil ? String(localized: "your provider") : nil) {
                 oidcButton(provider: provider, info: info)
             }
             errorView
@@ -161,7 +161,7 @@ struct SignInView: View {
             Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
             VStack(alignment: .leading, spacing: 0) {
                 Text(info.url.host(percentEncoded: false) ?? info.url.absoluteString).font(.subheadline.weight(.semibold))
-                Text("Mealie \(info.version)").font(.caption).foregroundStyle(.secondary)
+                Text(verbatim: "Mealie \(info.version)").font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
             if !reauthenticating { Button("Change") { model.changeServer() }.font(.subheadline) }

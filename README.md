@@ -2,6 +2,8 @@
 
 A native app for browsing and cooking from your own [Mealie](https://mealie.io) server. Works offline.
 
+Available in English and Danish. Sharing a recipe sends a public Mealie link that opens without signing in.
+
 ## Install
 
 1. Open `Mealie.xcodeproj` in Xcode and connect the device (iOS/iPadOS 26.1 or later, Developer Mode on).

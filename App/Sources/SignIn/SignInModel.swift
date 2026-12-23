@@ -81,7 +81,7 @@ final class SignInModel {
         do {
             let callback = try await authenticator.authenticate(url: request.url, callbackScheme: OIDCAuthorizationRequest.callbackScheme)
             guard let code = request.code(fromCallback: callback) else {
-                error = "The identity provider didn't return a valid answer."
+                error = String(localized: "The identity provider didn't return a valid answer.")
                 offerWebFallback = true
                 return false
             }

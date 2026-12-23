@@ -10,6 +10,9 @@ struct RecipeDetailView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var model = RecipeModel()
     @State private var progress: CookingProgress?
+    @State private var shareTask: Task<Void, Never>?
+    @State private var isSharing = false
+    @State private var shareFrame = CGRect.zero
 
     var body: some View {
         let _ = model.bind(store: store, id: recipeID)
@@ -41,6 +44,7 @@ struct RecipeDetailView: View {
         .task(id: store.summary(for: recipeID)?.updatedAt) { await model.refresh(store: store) }
         .onAppear { progress = CookingProgressStore().load(recipeID) }
         .onChange(of: coordinator.target == nil) { progress = CookingProgressStore().load(recipeID) }
+        .onDisappear { shareTask?.cancel() }
     }
 
     private func debugScroll(_ proxy: ScrollViewProxy) async {
@@ -107,14 +111,25 @@ struct RecipeDetailView: View {
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         ToolbarItemGroup(placement: .topBarTrailing) {
             FavoriteButton(recipeID: recipeID)
-            if let url = model.detail?.sourceURL {
-                ShareLink(item: url) { Image(systemName: "square.and.arrow.up") }
-                Link(destination: url) { Image(systemName: "safari") }.accessibilityLabel("Open original recipe")
-            } else if let detail = model.detail, let url = session.account?.webURL(recipeSlug: detail.slug) {
-                ShareLink(item: url, message: Text(detail.name)) { Image(systemName: "square.and.arrow.up") }
-            } else {
-                ShareLink(item: model.shareText) { Image(systemName: "square.and.arrow.up") }
-            }
+            if session.account != nil { shareButton }
+        }
+    }
+
+    private var shareButton: some View {
+        Button(action: share) {
+            if isSharing { ProgressView() } else { Image(systemName: "square.and.arrow.up") }
+        }
+        .disabled(isSharing)
+        .accessibilityLabel("Share")
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { shareFrame = $0 }
+    }
+
+    private func share() {
+        isSharing = true
+        shareTask = Task {
+            await RecipeSharing.share(recipeID, name: model.title, imageVersion: model.imageVersion,
+                                      session: session, store: store, anchor: shareFrame)
+            isSharing = false
         }
     }
 
@@ -136,12 +151,17 @@ struct RecipeDetailView: View {
         }
     }
 
+    private var startTitle: LocalizedStringKey {
+        guard let progress else { return "Start cooking" }
+        return progress.page >= 1 ? "Continue cooking – step \(progress.page)" : "Continue cooking"
+    }
+
     private var startBar: some View {
         HStack(spacing: 12) {
             Button {
                 coordinator.cook(recipeID, scale: model.scale, fresh: progress == nil)
             } label: {
-                Label(progress.map { $0.page >= 1 ? "Continue cooking – step \($0.page)" : "Continue cooking" } ?? "Start cooking", systemImage: "frying.pan.fill")
+                Label(startTitle, systemImage: "frying.pan.fill")
                     .font(.headline).lineLimit(1).minimumScaleFactor(0.75).frame(maxWidth: .infinity, minHeight: 36)
             }
             .buttonStyle(.glassProminent).tint(Theme.accent)

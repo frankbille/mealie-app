@@ -15,7 +15,7 @@ struct WebLoginSheet: View {
         NavigationStack {
             WebLoginView(server: server, headers: headers, isLoading: $isLoading, onToken: onToken)
                 .ignoresSafeArea(edges: .bottom)
-                .navigationTitle(server.host(percentEncoded: false) ?? "Sign In")
+                .navigationTitle(server.host(percentEncoded: false) ?? String(localized: "Sign In"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("Cancel", role: .cancel) { dismiss() } }

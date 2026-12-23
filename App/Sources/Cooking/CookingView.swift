@@ -167,7 +167,7 @@ private struct CookingRunView: View {
 
     private var progressTitle: String {
         if session.page == 0 { return String(localized: "Gather ingredients") }
-        if session.isDone { return String(localized: "Done") }
+        if session.isDone { return String(localized: "cooking.done", defaultValue: "Done", comment: "Cooking is finished") }
         return String(localized: "Step \(session.page) of \(session.stepCount)")
     }
 

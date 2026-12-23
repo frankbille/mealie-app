@@ -19,7 +19,7 @@ struct RecipeStepsView: View {
                             .accessibilityAddTraits(.isHeader)
                     }
                     HStack(alignment: .top, spacing: 14) {
-                        Text("\(index + 1)").font(.subheadline.weight(.bold)).foregroundStyle(.white).monospacedDigit()
+                        Text(verbatim: "\(index + 1)").font(.subheadline.weight(.bold)).foregroundStyle(.white).monospacedDigit()
                             .frame(width: 30, height: 30).background(Theme.accent, in: .circle).accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 10) {
                             if let heading = step.heading?.trimmingCharacters(in: .whitespacesAndNewlines), !heading.isEmpty {
@@ -87,7 +87,7 @@ struct RecipeNutritionView: View {
                     ForEach(Array(facts.enumerated()), id: \.offset) { _, fact in
                         VStack(alignment: .leading, spacing: 0) {
                             Text(fact.value).font(.subheadline.weight(.semibold))
-                            Text(fact.label).font(.caption).foregroundStyle(.secondary)
+                            Text(fact.localizedLabel).font(.caption).foregroundStyle(.secondary)
                         }
                         .accessibilityElement(children: .combine)
                     }

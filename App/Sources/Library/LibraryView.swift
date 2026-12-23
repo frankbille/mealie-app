@@ -33,10 +33,10 @@ struct LibraryView: View {
     var body: some View {
         TabView(selection: $selection) {
             Tab("Recipes", systemImage: "book.pages", value: LibraryTab.recipes) {
-                NavigationStack(path: $recipesPath) { RecipeCollectionView(scope: .all, title: "Recipes", isRoot: true) }
+                NavigationStack(path: $recipesPath) { RecipeCollectionView(scope: .all, title: String(localized: "Recipes"), isRoot: true) }
             }
             Tab("Favorites", systemImage: "heart", value: LibraryTab.favorites) {
-                NavigationStack { RecipeCollectionView(scope: .favorites, title: "Favorites", isRoot: true) }
+                NavigationStack { RecipeCollectionView(scope: .favorites, title: String(localized: "Favorites"), isRoot: true) }
             }
             Tab("Cookbooks", systemImage: "books.vertical", value: LibraryTab.cookbooks) {
                 NavigationStack { CookbooksView() }

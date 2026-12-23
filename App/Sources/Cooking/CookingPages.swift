@@ -103,7 +103,8 @@ struct GatherPage: View {
     private func subtitle(ready: Int) -> String {
         var parts: [String] = []
         if let servings = session.detail.servings, servings > 0 {
-            parts.append(String(localized: "For \((servings * session.scale).formatted(.number.precision(.fractionLength(0...1)))) servings"))
+            let count = (servings * session.scale).formatted(.number.precision(.fractionLength(0...1)))
+            parts.append(count == "1" ? String(localized: "For 1 serving") : String(localized: "For \(count) servings"))
         }
         parts.append(String(localized: "\(ready) of \(session.detail.ingredients.count) ready"))
         return parts.joined(separator: " · ")

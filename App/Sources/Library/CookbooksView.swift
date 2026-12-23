@@ -81,7 +81,7 @@ private struct CookbookCard: View {
                     Text(item.cookbook.name)
                         .font(.system(.title3, design: .serif, weight: .bold))
                         .lineLimit(2)
-                    Text(item.count == 1 ? "1 recipe" : "\(item.count) recipes")
+                    Text("\(item.count) recipes")
                         .font(.subheadline)
                         .opacity(0.9)
                 }

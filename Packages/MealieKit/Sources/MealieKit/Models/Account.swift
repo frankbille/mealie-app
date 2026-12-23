@@ -5,7 +5,7 @@ public struct Account: Hashable, Sendable, Codable {
     public var userID: UUID
     public var username: String
     public var displayName: String
-    /// Part of recipe web addresses; nil for accounts stored before it was recorded.
+    /// Part of shared recipe addresses; nil for accounts stored before it was recorded.
     public var groupSlug: String?
     public init(serverURL: URL, userID: UUID, username: String, displayName: String, groupSlug: String? = nil) {
         self.groupSlug = groupSlug
@@ -15,9 +15,9 @@ public struct Account: Hashable, Sendable, Codable {
     /// Ignores details that can change on the server, such as the display name.
     func isSameUser(as other: Account) -> Bool { serverURL == other.serverURL && userID == other.userID }
 
-    /// The recipe's page in Mealie's web interface.
-    public func webURL(recipeSlug: String) -> URL {
-        serverURL.appending(path: "g/\(groupSlug ?? "home")/r/\(recipeSlug)")
+    /// The public page of a share token, readable without signing in.
+    func sharedRecipeURL(token: UUID) -> URL {
+        serverURL.appending(path: "g/\(groupSlug ?? "home")/shared/r/\(token.uuidString.lowercased())")
     }
 }
 

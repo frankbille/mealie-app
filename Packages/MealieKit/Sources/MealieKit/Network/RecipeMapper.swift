@@ -7,10 +7,8 @@ enum RecipeMapper {
     static func duration(text: String?, seconds: Int?) -> RecipeDuration? {
         let text = text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let parsed = (seconds ?? 0) > 0 ? seconds : parseDuration(text)
-        if text.isEmpty {
-            guard let parsed, parsed > 0 else { return nil }
-            return RecipeDuration(text: Duration.seconds(parsed).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .abbreviated)), seconds: parsed)
-        }
+        // Seconds alone are formatted at display time, in the language then in use.
+        if text.isEmpty, (parsed ?? 0) <= 0 { return nil }
         return RecipeDuration(text: text, seconds: parsed)
     }
 
@@ -26,7 +24,7 @@ enum RecipeMapper {
 
     private static let isoPattern = try? NSRegularExpression(pattern: #"^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?$"#, options: .caseInsensitive)
 
-    private static func isoDuration(_ text: String) -> Int? {
+    static func isoDuration(_ text: String) -> Int? {
         let ns = text as NSString
         guard let m = isoPattern?.firstMatch(in: text, range: NSRange(location: 0, length: ns.length)) else { return nil }
         let factors = [86_400.0, 3600, 60, 1]

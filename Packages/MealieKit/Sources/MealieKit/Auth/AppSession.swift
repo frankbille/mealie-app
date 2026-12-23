@@ -98,6 +98,17 @@ public final class AppSession {
         needsReauthentication = false
     }
 
+    /// A public link to the recipe, made with Mealie's share tokens.
+    public func shareLink(for recipeID: UUID) async throws -> URL {
+        guard let client, let account else { throw MealieError.offline }
+        do {
+            return account.sharedRecipeURL(token: try await shareToken(for: recipeID, using: client))
+        } catch MealieError.unauthorized {
+            needsReauthentication = true
+            throw MealieError.unauthorized
+        }
+    }
+
     /// Deletes credentials and all local data.
     public func signOut() {
         let old = stored, oldClient = client
@@ -159,6 +170,31 @@ public final class AppSession {
         }
         let minted: Minted = try await client.post("/api/users/api-tokens", json: ["name": "Mealie iOS app", "integrationId": "generic"])
         return (minted.token, minted.id)
+    }
+
+    /// Reuses a link with enough life left, so repeated or cancelled shares don't pile up on the server.
+    private nonisolated func shareToken(for recipeID: UUID, using client: APIClient) async throws -> UUID {
+        struct Share: Decodable {
+            var id: UUID, recipeID: UUID?, expiresAt: Date?
+            init(from decoder: Decoder) throws {
+                let c = try decoder.fields()
+                guard let id = c.uuid("id") else { throw MealieError.badResponse }
+                self.id = id
+                recipeID = c.uuid("recipeId", "recipe_id")
+                expiresAt = c.date("expiresAt", "expires_at")
+            }
+        }
+        let recipe = recipeID.uuidString.lowercased()
+        var existing: [Share] = []
+        do {
+            existing = try await client.get("/api/shared/recipes", query: [URLQueryItem(name: "recipe_id", value: recipe)],
+                                            as: [Lossy<Share>].self).compactMap(\.value)
+        } catch MealieError.notFound {} catch MealieError.server {}
+        let minimumExpiry = Date.now.addingTimeInterval(14 * 86_400)
+        let reusable = existing.filter { $0.recipeID == recipeID && ($0.expiresAt ?? .distantPast) >= minimumExpiry }
+            .max { ($0.expiresAt ?? .distantPast) < ($1.expiresAt ?? .distantPast) }
+        if let reusable { return reusable.id }
+        return try await client.post("/api/shared/recipes", json: ["recipeId": recipe], as: Share.self).id
     }
 
     private nonisolated func revoke(_ id: Int, using client: APIClient) async {

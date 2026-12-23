@@ -75,6 +75,8 @@ final class FakeMealie: @unchecked Sendable {
         var tokens: [Int: String] = [:]
         var favoriteCalls: [String] = []
         var favoritesOffline = false
+        var shares: [(id: UUID, recipeID: UUID, expiresAt: Date)] = []
+        var shareListingStatus: MockResponse?
     }
     let host: String
     let userID = UUID()
@@ -95,6 +97,11 @@ final class FakeMealie: @unchecked Sendable {
     }
     func slug(_ r: Recipe) -> String { r.name.lowercased().replacingOccurrences(of: " ", with: "-") }
 
+    static func shareJSON(_ share: (id: UUID, recipeID: UUID, expiresAt: Date)) -> [String: Any] {
+        ["id": share.id.uuidString.lowercased(), "recipeId": share.recipeID.uuidString.lowercased(), "groupId": UUID().uuidString.lowercased(),
+         "expiresAt": share.expiresAt.formatted(.iso8601.year().month().day().time(includingFractionalSeconds: true).timeZone(separator: .omitted))]
+    }
+
     func handle(_ request: URLRequest) -> MockResponse {
         let path = request.url?.path ?? ""
         let query = URLComponents(url: request.url ?? base, resolvingAgainstBaseURL: false)?.queryItems ?? []
@@ -106,6 +113,15 @@ final class FakeMealie: @unchecked Sendable {
             switch (request.httpMethod ?? "GET", path) {
             case ("GET", "/api/app/about"):
                 return .json(["production": true, "version": "v3.0.0", "allowPasswordLogin": true, "enableOidc": false, "allowSignup": false])
+            case ("GET", "/api/shared/recipes"):
+                if let status = s.shareListingStatus { return status }
+                return .json(s.shares.filter { $0.recipeID.uuidString.lowercased() == q("recipe_id") }.map(Self.shareJSON))
+            case ("POST", "/api/shared/recipes"):
+                let body = (try? JSONSerialization.jsonObject(with: request.httpBody ?? Data())) as? [String: String]
+                guard let raw = body?["recipeId"], raw == raw.lowercased(), let recipeID = UUID(uuidString: raw) else { return .json(["detail": "bad"], status: 422) }
+                let share = (id: UUID(), recipeID: recipeID, expiresAt: Date.now.addingTimeInterval(30 * 86_400))
+                s.shares.append(share)
+                return .json(Self.shareJSON(share), status: 201)
             case ("POST", "/api/auth/token"):
                 let body = String(data: request.httpBody ?? Data(), encoding: .utf8) ?? ""
                 return body.contains("password=secret") ? .json(["access_token": "session-token", "token_type": "bearer"]) : .json(["detail": "Unauthorized"], status: 401)

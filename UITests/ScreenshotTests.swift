@@ -28,7 +28,7 @@ final class ScreenshotTests: UITestCase {
         }
         snap("2-sidebar")
         for name in ["Weeknight Dinners", "Soup"] { XCTAssertTrue(app.descendants(matching: .any)[name].firstMatch.exists, "sidebar lacks section entry \(name)") }
-        app.launchArguments = ["-noPermission", "-recipe", soup, "-cook", "1"]; app.terminate(); app.launch()
+        app.launchArguments = ["-noPermission", "-recipe", soup, "-cook", "1"] + Self.english; app.terminate(); app.launch()
         XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 10)); sleep(1); snap("3-prep-landscape")
         XCTAssertTrue(app.staticTexts["Ingredients"].exists, "side panel expected in landscape")
         let before = app.staticTexts["Step 1 of 4"].exists

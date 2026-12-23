@@ -1,0 +1,267 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "A login page or proxy answered instead of Mealie. Check the extra headers." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En loginside eller proxy svarede i stedet for Mealie. Tjek de ekstra headere."
+          }
+        }
+      }
+    },
+    "Calories" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalorier"
+          }
+        }
+      }
+    },
+    "Can't reach %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan ikke få forbindelse til %@."
+          }
+        }
+      }
+    },
+    "Carbohydrates" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kulhydrater"
+          }
+        }
+      }
+    },
+    "Cholesterol" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kolesterol"
+          }
+        }
+      }
+    },
+    "Couldn't create an access token." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der kunne ikke oprettes et adgangstoken."
+          }
+        }
+      }
+    },
+    "Fat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fedt"
+          }
+        }
+      }
+    },
+    "Fiber" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kostfibre"
+          }
+        }
+      }
+    },
+    "Not found on the server." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke fundet på serveren."
+          }
+        }
+      }
+    },
+    "Protein" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protein"
+          }
+        }
+      }
+    },
+    "Saturated fat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mættet fedt"
+          }
+        }
+      }
+    },
+    "Secure connection failed. Check the address or certificate." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der kunne ikke oprettes en sikker forbindelse. Tjek adressen eller certifikatet."
+          }
+        }
+      }
+    },
+    "Sodium" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Natrium"
+          }
+        }
+      }
+    },
+    "Sugar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sukker"
+          }
+        }
+      }
+    },
+    "That doesn't look like a Mealie server." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det ligner ikke en Mealie-server."
+          }
+        }
+      }
+    },
+    "That token wasn't accepted by the server." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serveren accepterede ikke det token."
+          }
+        }
+      }
+    },
+    "The server had a problem (%lld)." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der opstod et problem på serveren (%lld)."
+          }
+        }
+      }
+    },
+    "The server sent something unexpected." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serveren sendte noget uventet."
+          }
+        }
+      }
+    },
+    "The server took too long to respond." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serveren var for længe om at svare."
+          }
+        }
+      }
+    },
+    "Trans fat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfedt"
+          }
+        }
+      }
+    },
+    "Unsaturated fat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umættet fedt"
+          }
+        }
+      }
+    },
+    "Wrong username or password." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forkert brugernavn eller adgangskode."
+          }
+        }
+      }
+    },
+    "You are offline." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du er offline."
+          }
+        }
+      }
+    },
+    "You don't have access to that." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har ikke adgang til det."
+          }
+        }
+      }
+    },
+    "Your session has expired. Sign in again." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din session er udløbet. Log ind igen."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -53,9 +53,9 @@ struct RecipeHeader: View {
     @ViewBuilder private var facts: some View {
         let detail = model.detail
         let times: [(LocalizedStringKey, String?)] = [
-            ("Prep", clean(detail?.prepTime?.text)), ("Cook", clean(detail?.cookTime?.text)),
-            ("Total", clean(detail?.totalTime?.text ?? model.summary?.totalTime?.text)),
-            ("Makes", clean(detail?.yieldText) ?? model.baseServings.map { "\($0.formatted(.number.precision(.fractionLength(0...1)))) servings" }),
+            ("Prep", clean(detail?.prepTime?.displayText())), ("Cook", clean(detail?.cookTime?.displayText())),
+            ("Total", clean((detail?.totalTime ?? model.summary?.totalTime)?.displayText())),
+            ("Makes", clean(detail?.yieldText) ?? model.baseServings.map(servingsText)),
         ]
         let present = times.compactMap { label, value in value.map { (label, $0) } }
         if !present.isEmpty {
@@ -85,6 +85,11 @@ struct RecipeHeader: View {
                 }
             }
         }
+    }
+
+    private func servingsText(_ servings: Double) -> String {
+        let count = servings.formatted(.number.precision(.fractionLength(0...1)))
+        return count == "1" ? String(localized: "1 serving") : String(localized: "\(count) servings")
     }
 
     private func clean(_ s: String?) -> String? {

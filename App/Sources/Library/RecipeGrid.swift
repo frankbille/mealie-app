@@ -33,12 +33,15 @@ private struct RecipeCardLink: View {
                        systemImage: recipe.isFavorite ? "heart.slash" : "heart") {
                     store.toggleFavorite(recipe.id)
                 }
-                if let url = webURL {
-                    Link(destination: url) { Label("Open in Browser", systemImage: "safari") }
-                    ShareLink(item: url) { Label("Share", systemImage: "square.and.arrow.up") }
+                if session.account != nil {
+                    Button("Share", systemImage: "square.and.arrow.up") {
+                        Task {
+                            await RecipeSharing.share(recipe.id, name: recipe.name, imageVersion: recipe.imageVersion,
+                                                      session: session, store: store)
+                        }
+                    }
                 }
             }
     }
 
-    private var webURL: URL? { session.account?.webURL(recipeSlug: recipe.slug) }
 }

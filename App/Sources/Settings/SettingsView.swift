@@ -5,6 +5,7 @@ struct SettingsView: View {
     @Environment(AppSession.self) private var session
     @Environment(RecipeStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @AppStorage(AppAppearance.storageKey) private var appearance = AppAppearance.system
     @State private var confirmSignOut = false
 
@@ -27,6 +28,12 @@ struct SettingsView: View {
                         ForEach(AppAppearance.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
+                    Button {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                    } label: {
+                        LabeledContent("Language", value: languageName)
+                    }
+                    .tint(.primary)
                 }
                 Section {
                     Button("Sign Out", role: .destructive) { confirmSignOut = true }
@@ -42,6 +49,14 @@ struct SettingsView: View {
             }
         }
         .tint(Theme.accent)
+    }
+
+    /// The language's name in that language, as iOS lists it.
+    private var languageName: String {
+        let code = Bundle.main.preferredLocalizations.first ?? "en"
+        let locale = Locale(identifier: code)
+        let name = locale.localizedString(forLanguageCode: code) ?? code
+        return name.prefix(1).uppercased(with: locale) + name.dropFirst()
     }
 
     @ViewBuilder private var accountSection: some View {

@@ -9,7 +9,7 @@ struct ResultsHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text(count == 1 ? "1 recipe" : "\(count) recipes")
+                Text("\(count) recipes")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .contentTransition(.numericText())
@@ -102,7 +102,7 @@ struct FilterSheet: View {
                         HStack {
                             Text(item.name).foregroundStyle(.primary)
                             Spacer()
-                            Text("\(item.count)").foregroundStyle(.secondary).monospacedDigit()
+                            Text(verbatim: "\(item.count)").foregroundStyle(.secondary).monospacedDigit()
                             Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Theme.accent).opacity(selected ? 1 : 0)
                         }
                     }

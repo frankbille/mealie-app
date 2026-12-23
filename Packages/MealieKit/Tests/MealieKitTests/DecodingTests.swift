@@ -95,7 +95,7 @@ private func fixture(_ name: String) throws -> Data {
     @Test func serverSecondsWin() {
         #expect(RecipeMapper.duration(text: "about an hour", seconds: 3000)?.seconds == 3000)
         #expect(RecipeMapper.duration(text: nil, seconds: nil) == nil)
-        #expect(RecipeMapper.duration(text: "", seconds: 1800)?.seconds == 1800)
+        #expect(RecipeMapper.duration(text: "", seconds: 1800) == RecipeDuration(text: "", seconds: 1800))
         #expect(RecipeMapper.duration(text: "soon", seconds: nil)?.seconds == nil)
     }
 

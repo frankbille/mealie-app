@@ -34,7 +34,7 @@ struct RecipeCard: View {
     }
 
     @ViewBuilder private var meta: some View {
-        let time = Self.timeText(recipe.totalTime)
+        let time = timeText
         let rating = recipe.rating ?? 0
         if time != nil || rating > 0 {
             HStack(spacing: 10) {
@@ -47,24 +47,22 @@ struct RecipeCard: View {
             .lineLimit(1)
         } else {
             // Keeps card heights equal across a row.
-            Text(" ").font(.caption)
+            Text(verbatim: " ").font(.caption)
         }
+    }
+
+    private var timeText: String? {
+        recipe.totalTime.map { $0.displayText() }.flatMap { $0.isEmpty ? nil : $0 }
     }
 
     private var accessibilityText: String {
         var parts = [recipe.name]
-        if let time = recipe.totalTime?.text, !time.isEmpty { parts.append(time) }
-        if let rating = recipe.rating, rating > 0 { parts.append("rated \(rating.formatted(.number.precision(.fractionLength(0...1)))) of 5") }
-        if recipe.isFavorite { parts.append("favorite") }
-        return parts.joined(separator: ", ")
-    }
-
-    static func timeText(_ duration: RecipeDuration?) -> String? {
-        guard let duration else { return nil }
-        if let seconds = duration.seconds, seconds > 0 {
-            return Duration.seconds(seconds).formatted(.units(allowed: [.days, .hours, .minutes], width: .narrow, maximumUnitCount: 2))
+        if let timeText { parts.append(timeText) }
+        if let rating = recipe.rating, rating > 0 {
+            parts.append(String(localized: "rated \(rating.formatted(.number.precision(.fractionLength(0...1)))) of 5"))
         }
-        return duration.text.isEmpty ? nil : duration.text
+        if recipe.isFavorite { parts.append(String(localized: "favorite")) }
+        return parts.joined(separator: ", ")
     }
 }
 

@@ -20,20 +20,20 @@ enum MealieError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .offline: String(localized: "You are offline.")
-        case .timedOut: String(localized: "The server took too long to respond.")
-        case .unreachable(let host): String(localized: "Can't reach \(host).")
-        case .secureConnection: String(localized: "Secure connection failed. Check the address or certificate.")
-        case .notMealie: String(localized: "That doesn't look like a Mealie server.")
-        case .blockedByProxy: String(localized: "A login page or proxy answered instead of Mealie. Check the extra headers.")
-        case .unauthorized: String(localized: "Your session has expired. Sign in again.")
-        case .invalidCredentials: String(localized: "Wrong username or password.")
-        case .invalidToken: String(localized: "That token wasn't accepted by the server.")
-        case .forbidden: String(localized: "You don't have access to that.")
-        case .notFound: String(localized: "Not found on the server.")
-        case .server(let code): String(localized: "The server had a problem (\(code)).")
-        case .badResponse: String(localized: "The server sent something unexpected.")
-        case .tokenCreationFailed: String(localized: "Couldn't create an access token.")
+        case .offline: String(localized: "You are offline.", bundle: .module)
+        case .timedOut: String(localized: "The server took too long to respond.", bundle: .module)
+        case .unreachable(let host): String(localized: "Can't reach \(host).", bundle: .module)
+        case .secureConnection: String(localized: "Secure connection failed. Check the address or certificate.", bundle: .module)
+        case .notMealie: String(localized: "That doesn't look like a Mealie server.", bundle: .module)
+        case .blockedByProxy: String(localized: "A login page or proxy answered instead of Mealie. Check the extra headers.", bundle: .module)
+        case .unauthorized: String(localized: "Your session has expired. Sign in again.", bundle: .module)
+        case .invalidCredentials: String(localized: "Wrong username or password.", bundle: .module)
+        case .invalidToken: String(localized: "That token wasn't accepted by the server.", bundle: .module)
+        case .forbidden: String(localized: "You don't have access to that.", bundle: .module)
+        case .notFound: String(localized: "Not found on the server.", bundle: .module)
+        case .server(let code): String(localized: "The server had a problem (\(code)).", bundle: .module)
+        case .badResponse: String(localized: "The server sent something unexpected.", bundle: .module)
+        case .tokenCreationFailed: String(localized: "Couldn't create an access token.", bundle: .module)
         }
     }
 

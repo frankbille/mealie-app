@@ -25,4 +25,6 @@ Single sign-on: run `python3 scripts/mock_oidc.py` and recreate the container wi
 Tests: `swift test` in `Packages/MealieKit`; `scripts/bt.sh <simulator>` then `scripts/ui_test.sh <simulator> <output> [Class[/test]]`
 for the UI, with screenshots in `.build/ui/<output>`.
 
+The app is in English and Danish (string catalogs in `App/Resources` and MealieKit); run `scripts/check_strings.sh` after changing any text.
+
 Launch argument `-preview` runs the app on built-in sample data without a server.

@@ -84,7 +84,7 @@ struct SearchView: View {
                 FlowLayout(spacing: 8) {
                     ForEach(items) { item in
                         Button { filter[keyPath: keyPath].insert(item.id) } label: {
-                            HStack(spacing: 6) { Text(item.name); Text("\(item.count)").foregroundStyle(.secondary) }
+                            HStack(spacing: 6) { Text(item.name); Text(verbatim: "\(item.count)").foregroundStyle(.secondary) }
                         }
                         .buttonStyle(.bordered)
                         .buttonBorderShape(.capsule)

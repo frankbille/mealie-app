@@ -52,9 +52,9 @@ nonisolated enum DurationText {
     static func short(_ seconds: Int) -> String {
         let h = seconds / 3600, m = seconds % 3600 / 60, s = seconds % 60
         var parts: [String] = []
-        if h > 0 { parts.append("\(h) h") }
-        if m > 0 { parts.append("\(m) min") }
-        if s > 0 && h == 0 { parts.append("\(s) s") }
+        if h > 0 { parts.append(String(localized: "\(h) h", comment: "Hours, abbreviated")) }
+        if m > 0 { parts.append(String(localized: "\(m) min", comment: "Minutes, abbreviated")) }
+        if s > 0 && h == 0 { parts.append(String(localized: "\(s) s", comment: "Seconds, abbreviated")) }
         return parts.joined(separator: " ")
     }
 }

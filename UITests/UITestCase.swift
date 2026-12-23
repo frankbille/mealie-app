@@ -5,6 +5,9 @@ import XCTest
 class UITestCase: XCTestCase {
     let app = XCUIApplication()
     private static var sessionChecked = false
+    /// The assertions are written in English, whatever the simulator is set to.
+    static let english = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    static let danish = ["-AppleLanguages", "(da)", "-AppleLocale", "da_DK"]
     var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
     override func setUp() async throws { continueAfterFailure = false }
@@ -23,7 +26,8 @@ class UITestCase: XCTestCase {
             launch(["-noPermission"]); app.terminate()
         }
         // Sort order is persisted by the app; pin it so tests do not depend on what a previous run chose.
-        app.launchArguments = arguments + ["-librarySort", "recentlyAdded"]
+        let language = arguments.contains("-AppleLanguages") ? [] : Self.english
+        app.launchArguments = arguments + language + ["-librarySort", "recentlyAdded"]
         app.launch()
         let server = app.textFields.firstMatch
         let deadline = Date.now + 20

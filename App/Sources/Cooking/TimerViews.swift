@@ -82,7 +82,7 @@ private struct TimerPillContent: View {
                     Text(timerInterval: Date.now...max(end, .now.addingTimeInterval(1)), countsDown: true).monospacedDigit()
                 } else { Text(DurationText.clock(timer.remaining())).monospacedDigit() }
                 Text(timer.recipeName).lineLimit(1).foregroundStyle(.secondary)
-                if timers.count > 1 { Text("+\(timers.count - 1)").foregroundStyle(.secondary) }
+                if timers.count > 1 { Text(verbatim: "+\(timers.count - 1)").foregroundStyle(.secondary) }
             }
             .font(.subheadline.weight(.semibold))
             .accessibilityElement(children: .ignore)
@@ -153,7 +153,7 @@ struct RingingBanner: View {
                 Image(systemName: "bell.fill").font(.title2).foregroundStyle(.red).symbolEffect(.bounce, options: .repeating)
                 VStack(alignment: .leading) {
                     Text("Timer done").font(.headline)
-                    Text("\(timer.recipeName) · \(timer.label)").font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                    Text(verbatim: "\(timer.recipeName) · \(timer.label)").font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer()
                 Button("Stop") { center.dismissAllRinging() }.buttonStyle(.glassProminent).tint(.red)

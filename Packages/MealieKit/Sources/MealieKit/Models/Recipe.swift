@@ -36,6 +36,20 @@ public struct RecipeDuration: Hashable, Sendable, Codable {
     public var text: String
     public var seconds: Int?
     public init(text: String, seconds: Int? = nil) { self.text = text; self.seconds = seconds }
+
+    /// Localized when `text` says no more than `seconds` does; otherwise `text` as written.
+    public func displayText(locale: Locale = .current) -> String {
+        guard let seconds, seconds > 0, isPlainDuration else { return text }
+        return Duration.seconds(seconds).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .abbreviated).locale(locale))
+    }
+
+    private var isPlainDuration: Bool {
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.isEmpty || Double(text.replacingOccurrences(of: ",", with: ".")) != nil || RecipeMapper.isoDuration(text) != nil { return true }
+        let matches = StepTimerParser.timers(in: text)
+        return matches.count == 1 && matches[0].range == text.startIndex..<text.endIndex
+            && text.range(of: #"[\d¼½¾⅓⅔⅛]\s*(-|–|—|to|til)\s*[\d¼½¾⅓⅔⅛]"#, options: [.regularExpression, .caseInsensitive]) == nil
+    }
 }
 
 public struct RecipeDetail: Identifiable, Hashable, Sendable, Codable {
@@ -135,9 +149,11 @@ public struct RecipeDetail: Identifiable, Hashable, Sendable, Codable {
     }
 
     public struct NutritionFact: Hashable, Sendable, Codable {
+        /// English; stored as is and doubles as the localization key.
         public var label: String
         public var value: String
         public init(label: String, value: String) { self.label = label; self.value = value }
+        public var localizedLabel: String { String(localized: String.LocalizationValue(label), bundle: .module) }
     }
 }
 
