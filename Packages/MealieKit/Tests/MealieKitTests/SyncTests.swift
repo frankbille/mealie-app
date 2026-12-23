@@ -57,7 +57,7 @@ import Testing
         let h = Harness(recipes: 10); defer { h.cleanup() }
         let store = try await h.signedInStore()
         let removed = try #require(store.recipes.first { $0.name == "Recipe 3" })
-        h.fake.state.withLock { $0.recipes.remove(at: 3) }
+        h.fake.state.withLock { _ = $0.recipes.remove(at: 3) }
         await store.sync(force: true)
         #expect(store.recipes.count == 9)
         #expect(store.detail(for: removed.id) == nil)
