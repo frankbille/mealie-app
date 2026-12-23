@@ -26,7 +26,6 @@ private struct CookingRunView: View {
     @ScaledMetric(relativeTo: .title) private var textUnit = 1.0
     @State private var showIngredients = false
     @State private var confirmLeave = false
-    @FocusState private var keysFocused: Bool
 
     static let textSizes: [CGFloat] = [22, 26, 31, 37, 45, 55]
 
@@ -57,11 +56,8 @@ private struct CookingRunView: View {
         }
         .background(Color(.systemBackground))
         .overlay(alignment: .top) { if !timers.ringing.isEmpty { RingingBanner().padding(.horizontal).padding(.top, 60) } }
-        .background { keyboardShortcuts }
-        .focusable().focused($keysFocused).focusEffectDisabled()
-        .onKeyPress(.rightArrow) { move(1); return .handled }
-        .onKeyPress(.leftArrow) { move(-1); return .handled }
-        .onAppear { keysFocused = true; session.begin() }
+        .background { StepKeys(move: move).accessibilityHidden(true) }
+        .onAppear { session.begin() }
         .keepsScreenAwake()
         .interactiveDismissDisabled()
         .sheet(isPresented: $showIngredients) {
@@ -147,14 +143,6 @@ private struct CookingRunView: View {
         .padding(.horizontal, 16).padding(.vertical, 8)
     }
 
-    /// Space on a hardware keyboard; arrow keys are `onKeyPress` above because a scroll view eats plain shortcuts.
-    private var keyboardShortcuts: some View {
-        Group {
-            Button("Next") { move(1) }.keyboardShortcut(.space, modifiers: [])
-        }
-        .opacity(0).accessibilityHidden(true).allowsHitTesting(false)
-    }
-
     // MARK: Behavior
 
     private func move(_ delta: Int) {
@@ -193,6 +181,56 @@ private struct CookingRunView: View {
     private func sizeName(_ level: Int) -> String {
         [String(localized: "Small"), String(localized: "Medium"), String(localized: "Large"), String(localized: "Larger"),
          String(localized: "Extra large"), String(localized: "Huge")][level]
+    }
+}
+
+/// Arrow keys and space on a hardware keyboard.
+///
+/// Deliberately not `onKeyPress`: that needs SwiftUI focus, which is dropped when requested before the focus system
+/// exists (keyboard not seen yet) and is not given back after an alert or sheet closes. Key commands on the
+/// controller that presents the whole view work no matter what has focus.
+private struct StepKeys: UIViewControllerRepresentable {
+    let move: (Int) -> Void
+
+    func makeUIViewController(context: Context) -> StepKeyController { StepKeyController() }
+    func updateUIViewController(_ controller: StepKeyController, context: Context) { controller.move = move }
+}
+
+private final class StepKeyController: UIViewController {
+    var move: (Int) -> Void = { _ in }
+    private weak var host: UIViewController?
+
+    private lazy var commands: [UIKeyCommand] = [UIKeyCommand.inputRightArrow, UIKeyCommand.inputLeftArrow, " "].map {
+        let command = UIKeyCommand(input: $0, modifierFlags: [], action: #selector(UIViewController.cookingStepKey))
+        // Otherwise the focus system and the scroll views take the arrows first. Space stays with a focused button.
+        command.wantsPriorityOverSystemBehavior = $0 != " "
+        return command
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        var top: UIViewController = self
+        while let parent = top.parent { top = parent }
+        host = top
+        commands.forEach(top.addKeyCommand)
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        commands.forEach { host?.removeKeyCommand($0) }
+    }
+}
+
+private extension UIViewController {
+    /// The command's action is sent to the presenting controller, which finds the `StepKeyController` inside it.
+    @objc func cookingStepKey(_ command: UIKeyCommand) {
+        // Not while an alert or sheet covers the steps.
+        guard presentedViewController == nil else { return }
+        stepKeyController?.move(command.input == UIKeyCommand.inputLeftArrow ? -1 : 1)
+    }
+
+    var stepKeyController: StepKeyController? {
+        self as? StepKeyController ?? children.lazy.compactMap(\.stepKeyController).first
     }
 }
 

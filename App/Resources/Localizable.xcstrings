@@ -892,16 +892,6 @@
         }
       }
     },
-    "Next" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Næste"
-          }
-        }
-      }
-    },
     "Next step" : {
       "localizations" : {
         "da" : {
