@@ -24,25 +24,26 @@ final class LibraryTests: UITestCase {
     }
 
     func testFavoriteAppearsInFavorites() {
-        launch(["-resetCooking", "-noPermission", "-recipe", "kartoffelmos"])
+        launch(["-resetCooking", "-noPermission", "-recipe", "red-lentil-and-tomato-soup"])
         let add = app.buttons["Add to favorites"], remove = app.buttons["Remove from favorites"]
         if remove.waitForExistence(timeout: 3) { remove.tap() }
         add.tap(); sleep(1)
         XCTAssertTrue(remove.exists)
         app.navigationBars.buttons.firstMatch.tap()
         tapTab("Favorites")
-        let card = button(containing: "Kartoffelmos")
+        let card = button(containing: "Red Lentil")
         XCTAssertTrue(card.waitForExistence(timeout: 5), "favorite missing from Favorites"); snap("1-favorites")
         card.tap()
         remove.tap()   // leave the server as found
         app.navigationBars.buttons.firstMatch.tap()
-        XCTAssertFalse(button(containing: "Kartoffelmos").waitForExistence(timeout: 2), "unfavorited recipe should leave Favorites")
+        XCTAssertFalse(button(containing: "Red Lentil").waitForExistence(timeout: 2), "unfavorited recipe should leave Favorites")
     }
 
     func testFilterByCategoryShowsChipsAndCounts() {
         launch(["-noPermission"])
-        let total = app.staticTexts["37 recipes"]
-        XCTAssertTrue(total.waitForExistence(timeout: 5))
+        XCTAssertTrue(recipeCount.waitForExistence(timeout: 20))
+        sleep(3) // a first sync may still be adding recipes
+        let total = recipeCount.label
         app.buttons["Filter"].tap()
         let soup = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Soup'")).firstMatch
         XCTAssertTrue(soup.waitForExistence(timeout: 3)); snap("1-filter-sheet")
@@ -53,7 +54,7 @@ final class LibraryTests: UITestCase {
         XCTAssertTrue(chip.waitForExistence(timeout: 3)); snap("2-chip")
         XCTAssertTrue(app.staticTexts["\(count) recipes"].waitForExistence(timeout: 3), "count should be \(count)")
         chip.tap()
-        XCTAssertTrue(app.staticTexts["37 recipes"].waitForExistence(timeout: 3), "full count restored")
+        XCTAssertTrue(app.staticTexts[total].waitForExistence(timeout: 3), "full count restored")
     }
 
     func testCookbooksOpen() {

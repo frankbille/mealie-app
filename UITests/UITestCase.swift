@@ -127,5 +127,8 @@ class UITestCase: XCTestCase {
         XCTAssertFalse(a.frame.intersects(b.frame), "\(what): \(a.frame) overlaps \(b.frame)", file: file, line: line)
     }
 
+    /// "25 recipes" above the library grid.
+    var recipeCount: XCUIElement { app.staticTexts.matching(NSPredicate(format: "label MATCHES '[0-9]+ recipes'")).firstMatch }
+
     var pill: XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Timer,'")).firstMatch }
 }
