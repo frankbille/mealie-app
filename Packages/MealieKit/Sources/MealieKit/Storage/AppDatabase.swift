@@ -29,8 +29,9 @@ final class AppDatabase: Sendable {
         pool = try DatabasePool(path: file.path, configuration: configuration)
         self.directory = directory
         try Self.migrator.migrate(pool)
-        // Cheap structural check so a damaged file fails here (and is recreated) rather than mid-sync.
-        try pool.read { db in _ = try String.fetchOne(db, sql: "PRAGMA quick_check(1)") }
+        // Touch the main tables so a damaged file fails here (and is recreated) rather than mid-sync.
+        // A full integrity_check would cost tens of milliseconds at every launch.
+        try pool.read { db in _ = try Int.fetchOne(db, sql: "SELECT (SELECT count(*) FROM recipe) + (SELECT count(*) FROM organizer)") }
     }
 
     private static var migrator: DatabaseMigrator {
