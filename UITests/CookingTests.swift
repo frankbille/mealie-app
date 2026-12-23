@@ -13,14 +13,16 @@ final class CookingTests: UITestCase {
         XCTAssertTrue(app.staticTexts["Step 1 of 4"].waitForExistence(timeout: 3))
         let start = button(containing: "Start 8 min timer")
         XCTAssertTrue(start.waitForExistence(timeout: 3)); start.tap()
-        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 3), "timer bar missing on its own step")
+        XCTAssertTrue(cookingTimers.firstMatch.waitForExistence(timeout: 3), "timer bar missing on its own step")
+        XCTAssertTrue(app.staticTexts["8 min timer running"].exists, "the start button should be replaced")
+        XCTAssertFalse(start.exists)
         snap("2-step1-timer")
         for step in 2...4 {
             next()
             XCTAssertTrue(app.staticTexts["Step \(step) of 4"].waitForExistence(timeout: 3))
-            XCTAssertTrue(app.buttons["Pause"].exists, "timer bar missing on step \(step)")
+            XCTAssertTrue(cookingTimers.firstMatch.exists, "timer bar missing on step \(step)")
             // The navigation bar must stay clear of the timer bar.
-            assertNoOverlap(app.buttons["Pause"], app.buttons["Previous step"], "step \(step)")
+            assertNoOverlap(cookingTimers.firstMatch, app.buttons["Previous step"], "step \(step)")
         }
         snap("3-last-step")
         next()
@@ -75,7 +77,7 @@ final class CookingTests: UITestCase {
         XCTAssertTrue(resume.waitForExistence(timeout: 5), "place lost on relaunch"); snap("2-resume")
         resume.tap()
         XCTAssertTrue(app.staticTexts["Step 2 of 4"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.buttons["Pause"].exists)
+        XCTAssertTrue(cookingTimers.firstMatch.exists)
     }
 
     func testStopFromRecipePage() {
@@ -112,7 +114,7 @@ final class CookingTests: UITestCase {
         // A first run that is stopped without ever having been left: nothing may save it again while it closes.
         startCooking(); next()
         button(containing: "Start 8 min timer").tap()
-        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 3))
+        XCTAssertTrue(cookingTimers.firstMatch.waitForExistence(timeout: 3))
         app.buttons["Close"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Leave cooking?"].waitForExistence(timeout: 3)); snap("quit-1-dialog")
         confirmStop()
@@ -123,7 +125,7 @@ final class CookingTests: UITestCase {
         XCTAssertTrue(app.staticTexts["Gather ingredients"].exists, "should start from the beginning")
         next()
         XCTAssertTrue(app.staticTexts["Step 1 of 4"].waitForExistence(timeout: 3))
-        XCTAssertFalse(app.buttons["Pause"].exists, "the stopped timer is still there")
+        XCTAssertFalse(cookingTimers.firstMatch.exists, "the stopped timer is still there")
         XCTAssertTrue(button(containing: "Start 8 min timer").exists)
         app.buttons["Close"].firstMatch.tap(); confirmStop()
 
@@ -131,7 +133,7 @@ final class CookingTests: UITestCase {
         assertNotInProgress()
         XCTAssertTrue(pill.waitForExistence(timeout: 3))
         pill.tap()
-        XCTAssertTrue(app.buttons.matching(identifier: "Pause").element(boundBy: 1).waitForExistence(timeout: 5), "both of the other timers should run")
+        XCTAssertTrue(cookingTimers.element(boundBy: 1).waitForExistence(timeout: 5), "both of the other timers should run")
         snap("quit-3-other-recipe")
     }
 
@@ -217,9 +219,180 @@ final class CookingTests: UITestCase {
         if pill.isHittable { assertNoOverlap(pill, field, "search field"); assertNoOverlap(pill, app.keyboards.firstMatch, "keyboard") }
     }
 
+    // MARK: One timer and several
+
+    /// One wide capsule for one timer, tiles that share the width for more, soonest first.
+    func testOneTimerThenSeveral() {
+        launch(["-resetCooking", "-noPermission", "-recipe", soup])
+        startCooking(); next()
+        button(containing: "Start 8 min timer").tap()
+        XCTAssertTrue(cookingTimers.firstMatch.waitForExistence(timeout: 3))
+        XCTAssertEqual(cookingTimers.count, 1)
+        let alone = cookingTimers.firstMatch.frame.width
+        XCTAssertGreaterThan(alone, 300)
+        sleep(1); snap("timers-1-one")
+        next(); next()
+        button(containing: "Start 20 min timer").tap()
+        XCTAssertTrue(cookingTimers.element(boundBy: 1).waitForExistence(timeout: 3))
+        XCTAssertLessThan(cookingTimers.firstMatch.frame.width, alone / 2 + 1)
+        XCTAssertEqual(cookingTimers.firstMatch.frame.width, cookingTimers.element(boundBy: 1).frame.width, accuracy: 1)
+        sleep(1); snap("timers-2-two")
+        app.buttons["Previous step"].tap()
+        button(containing: "Start 1 min timer").tap()
+        XCTAssertTrue(cookingTimers.element(boundBy: 2).waitForExistence(timeout: 3))
+        XCTAssertTrue(cookingTimers.firstMatch.label.contains(", 0:") || cookingTimers.firstMatch.label.contains(", 1:00"),
+                      "soonest should be first: \(cookingTimers.firstMatch.label)")
+        sleep(1); snap("timers-3-three")
+    }
+
+    func testTappingTimerGoesToItsStep() {
+        launch(["-resetCooking", "-noPermission", "-recipe", soup])
+        startCooking(); next()
+        button(containing: "Start 8 min timer").tap()
+        next(); next()
+        assertStep(3)
+        cookingTimers.firstMatch.tap()
+        assertStep(1)
+    }
+
+    func testCancelOnTheStep() {
+        launch(["-resetCooking", "-noPermission", "-recipe", soup])
+        startCooking(); next()
+        button(containing: "Start 8 min timer").tap()
+        let cancel = app.buttons["step-timer-cancel"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 3))
+        XCTAssertEqual(cancel.label, "Cancel timer")
+        XCTAssertGreaterThanOrEqual(cancel.frame.height, 56)
+        cancel.tap()
+        XCTAssertTrue(button(containing: "Start 8 min timer").waitForExistence(timeout: 3))
+        XCTAssertFalse(cookingTimers.firstMatch.exists)
+    }
+
+    func testCancelByHoldingTimer() {
+        launch(["-resetCooking", "-noPermission", "-recipe", soup])
+        startCooking(); next()
+        button(containing: "Start 8 min timer").tap()
+        next()
+        assertStep(2)
+        cookingTimers.firstMatch.press(forDuration: 1.2)
+        XCTAssertTrue(app.buttons["Go to step 1"].waitForExistence(timeout: 3)); sleep(1); snap("hold-1-menu")
+        app.buttons["Cancel timer"].firstMatch.tap()
+        XCTAssertTrue(cookingTimers.firstMatch.waitForNonExistence(timeout: 3))
+        assertStep(2)
+    }
+
+    /// The recipe page: a running step's chip opens that step, and holding the lone pill cancels.
+    func testRunningTimerOnRecipePage() {
+        launch(["-resetCooking", "-noPermission", "-recipe", soup])
+        let chip = app.buttons["Start 8 min timer"]
+        scrollTo(chip)
+        chip.tap()
+        let running = app.buttons["8 min timer running"]
+        XCTAssertTrue(running.waitForExistence(timeout: 3)); XCTAssertTrue(pill.exists); snap("page-1-running")
+        running.tap()
+        assertStep(1)
+        XCTAssertEqual(cookingTimers.count, 1, "a second tap must not start another timer")
+        app.buttons["Close"].firstMatch.tap(); app.buttons["Save and Leave"].tap()
+        XCTAssertTrue(pill.waitForExistence(timeout: 3))
+        pill.press(forDuration: 1.2)
+        XCTAssertTrue(app.buttons["Cancel timer"].waitForExistence(timeout: 3)); sleep(1); snap("page-2-pill-menu")
+        app.buttons["Cancel timer"].firstMatch.tap()
+        XCTAssertTrue(pill.waitForNonExistence(timeout: 3))
+    }
+
+    // MARK: Outside the app
+    // Alarm permission can't be reset in a simulator. These need an install where it was never refused.
+
+    private let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+
+    /// Starts the soup's one minute timer as a system alarm, so that its own step shows it.
+    private func launchWithAlarm() {
+        launch(["-resetCooking", "-recipe", soup, "-timer", "60", "-cook", "2"])
+        let allow = springboard.buttons["Allow"]
+        if allow.waitForExistence(timeout: 8) { snap("alarm-0-permission"); allow.tap() }
+        XCTAssertTrue(cookingTimers.firstMatch.waitForExistence(timeout: 5))
+        sleep(2)
+    }
+
+    private func expandIsland() {
+        springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 30)).press(forDuration: 1.5)
+        sleep(1)
+    }
+
+    /// Ringing with the app in front: the system's own alert, and nothing of ours on top of it.
+    func testSystemAlarmRingsOverTheApp() {
+        launchWithAlarm()
+        // It survives a relaunch: the app must not take a registered alarm for a stopped one.
+        relaunch(["-recipe", soup, "-cook", "2"])
+        XCTAssertTrue(app.staticTexts["1 min timer running"].waitForExistence(timeout: 5), "timer lost on relaunch")
+        XCTAssertTrue(app.staticTexts["Timer done"].waitForExistence(timeout: 70), "never rang")
+        sleep(2); snap("alarm-5-alert-over-app")
+        XCTAssertFalse(app.buttons["Stop"].exists, "the app must not add its own banner to the system's alert")
+        stopSystemAlert()
+        XCTAssertTrue(button(containing: "Start 1 min timer").waitForExistence(timeout: 8), "stopped outside, still in the app")
+        snap("alarm-6-stopped")
+    }
+
+    /// Outside the app: the countdown, and the alert on a locked screen.
+    func testSystemAlarmOnTheLockScreen() {
+        launchWithAlarm()
+        XCUIDevice.shared.press(.home); sleep(2); snap("alarm-1-home")
+        if !isPad { expandIsland(); snap("alarm-2-expanded"); XCUIDevice.shared.press(.home) }
+        sleep(1)
+        XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton")); sleep(1)
+        XCUIDevice.shared.press(.home); sleep(2); snap("alarm-3-lock-screen")
+        let slider = springboard.buttons["Stop-FullScreen"]
+        XCTAssertTrue(slider.waitForExistence(timeout: 70), "no system alert")
+        sleep(1); snap("alarm-4-alert-locked")
+        // "slide to stop": the knob sits at the left end of the button.
+        let knob = slider.coordinate(withNormalizedOffset: CGVector(dx: 0.14, dy: 0.5))
+        knob.press(forDuration: 0.1, thenDragTo: slider.coordinate(withNormalizedOffset: CGVector(dx: 1.1, dy: 0.5)))
+        sleep(2)
+        XCUIDevice.shared.press(.home); sleep(1)
+        app.activate()
+        XCTAssertTrue(button(containing: "Start 1 min timer").waitForExistence(timeout: 8), "stopped on the lock screen, still in the app")
+    }
+
+    /// Unlocking from the alert leaves the alarm ringing with nothing of the system's over the app.
+    func testUnlockingWhileRingingLeavesAStopInTheApp() {
+        launchWithAlarm()
+        XCUIDevice.shared.press(.home); sleep(1)
+        XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton")); sleep(1)
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(springboard.buttons["Stop-FullScreen"].waitForExistence(timeout: 70), "no system alert")
+        sleep(1); XCUIDevice.shared.press(.home); sleep(1)
+        app.activate()
+        let stop = app.buttons["Stop"]
+        XCTAssertTrue(stop.waitForExistence(timeout: 8), "still ringing and no way to stop it")
+        sleep(1); snap("alarm-8-unlocked")
+        stop.tap()
+        XCTAssertTrue(button(containing: "Start 1 min timer").waitForExistence(timeout: 8))
+    }
+
+    private func stopSystemAlert() {
+        let stop = springboard.buttons.matching(NSPredicate(format: "label IN {'Stop', 'Close', 'xmark', 'Dismiss'}")).firstMatch
+        if !stop.waitForExistence(timeout: 3) { print(springboard.debugDescription) }
+        XCTAssertTrue(stop.exists, "no way to stop the alert")
+        stop.tap()
+        sleep(1)
+    }
+
+    func testCancelFromLiveActivity() throws {
+        try XCTSkipIf(isPad, "no Dynamic Island")
+        launchWithAlarm()
+        XCUIDevice.shared.press(.home); sleep(2)
+        expandIsland()
+        let cancel = springboard.buttons["Cancel"].firstMatch
+        XCTAssertTrue(cancel.waitForExistence(timeout: 5), "no cancel button on the Live Activity")
+        snap("alarm-7-cancel-button")
+        cancel.tap(); sleep(2)
+        app.activate()
+        XCTAssertTrue(button(containing: "Start 1 min timer").waitForExistence(timeout: 8), "cancelled outside, still in the app")
+    }
+
     func testNotificationFiresInBackground() {
-        launch(["-resetCooking", "-recipe", soup, "-timer", "20"])
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        // As when alarms are refused: an ordinary notification instead.
+        launch(["-resetCooking", "-noAlarms", "-recipe", soup, "-timer", "20"])
         let allow = springboard.buttons["Allow"]
         if allow.waitForExistence(timeout: 8) { allow.tap() }
         XCTAssertTrue(pill.waitForExistence(timeout: 3))
