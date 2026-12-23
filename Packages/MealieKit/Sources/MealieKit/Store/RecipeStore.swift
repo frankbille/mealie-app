@@ -111,12 +111,8 @@ public final class RecipeStore {
     public func sync(force: Bool = false) async {
         guard let engine = backend?.engine else { return }
         #if canImport(UIKit)
-        var task = UIBackgroundTaskIdentifier.invalid
-        task = UIApplication.shared.beginBackgroundTask(withName: "Mealie sync") {
-            Task { await engine.cancel() }
-            UIApplication.shared.endBackgroundTask(task)
-        }
-        defer { if task != .invalid { UIApplication.shared.endBackgroundTask(task) } }
+        let assertion = BackgroundAssertion { Task { await engine.cancel() } }
+        defer { assertion.end() }
         #endif
         await engine.sync(force: force)
         // Return only once the results are visible in the properties above.
@@ -176,3 +172,23 @@ public final class RecipeStore {
         return store
     }
 }
+
+#if canImport(UIKit)
+/// Lets a sync finish after the app leaves the foreground, for as long as the system allows.
+@MainActor
+private final class BackgroundAssertion {
+    private var task = UIBackgroundTaskIdentifier.invalid
+
+    init(onExpiration: @escaping @MainActor () -> Void) {
+        task = UIApplication.shared.beginBackgroundTask(withName: "Mealie sync") { [weak self] in
+            MainActor.assumeIsolated { onExpiration(); self?.end() }
+        }
+    }
+
+    func end() {
+        guard task != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(task)
+        task = .invalid
+    }
+}
+#endif

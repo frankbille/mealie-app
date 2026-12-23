@@ -39,7 +39,14 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  MealieUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{target: Mealie}]
+    settings: {GENERATE_INFOPLIST_FILE: YES, PRODUCT_BUNDLE_IDENTIFIER: dk.frankbille.mealie.uitests}
 schemes:
   Mealie:
-    build: {targets: {Mealie: all}}
+    build: {targets: {Mealie: all, MealieUITests: [test]}}
+    test: {targets: [MealieUITests]}
     run: {config: Debug}

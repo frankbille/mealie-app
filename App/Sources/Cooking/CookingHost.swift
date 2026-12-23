@@ -49,7 +49,7 @@ private struct CookingHost: ViewModifier {
 
     @ViewBuilder private func host(_ content: Content) -> some View {
         #if DEBUG
-        if let debug = DebugLaunch.current, case .signedIn(let store) = session.phase {
+        if let debug = RecipeDebugLaunch.current, case .signedIn(let store) = session.phase {
             DebugRecipeRoot(debug: debug).environment(store)
         } else { content }
         #else

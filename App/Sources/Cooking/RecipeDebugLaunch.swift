@@ -4,21 +4,21 @@ import SwiftUI
 
 /// `-recipe <slug>` opens a recipe directly, `-cook <page>` then opens the preparation view at that page
 /// (0 = gather, n = step n), `-timers` seeds sample timers, `-noPermission` skips the notification prompt, `-scroll ingredients|steps`.
-struct DebugLaunch {
+struct RecipeDebugLaunch {
     var slug: String
     var cookPage: Int?
     var seedTimers: Bool
 
-    static let current: DebugLaunch? = {
+    static let current: RecipeDebugLaunch? = {
         let args = ProcessInfo.processInfo.arguments
         guard let i = args.firstIndex(of: "-recipe"), args.indices.contains(i + 1) else { return nil }
         let page = args.firstIndex(of: "-cook").flatMap { args.indices.contains($0 + 1) ? Int(args[$0 + 1]) : nil }
-        return DebugLaunch(slug: args[i + 1], cookPage: page, seedTimers: args.contains("-timers"))
+        return RecipeDebugLaunch(slug: args[i + 1], cookPage: page, seedTimers: args.contains("-timers"))
     }()
 }
 
 struct DebugRecipeRoot: View {
-    let debug: DebugLaunch
+    let debug: RecipeDebugLaunch
     @Environment(RecipeStore.self) private var store
     @Environment(CookingCoordinator.self) private var coordinator
     @Environment(TimerCenter.self) private var timers
