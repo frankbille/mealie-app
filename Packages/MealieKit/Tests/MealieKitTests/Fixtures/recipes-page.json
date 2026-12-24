@@ -21,7 +21,7 @@
       "totalTimeSeconds": 2400,
       "prepTimeSeconds": 600,
       "performTimeSeconds": 1800,
-      "description": "This chickpea curry recipe is an easy, healthy weeknight dinner! Totally plant-b",
+      "description": "Chickpeas in a mild coconut sauce, on the table in 40 minutes.",
       "recipeCategory": [
         {
           "id": "395bb76e-3053-43c6-a757-7b48798860cf",
@@ -58,7 +58,7 @@
         }
       ],
       "rating": null,
-      "orgURL": "https://www.loveandlemons.com/chickpea-curry/",
+      "orgURL": "https://example.com/chickpea-curry/",
       "dateAdded": "2026-12-23",
       "dateUpdated": "2026-12-23T10:43:23.193859+00:00",
       "createdAt": "2026-12-23T10:40:00.649170+00:00",
@@ -81,7 +81,7 @@
       "totalTimeSeconds": 1200,
       "prepTimeSeconds": null,
       "performTimeSeconds": 1200,
-      "description": "Klassisk kold kartoffelsalat er en helt fast del af vores sommermenu og serveres",
+      "description": "Kold kartoffelsalat med purløg og radiser.",
       "recipeCategory": [
         {
           "id": "aebc240d-d362-461e-a94a-1297f3436ba3",
@@ -118,7 +118,7 @@
         }
       ],
       "rating": null,
-      "orgURL": "https://valdemarsro.dk/kartoffelsalat/",
+      "orgURL": "https://example.com/kartoffelsalat/",
       "dateAdded": "2026-12-23",
       "dateUpdated": "2026-12-23T10:43:23.152445+00:00",
       "createdAt": "2026-12-23T10:40:01.723125+00:00",
@@ -129,8 +129,8 @@
       "userId": "1f7529a1-32fe-47ac-a52d-f36543b53636",
       "householdId": "763328fd-e5dc-4f77-b605-cbd4f2c19c26",
       "groupId": "81134aaa-4755-4d9f-9156-168c5c1a8249",
-      "name": "'Marry me' chicken",
-      "slug": "marry-me-chicken",
+      "name": "Creamy chicken",
+      "slug": "creamy-chicken",
       "image": "Wum2",
       "recipeServings": 4.0,
       "recipeYieldQuantity": 0.0,
@@ -141,7 +141,7 @@
       "totalTimeSeconds": 3900,
       "prepTimeSeconds": 1200,
       "performTimeSeconds": 2700,
-      "description": "Win someone over with this creamy 'marry me' chicken casserole. It's a great fam",
+      "description": "Chicken in a creamy sauce with sun-dried tomatoes.",
       "recipeCategory": [
         {
           "id": "03c923a3-62ca-49d4-81dd-c1f1281f45f1",
@@ -169,7 +169,7 @@
       ],
       "tools": [],
       "rating": null,
-      "orgURL": "https://www.bbcgoodfood.com/recipes/marry-me-chicken",
+      "orgURL": "https://example.com/creamy-chicken",
       "dateAdded": "2026-12-23",
       "dateUpdated": "2026-12-23T10:43:23.111824+00:00",
       "createdAt": "2026-12-23T10:41:56.019082+00:00",
