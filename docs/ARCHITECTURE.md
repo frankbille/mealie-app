@@ -93,6 +93,8 @@ The package's `LiveTests` are skipped unless `MEALIE_TEST_URL` is set, e.g. to t
 
 Pitfalls:
 
+- An object that does something when it is created (`TimerCenter`) belongs in `MealieApp`, not in a view's `@State`. Built with Xcode 26,
+  that makes and discards one on every re-render; Xcode 27 makes only one, which hides the mistake.
 - Alarm permission can't be reset in a simulator (`simctl privacy` has no such service). The system alarm tests need an
   install where it was never refused: `xcrun simctl uninstall <id> dk.frankbille.mealie` first.
 - Read `AlarmManager.alarms` when deciding what is gone, not the value from `alarmUpdates`, which can predate the last

@@ -28,13 +28,13 @@ final class CookingCoordinator {
     }
 }
 
-/// The single hook into the app: owns timers, the cooking cover and the ringing banner.
+/// The single hook into the app: the cooking cover and the ringing banner.
 /// The floating timer pill lives in the library (tab bar accessory) and on the recipe page.
 private struct CookingHost: ViewModifier {
     @Environment(AppSession.self) private var session
     @Environment(\.scenePhase) private var scenePhase
+    let timers: TimerCenter
     @State private var coordinator = CookingCoordinator()
-    @State private var timers = TimerCenter()
 
     private var isSignedIn: Bool {
         if case .signedIn = session.phase { true } else { false }
@@ -68,5 +68,5 @@ private struct CookingHost: ViewModifier {
 }
 
 extension View {
-    func cookingHost() -> some View { modifier(CookingHost()) }
+    func cookingHost(timers: TimerCenter) -> some View { modifier(CookingHost(timers: timers)) }
 }
