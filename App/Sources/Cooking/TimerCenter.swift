@@ -58,7 +58,7 @@ final class TimerCenter {
         rangWhileAway = ringing
         observer = Task { [weak self] in
             await self?.readAuthorization()
-            self?.cancelOrphans()
+            self?.matchAlarms()
             self?.reconcile()
             for await _ in SystemAlarms.updates {
                 guard let self else { return }
@@ -244,9 +244,12 @@ final class TimerCenter {
         timers.filter { $0.hasSystemAlarm == true && !ids.contains($0.id) }.forEach { dismiss($0.id) }
     }
 
-    /// System alarms the app no longer knows, e.g. because it was killed between scheduling and saving.
-    private func cancelOrphans() {
-        let known = Set(timers.filter { $0.hasSystemAlarm == true }.map(\.id))
-        SystemAlarms.ids?.subtracting(known).forEach(SystemAlarms.remove)
+    /// At launch: the app may have been killed between scheduling an alarm and saving that. Alarms without a timer are
+    /// cancelled, and a timer that turns out to have one is marked, also if it is only just being scheduled.
+    private func matchAlarms() {
+        guard let ids = SystemAlarms.ids else { return }
+        ids.subtracting(timers.map(\.id)).forEach(SystemAlarms.remove)
+        for index in timers.indices where ids.contains(timers[index].id) { timers[index].hasSystemAlarm = true }
+        changed()
     }
 }

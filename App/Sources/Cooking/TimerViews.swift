@@ -155,7 +155,7 @@ struct RunningTimerRow: View {
     var body: some View {
         let done = timers.ringing.contains(timer.id)
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 16) { status(done); cancel(done) }
+            HStack(spacing: 8) { status(done); cancel(done) }
             VStack(alignment: .leading, spacing: 10) { status(done); cancel(done) }
         }
     }
@@ -169,7 +169,7 @@ struct RunningTimerRow: View {
 
     private func cancel(_ done: Bool) -> some View {
         Button { timers.dismiss(timer.id) } label: {
-            Text(done ? "Stop" : "Cancel").font(.title3.weight(.semibold)).frame(minHeight: 56).padding(.horizontal, 12)
+            Text(done ? "Stop" : "Cancel").font(.title3.weight(.semibold)).frame(minHeight: 56).padding(.horizontal, 4)
         }
         .buttonStyle(.glass).buttonBorderShape(.capsule).tint(.red)
         .accessibilityLabel(done ? "Stop timer" : "Cancel timer")
