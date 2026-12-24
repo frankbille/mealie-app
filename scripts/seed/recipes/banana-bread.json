@@ -1,0 +1,36 @@
+{
+  "name": "Banana Bread",
+  "description": "The best use for brown bananas.",
+  "yield": "1 loaf",
+  "prepMinutes": 10,
+  "cookMinutes": 60,
+  "categories": [
+    "Baking"
+  ],
+  "tags": [
+    "family favourite",
+    "kid friendly",
+    "vegetarian",
+    "make ahead"
+  ],
+  "tools": [],
+  "ingredients": [
+    "3 very ripe bananas",
+    "1/3 cup melted butter",
+    "3/4 cup brown sugar",
+    "1 egg",
+    "1 tsp vanilla extract",
+    "1 tsp baking soda",
+    "1/4 tsp salt",
+    "1 ½ cups plain flour"
+  ],
+  "steps": [
+    "Heat the oven to 175 °C and line a loaf tin with baking paper.",
+    "Mash the bananas in a large bowl and stir in the melted butter.",
+    "Mix in the sugar, egg and vanilla.",
+    "Sprinkle over the baking soda and salt, then fold in the flour until just combined.",
+    "Scrape into the tin and bake for 55-65 minutes, until a skewer comes out clean.",
+    "Cool in the tin for 15 minutes before turning it out."
+  ],
+  "photo": "banana-bread.jpg"
+}

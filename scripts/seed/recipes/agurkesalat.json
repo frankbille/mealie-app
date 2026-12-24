@@ -1,0 +1,31 @@
+{
+  "name": "Agurkesalat",
+  "description": "Klassisk sursød agurkesalat til stegen.",
+  "servings": 4,
+  "prepMinutes": 10,
+  "categories": [
+    "Salads"
+  ],
+  "tags": [
+    "quick",
+    "budget",
+    "vegetarian"
+  ],
+  "tools": [
+    "Chef's knife"
+  ],
+  "ingredients": [
+    "1 agurk",
+    "1 tsk salt",
+    "1 dl eddike",
+    "1 dl vand",
+    "4 spsk sukker",
+    "1/4 tsk peber"
+  ],
+  "steps": [
+    "Skær agurken i tynde skiver, drys med salt, og lad den trække i 15 minutter.",
+    "Pisk eddike, vand, sukker og peber, til sukkeret er opløst.",
+    "Pres væden fra agurken, og kom den i lagen. Lad den trække mindst 30 minutter."
+  ],
+  "photo": "agurkesalat.jpg"
+}

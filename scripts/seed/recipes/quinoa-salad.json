@@ -1,0 +1,55 @@
+{
+  "name": "Quinoa Salad with Roasted Sweet Potato, Feta and Pumpkin Seeds",
+  "description": "A hearty salad that travels well in a lunch box. The sweet potato, salty feta and lemony dressing balance each other nicely.",
+  "servings": 4,
+  "prepMinutes": 15,
+  "cookMinutes": 30,
+  "totalMinutes": 45,
+  "categories": [
+    "Salads"
+  ],
+  "tags": [
+    "vegetarian",
+    "make ahead",
+    "weeknight"
+  ],
+  "tools": [
+    "Baking sheet",
+    "Chef's knife"
+  ],
+  "ingredients": [
+    {
+      "section": "Salad",
+      "text": "2 sweet potatoes, diced"
+    },
+    "1 tbsp olive oil",
+    "1 tsp ground cumin",
+    "200 g quinoa",
+    "100 g spinach",
+    "150 g feta, crumbled",
+    "3 tbsp pumpkin seeds",
+    "1/2 red onion, finely sliced",
+    {
+      "section": "Dressing",
+      "text": "3 tbsp olive oil"
+    },
+    "1 ½ tbsp lemon juice",
+    "1 tsp honey",
+    "1/2 tsp Dijon mustard"
+  ],
+  "steps": [
+    "Heat the oven to 210 °C. Toss the sweet potato with oil and cumin and roast for 25-30 minutes.",
+    "Rinse the quinoa, then simmer it in salted water for 15 minutes. Drain and let it steam dry.",
+    "Whisk the dressing ingredients together.",
+    "Fold the spinach, onion and dressing through the warm quinoa.",
+    "Top with the sweet potato, feta and pumpkin seeds."
+  ],
+  "nutrition": {
+    "calories": "480",
+    "proteinContent": "17 g",
+    "fatContent": "26 g",
+    "carbohydrateContent": "48 g",
+    "fiberContent": "8 g"
+  },
+  "photo": "quinoa-salad.jpg"
+}

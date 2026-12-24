@@ -1,0 +1,44 @@
+{
+  "name": "Chocolate Chip Cookies",
+  "description": "Chewy in the middle and crisp at the edges.",
+  "yield": "12 cookies",
+  "prepMinutes": 15,
+  "cookMinutes": 12,
+  "totalMinutes": 30,
+  "categories": [
+    "Baking"
+  ],
+  "tags": [
+    "kid friendly",
+    "family favourite"
+  ],
+  "tools": [
+    "Baking sheet"
+  ],
+  "ingredients": [
+    "115 g soft butter",
+    "1/2 cup brown sugar",
+    "1/4 cup white sugar",
+    "1 egg",
+    "1 tsp vanilla extract",
+    "1 1/4 cups plain flour",
+    "1/2 tsp baking soda",
+    "1/4 tsp salt",
+    "1 cup chocolate chips"
+  ],
+  "steps": [
+    "Heat the oven to 180 °C and line a baking sheet.",
+    "Beat the butter and both sugars until pale, about 3 minutes.",
+    "Beat in the egg and vanilla.",
+    "Fold in the flour, baking soda and salt, then the chocolate chips.",
+    "Spoon 12 mounds onto the sheet with space between them.",
+    "Bake for 10-12 minutes and leave on the sheet for 5 minutes."
+  ],
+  "nutrition": {
+    "calories": "230",
+    "proteinContent": "3 g",
+    "fatContent": "12 g",
+    "carbohydrateContent": "29 g"
+  },
+  "photo": "chocolate-chip-cookies.jpg"
+}

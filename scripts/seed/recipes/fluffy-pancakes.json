@@ -1,0 +1,41 @@
+{
+  "name": "Fluffy Buttermilk Pancakes",
+  "description": "Thick, soft pancakes for a slow weekend morning.",
+  "yield": "10 pancakes",
+  "prepMinutes": 10,
+  "cookMinutes": 20,
+  "totalMinutes": 30,
+  "categories": [
+    "Breakfast"
+  ],
+  "tags": [
+    "family favourite",
+    "kid friendly",
+    "vegetarian"
+  ],
+  "tools": [],
+  "ingredients": [
+    "2 cups plain flour",
+    "2 tbsp sugar",
+    "2 tsp baking powder",
+    "1/2 tsp baking soda",
+    "1/2 tsp salt",
+    "2 cups buttermilk",
+    "2 eggs",
+    "3 tbsp melted butter, plus more for the pan"
+  ],
+  "steps": [
+    "Whisk the dry ingredients in a large bowl.",
+    "Whisk the buttermilk, eggs and butter in a jug.",
+    "Stir the wet into the dry until just combined; a few lumps are fine. Rest for 5 minutes.",
+    "Fry ladlefuls in a buttered pan over medium heat for 2-3 minutes, until bubbles appear.",
+    "Flip and cook for 1-2 minutes more."
+  ],
+  "nutrition": {
+    "calories": "190",
+    "proteinContent": "6 g",
+    "fatContent": "6 g",
+    "carbohydrateContent": "27 g"
+  },
+  "photo": "fluffy-pancakes.jpg"
+}

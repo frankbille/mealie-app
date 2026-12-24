@@ -1,0 +1,56 @@
+{
+  "name": "Chicken Noodle Soup",
+  "description": "A clear, restorative broth with tender chicken, sweet carrots and soft noodles. Just the thing for a cold evening.",
+  "servings": 6,
+  "prepMinutes": 15,
+  "cookMinutes": 45,
+  "totalMinutes": 60,
+  "categories": [
+    "Soup"
+  ],
+  "tags": [
+    "family favourite",
+    "one pot",
+    "kid friendly"
+  ],
+  "tools": [
+    "Dutch oven",
+    "Chef's knife"
+  ],
+  "ingredients": [
+    "1 tbsp butter",
+    "1 onion, diced",
+    "2 carrots, sliced",
+    "2 celery stalks, sliced",
+    "2 cloves garlic, chopped",
+    "1 1/2 l chicken stock",
+    "500 g chicken thighs, boneless",
+    "1 bay leaf",
+    "150 g egg noodles",
+    "A handful of parsley, chopped",
+    "Salt and black pepper"
+  ],
+  "steps": [
+    "Melt the butter in a Dutch oven and soften the onion, carrot and celery for 8 minutes.",
+    "Stir in the garlic and cook for 1 minute.",
+    "Pour in the stock, add the chicken and bay leaf and bring to a gentle boil.",
+    "Turn the heat down and simmer for 20-25 minutes.",
+    "Lift out the chicken, shred it with two forks and remove the bay leaf.",
+    "Add the noodles and cook for 6 minutes.",
+    "Return the chicken, season and finish with parsley."
+  ],
+  "notes": [
+    {
+      "title": "Leftovers",
+      "text": "Cook the noodles separately if you plan to keep the soup, or they soak up all the broth."
+    }
+  ],
+  "nutrition": {
+    "calories": "280",
+    "proteinContent": "24 g",
+    "fatContent": "9 g",
+    "carbohydrateContent": "26 g",
+    "fiberContent": "3 g"
+  },
+  "photo": "chicken-noodle-soup.jpg"
+}

@@ -1,0 +1,52 @@
+{
+  "name": "Cauliflower and Pea Curry",
+  "description": "A mild, golden curry that is ready in about half an hour.",
+  "servings": 4,
+  "prepMinutes": 15,
+  "cookMinutes": 35,
+  "totalMinutes": 50,
+  "categories": [
+    "Dinner"
+  ],
+  "tags": [
+    "vegetarian",
+    "one pot",
+    "weeknight",
+    "budget"
+  ],
+  "tools": [
+    "Dutch oven",
+    "Chef's knife"
+  ],
+  "ingredients": [
+    "2 tbsp vegetable oil",
+    "1 onion, chopped",
+    "3 cloves garlic, grated",
+    "1 tbsp grated ginger",
+    "2 tbsp mild curry powder",
+    "1 tsp turmeric",
+    "1 cauliflower, in small florets",
+    "2 potatoes, diced",
+    "400 g chopped tomatoes",
+    "200 ml coconut milk",
+    "150 g frozen peas",
+    "1/2 tsp salt",
+    "Fresh coriander, to serve"
+  ],
+  "steps": [
+    "Heat the oil in a Dutch oven and fry the onion for 6-8 minutes until golden.",
+    "Add the garlic, ginger, curry powder and turmeric and stir for 1 minute.",
+    "Tip in the cauliflower and potatoes and turn until coated.",
+    "Add the tomatoes, coconut milk and salt, cover and simmer for 20 minutes.",
+    "Stir in the peas and cook for another 5 minutes.",
+    "Scatter with coriander and serve with rice or flatbread."
+  ],
+  "nutrition": {
+    "calories": "340",
+    "proteinContent": "10 g",
+    "fatContent": "19 g",
+    "carbohydrateContent": "36 g",
+    "fiberContent": "10 g"
+  },
+  "photo": "cauliflower-pea-curry.jpg"
+}

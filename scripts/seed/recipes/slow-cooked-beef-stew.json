@@ -1,0 +1,76 @@
+{
+  "name": "Slow-Cooked Beef Stew with Red Wine and Root Vegetables",
+  "description": "Rich, slow food for the weekend. The beef turns spoon-tender while you do something else, and it tastes even better the next day.",
+  "servings": 6,
+  "prepMinutes": 30,
+  "cookMinutes": 180,
+  "totalMinutes": 210,
+  "categories": [
+    "Dinner"
+  ],
+  "tags": [
+    "make ahead",
+    "one pot",
+    "family favourite"
+  ],
+  "tools": [
+    "Dutch oven",
+    "Chef's knife"
+  ],
+  "ingredients": [
+    {
+      "section": "Beef",
+      "text": "900 g braising beef, in chunks"
+    },
+    "2 tbsp plain flour",
+    "1 tsp salt",
+    "1/2 tsp black pepper",
+    "2 tbsp oil",
+    {
+      "section": "Stew",
+      "text": "2 onions, sliced"
+    },
+    "3 cloves garlic, crushed",
+    "2 tbsp tomato purée",
+    "300 ml red wine",
+    "500 ml beef stock",
+    "2 bay leaves",
+    "4 sprigs thyme",
+    "4 carrots, in thick slices",
+    "2 parsnips, in chunks",
+    "300 g celeriac, diced",
+    "1 tbsp Worcestershire sauce",
+    "A knob of butter",
+    "Parsley, to serve"
+  ],
+  "steps": [
+    "Heat the oven to 160 °C.",
+    "Toss the beef with the flour, salt and pepper.",
+    "Brown it in batches in the oil, about 4 minutes per batch, and set aside.",
+    "Soften the onions in the same pot for 8 minutes, then add the garlic and tomato purée.",
+    "Pour in the wine, scraping up the browned bits, and boil for 2 minutes.",
+    "Return the beef with the stock and herbs, cover and cook in the oven for 1 1/2 hours.",
+    "Stir in the root vegetables and Worcestershire sauce.",
+    "Cook for another 1 hour, until the beef falls apart easily.",
+    "Remove the bay leaves and thyme stalks and stir in the butter.",
+    "Rest for 15 minutes and serve with parsley and mash."
+  ],
+  "notes": [
+    {
+      "title": "Freezing",
+      "text": "Freezes well for up to 3 months."
+    },
+    {
+      "title": "Without wine",
+      "text": "Use more stock and a splash of balsamic vinegar."
+    }
+  ],
+  "nutrition": {
+    "calories": "520",
+    "proteinContent": "42 g",
+    "fatContent": "22 g",
+    "carbohydrateContent": "30 g",
+    "fiberContent": "7 g"
+  },
+  "photo": "slow-cooked-beef-stew.jpg"
+}

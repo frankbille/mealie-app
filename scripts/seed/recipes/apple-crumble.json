@@ -1,0 +1,56 @@
+{
+  "name": "Apple Crumble",
+  "description": "Soft, cinnamony apples under a crisp oat topping. Serve it warm with a spoonful of cream or vanilla ice cream.",
+  "servings": 6,
+  "prepMinutes": 20,
+  "cookMinutes": 45,
+  "totalMinutes": 65,
+  "categories": [
+    "Baking"
+  ],
+  "tags": [
+    "family favourite",
+    "budget",
+    "make ahead"
+  ],
+  "tools": [
+    "Baking sheet",
+    "Chef's knife"
+  ],
+  "ingredients": [
+    {
+      "section": "Filling",
+      "text": "6 apples, about 1 kg"
+    },
+    "2 tbsp brown sugar",
+    "1 tsp ground cinnamon",
+    "1 tbsp lemon juice",
+    {
+      "section": "Topping",
+      "text": "150 g plain flour"
+    },
+    "75 g rolled oats",
+    "100 g cold butter, cubed",
+    "80 g demerara sugar",
+    "1 pinch of salt"
+  ],
+  "steps": [
+    "Heat the oven to 190 °C and set a baking dish on a baking sheet to catch any drips.",
+    "Peel, core and slice the apples, then toss them with the brown sugar, cinnamon and lemon juice in the dish.",
+    {
+      "section": "Topping",
+      "text": "Rub the butter into the flour with your fingertips until it looks like coarse sand. Stir in the oats, demerara sugar and salt."
+    },
+    "Scatter the topping loosely over the apples without pressing it down.",
+    "Bake for 40-45 minutes, until the top is golden and the juices bubble at the edges.",
+    "Let it settle for 10 minutes before serving."
+  ],
+  "nutrition": {
+    "calories": "420",
+    "proteinContent": "4 g",
+    "fatContent": "15 g",
+    "carbohydrateContent": "68 g",
+    "fiberContent": "6 g"
+  },
+  "photo": "apple-crumble.jpg"
+}

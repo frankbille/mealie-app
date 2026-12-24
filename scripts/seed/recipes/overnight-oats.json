@@ -1,0 +1,34 @@
+{
+  "name": "Overnight Oats",
+  "description": "Stir it together before bed and breakfast is waiting.",
+  "servings": 1,
+  "prepMinutes": 5,
+  "categories": [
+    "Breakfast"
+  ],
+  "tags": [
+    "quick",
+    "vegetarian",
+    "make ahead",
+    "budget"
+  ],
+  "tools": [],
+  "ingredients": [
+    "1/2 cup rolled oats",
+    "1/2 cup milk",
+    "1/4 cup plain yoghurt",
+    "1 tsp honey"
+  ],
+  "steps": [
+    "Stir everything together in a jar.",
+    "Put the lid on and chill for at least 6 hours or overnight.",
+    "Top with fruit or nuts and eat straight from the jar."
+  ],
+  "notes": [
+    {
+      "title": "Keeping",
+      "text": "Lasts up to 3 days in the fridge."
+    }
+  ],
+  "photo": "overnight-oats.jpg"
+}

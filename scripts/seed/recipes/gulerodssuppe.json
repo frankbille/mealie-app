@@ -1,0 +1,56 @@
+{
+  "name": "Cremet gulerodssuppe med ingefær og ristede græskarkerner",
+  "description": "Sødme fra gulerødderne, bid fra ingefæren og knas på toppen. Den smager endnu bedre dagen efter.",
+  "servings": 4,
+  "prepMinutes": 15,
+  "cookMinutes": 30,
+  "totalMinutes": 45,
+  "categories": [
+    "Soup"
+  ],
+  "tags": [
+    "vegetarian",
+    "weeknight",
+    "make ahead"
+  ],
+  "tools": [
+    "Stick blender"
+  ],
+  "ingredients": [
+    {
+      "section": "Suppe",
+      "text": "700 g gulerødder"
+    },
+    "1 løg",
+    "2 fed hvidløg",
+    "2 cm frisk ingefær",
+    "1 spsk olie",
+    "8 dl grøntsagsbouillon",
+    "2 dl kokosmælk",
+    "1 spsk limesaft",
+    {
+      "section": "Topping",
+      "text": "3 spsk græskarkerner"
+    },
+    "1 knivspids flagesalt"
+  ],
+  "steps": [
+    "Skræl gulerødderne og skær dem i skiver. Hak løg, hvidløg og ingefær.",
+    "Svits løg, hvidløg og ingefær i olien i 3-4 minutter.",
+    "Tilsæt gulerødder og bouillon, og kog i 20 minutter, til gulerødderne er møre.",
+    "Blend suppen glat, rør kokosmælk og limesaft i, og varm den igennem.",
+    {
+      "section": "Topping",
+      "text": "Rist græskarkernerne på en tør pande i 3 minutter, og drys med salt."
+    },
+    "Hæld suppen i skåle og top med kernerne."
+  ],
+  "nutrition": {
+    "calories": "230",
+    "proteinContent": "5 g",
+    "fatContent": "16 g",
+    "carbohydrateContent": "19 g",
+    "fiberContent": "6 g"
+  },
+  "photo": "gulerodssuppe.jpg"
+}

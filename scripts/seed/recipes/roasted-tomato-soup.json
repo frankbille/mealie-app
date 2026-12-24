@@ -1,0 +1,37 @@
+{
+  "name": "Roasted Tomato Soup",
+  "description": "Roasting the tomatoes first gives a deep, sweet flavour.",
+  "servings": 4,
+  "prepMinutes": 10,
+  "cookMinutes": 45,
+  "categories": [
+    "Soup"
+  ],
+  "tags": [
+    "vegetarian",
+    "budget",
+    "weeknight"
+  ],
+  "tools": [
+    "Stick blender",
+    "Baking sheet"
+  ],
+  "ingredients": [
+    "1 kg tomatoes, halved",
+    "1 red onion, in wedges",
+    "4 cloves garlic, unpeeled",
+    "3 tbsp olive oil",
+    "1 tsp sugar",
+    "500 ml vegetable stock",
+    "A handful of basil",
+    "Salt and pepper"
+  ],
+  "steps": [
+    "Heat the oven to 220 °C.",
+    "Spread the tomatoes, onion and garlic on a baking sheet, drizzle with oil and sprinkle with sugar.",
+    "Roast for 35 minutes, until soft and lightly charred.",
+    "Squeeze the garlic from its skin and tip everything into a pan with the stock.",
+    "Simmer for 10 minutes, add the basil and blend until smooth. Season to taste."
+  ],
+  "photo": "roasted-tomato-soup.jpg"
+}
