@@ -341,12 +341,14 @@ final class CookingTests: UITestCase {
         sleep(1)
         XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton")); sleep(1)
         XCUIDevice.shared.press(.home); sleep(2); snap("alarm-3-lock-screen")
-        let slider = springboard.buttons["Stop-FullScreen"]
+        let slider = lockedStop
         XCTAssertTrue(slider.waitForExistence(timeout: 70), "no system alert")
         sleep(1); snap("alarm-4-alert-locked")
-        // "slide to stop": the knob sits at the left end of the button.
-        let knob = slider.coordinate(withNormalizedOffset: CGVector(dx: 0.14, dy: 0.5))
-        knob.press(forDuration: 0.1, thenDragTo: slider.coordinate(withNormalizedOffset: CGVector(dx: 1.1, dy: 0.5)))
+        if isPad { slider.tap() } else {
+            // "slide to stop": the knob sits at the left end of the button.
+            slider.coordinate(withNormalizedOffset: CGVector(dx: 0.14, dy: 0.5))
+                .press(forDuration: 0.1, thenDragTo: slider.coordinate(withNormalizedOffset: CGVector(dx: 1.1, dy: 0.5)))
+        }
         sleep(2)
         XCUIDevice.shared.press(.home); sleep(1)
         app.activate()
@@ -359,7 +361,7 @@ final class CookingTests: UITestCase {
         XCUIDevice.shared.press(.home); sleep(1)
         XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton")); sleep(1)
         XCUIDevice.shared.press(.home)
-        XCTAssertTrue(springboard.buttons["Stop-FullScreen"].waitForExistence(timeout: 70), "no system alert")
+        XCTAssertTrue(lockedStop.waitForExistence(timeout: 70), "no system alert")
         sleep(1); XCUIDevice.shared.press(.home); sleep(1)
         app.activate()
         let stop = app.buttons["Stop"]
@@ -369,12 +371,28 @@ final class CookingTests: UITestCase {
         XCTAssertTrue(button(containing: "Start 1 min timer").waitForExistence(timeout: 8))
     }
 
+    /// The full screen alert of a locked device: a slider on iPhone, a plain button on iPad.
+    private var lockedStop: XCUIElement {
+        springboard.buttons.matching(NSPredicate(format: "identifier ENDSWITH '-FullScreen'")).firstMatch
+    }
+
     private func stopSystemAlert() {
         let stop = springboard.buttons.matching(NSPredicate(format: "label IN {'Stop', 'Close', 'xmark', 'Dismiss'}")).firstMatch
         if !stop.waitForExistence(timeout: 3) { print(springboard.debugDescription) }
         XCTAssertTrue(stop.exists, "no way to stop the alert")
         stop.tap()
         sleep(1)
+    }
+
+    func testTappingLiveActivityOpensTheStep() throws {
+        try XCTSkipIf(isPad, "no Dynamic Island")
+        launch(["-resetCooking", "-recipe", soup, "-timer", "60"])
+        let allow = springboard.buttons["Allow"]
+        if allow.waitForExistence(timeout: 5) { allow.tap() }
+        XCTAssertTrue(pill.waitForExistence(timeout: 5)); sleep(2)
+        XCUIDevice.shared.press(.home); sleep(2)
+        springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: -60, dy: 30)).tap()
+        assertStep(2)
     }
 
     func testCancelFromLiveActivity() throws {
