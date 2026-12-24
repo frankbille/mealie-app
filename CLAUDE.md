@@ -24,7 +24,7 @@ Keep that file and this one up to date in the same commit when something they de
   say why in the report. Give each agent exact behaviour, files, checks and its own simulator, and ask for a short report.
   Agents working at the same time need separate git worktrees (`.claude/worktrees/`, ignored by git).
 - **Verify in the running app**, not only by building: tests plus a look at the screenshots, on iPhone and iPad, in both
-  languages when text changed. See "Before opening the pull request" below.
+  languages when text changed. See "Testing" below.
 - **Find the cause of a failing test.** Don't call it flaky without evidence: one that looked like timing was a real bug.
 - **Only touch the checkout you were started in**, and only stop programs and containers you started. Clean them up afterwards.
   Other sessions may be working in other worktrees at the same time, on the same simulators and test server.
@@ -50,14 +50,18 @@ The result of every piece of work is a pull request to `main`, tested and ready 
 - Never use `git push --mirror` or `--all`: local tool checkpoints (`refs/orca/`) hold the other email.
 - The GitHub repo is private. Still, never commit real server addresses, passwords, tokens or the owner's own recipes.
 
-## Before opening the pull request
+## Testing
 
-1. `swift test` in `Packages/MealieKit`.
-2. `scripts/check_strings.sh` if any text changed.
-3. `scripts/bt.sh <udid>`, then `scripts/ui_test.sh <udid> <output>` on an iPhone and an iPad simulator, and look at the
-   screenshots in `.build/ui/<output>`. Run only the relevant classes while iterating, and everything once at the end.
-4. A Release build for a device, if project settings or `#if DEBUG` code changed:
-   `xcodebuild -project Mealie.xcodeproj -scheme Mealie -configuration Release -destination 'generic/platform=iOS' -derivedDataPath .build/dd-release CODE_SIGNING_ALLOWED=NO build`
+GitHub runs everything on every pull request, also drafts: package tests, translations, a Release build, and all UI tests on
+iPhone and iPad. Don't run the whole suite on the owner's computer; it is slow and gets in their way.
+
+1. While working: `scripts/test_changed.sh <udid>` runs what covers the changes, if that is few tests. It also says when to leave
+   it to GitHub. A single UI test: `scripts/ui_test.sh <udid> <output> Class/test`. One simulator is enough.
+2. Push early and open the pull request as a **draft** (`gh pr create --draft`), then follow it with `gh pr checks --watch`.
+   A new push cancels the run in progress, so collect fixes instead of pushing each one.
+3. Look at the screenshots: `gh run download <run> -n screenshots-iPhone -D .build/ui/ci-iPhone` (and `-iPad`). They are kept for
+   30 days; those of the last merged pull request serve as "before". When a run fails, `logs-<device>` has the logs and result bundle.
+4. When all checks pass and the screenshots look right, finish the description and mark it ready: `gh pr ready`.
 
 ## Text
 
