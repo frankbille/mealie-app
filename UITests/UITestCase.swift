@@ -134,5 +134,8 @@ class UITestCase: XCTestCase {
     /// "25 recipes" above the library grid.
     var recipeCount: XCUIElement { app.staticTexts.matching(NSPredicate(format: "label MATCHES '[0-9]+ recipes'")).firstMatch }
 
+    /// The running timers in the preparation view, soonest first.
+    var cookingTimers: XCUIElementQuery { app.buttons.matching(identifier: "cooking-timer") }
+
     var pill: XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Timer,'")).firstMatch }
 }

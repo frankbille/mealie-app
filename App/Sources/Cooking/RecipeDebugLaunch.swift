@@ -4,7 +4,7 @@ import SwiftUI
 
 /// `-recipe <slug>` opens a recipe in the Recipes tab, `-cook <page>` then opens the preparation view at that page
 /// (0 = gather, n = step n), `-timers` seeds sample timers, `-timer <seconds>` starts one short timer,
-/// `-noPermission` skips the notification prompt, `-scroll ingredients|steps`.
+/// `-noPermission` skips the alarm and notification prompts, `-noAlarms` acts as if alarms were refused, `-scroll ingredients|steps`.
 /// Works with a real signed-in session: the recipe is pushed onto the live library.
 struct RecipeDebugLaunch {
     var slug: String
@@ -33,18 +33,31 @@ private struct DebugLaunchActions: ViewModifier {
             guard !done, let debug = RecipeDebugLaunch.current, let recipe = store.recipes.first(where: { $0.slug == debug.slug }) else { return }
             done = true
             path = [recipe.id]
-            if debug.seedTimers {
-                timers.start(recipeID: recipe.id, recipeName: recipe.name, stepIndex: 1, label: DurationText.short(1200), seconds: 1200)
-                timers.start(recipeID: recipe.id, recipeName: recipe.name, stepIndex: 1, label: DurationText.short(180), seconds: 180)
-            }
-            if let seconds = debug.shortTimer {
-                timers.start(recipeID: recipe.id, recipeName: recipe.name, stepIndex: 1, label: DurationText.short(seconds), seconds: seconds)
-            }
-            if ProcessInfo.processInfo.arguments.contains("-ring") {
-                timers.start(recipeID: recipe.id, recipeName: recipe.name, stepIndex: 2, label: DurationText.short(2), seconds: 2)
-            }
+            Task { await startTimers(debug, recipe: recipe) }
             if let page = debug.cookPage { coordinator.cook(recipe.id, fresh: true, page: page) }
         }
+    }
+
+    private func startTimers(_ debug: RecipeDebugLaunch, recipe: RecipeSummary) async {
+        let ring = ProcessInfo.processInfo.arguments.contains("-ring")
+        guard debug.seedTimers || debug.shortTimer != nil || ring else { return }
+        var detail = store.detail(for: recipe.id)
+        if detail == nil { detail = try? await store.loadDetail(for: recipe.id) }
+        guard let detail else { return }
+        let stepTimers = StepTimer.all(in: detail)
+        func start(step: Int, name: String?, seconds: Int) {
+            timers.start(recipeID: recipe.id, recipeName: recipe.name, stepIndex: step, name: name, seconds: seconds)
+        }
+        func name(step: Int) -> String? { stepTimers.indices.contains(step) ? stepTimers[step].first?.name : nil }
+        if debug.seedTimers {
+            // The two longest the recipe mentions, so they are still running when looked at.
+            let all = stepTimers.enumerated().flatMap { step, list in list.map { (step: step, timer: $0) } }
+            for item in all.sorted(by: { $0.timer.seconds > $1.timer.seconds }).prefix(2) {
+                start(step: item.step, name: item.timer.name, seconds: item.timer.seconds)
+            }
+        }
+        if let seconds = debug.shortTimer { start(step: 1, name: name(step: 1), seconds: seconds) }
+        if ring { start(step: 2, name: name(step: 2), seconds: 2) }
     }
 }
 

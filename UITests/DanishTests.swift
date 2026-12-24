@@ -61,8 +61,17 @@ final class DanishTests: UITestCase {
         button(containing: "Begynd at lave mad").tap()
         expect("Trin 1 af 4")
         button(containing: "Start timer på 8 min").tap()
+        XCTAssertTrue(cookingTimers.firstMatch.waitForExistence(timeout: 3))
         sleep(1); snap("da-7-step")
-        for _ in 0..<3 { app.buttons["Næste trin"].tap() }
+        app.buttons["Næste trin"].tap()
+        cookingTimers.firstMatch.press(forDuration: 1.2)
+        expect("Gå til trin 1"); expect("Annuller timer"); sleep(1); snap("da-7b-timer-menu")
+        app.buttons["Gå til trin 1"].tap()
+        expect("Trin 1 af 4")
+        for _ in 0..<2 { app.buttons["Næste trin"].tap() }
+        button(containing: "Start timer på 20 min").tap()
+        sleep(1); snap("da-7c-two-timers")
+        app.buttons["Næste trin"].tap()
         app.buttons["Afslut"].tap()
         expect("Velbekomme!"); expect("Færdig"); sleep(1); snap("da-8-done")
         app.buttons["Luk"].firstMatch.tap()

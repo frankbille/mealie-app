@@ -4,6 +4,8 @@ Native SwiftUI app (iOS/iPadOS 26+, Swift 6) for browsing and cooking from a sel
 
 - `Packages/MealieKit`: everything except UI. Networking, sign-in, SQLite (GRDB), sync, images, the markdown/HTML of recipe text. Tested on macOS with `swift test`.
 - `App/`: SwiftUI only. Talks to `AppSession` and `RecipeStore`, never to the network or database.
+- `TimerWidget/`: the `MealieTimers` widget extension, which draws a running timer on the Lock Screen and in the Dynamic
+  Island. It shares only `App/Sources/Cooking/TimerShared.swift` with the app, has its own string catalog and no asset catalog.
 - `project.yml`: source of truth for `Mealie.xcodeproj`. Run `xcodegen generate` after adding files.
 
 ## Principles
@@ -38,6 +40,18 @@ Settled with the owner or learned the hard way; don't undo them by accident.
 - **Theme** is set on the window (`AppAppearance`), because `preferredColorScheme` doesn't reach sheets that are already open.
 - **Keys in cooking** are UIKit key commands (`StepKeys`), because `onKeyPress` needs focus, which is lost after alerts.
 - **Dialogs with a cancel choice** are alerts: on iOS 26 `confirmationDialog` can show as a popover without the cancel button.
+- **Timers look like one or like many.** One is a wide capsule; two or more are tiles in a row, soonest first. A tap goes
+  to the step; there is no pause or extra time.
+- **A timer is cancelled where it was started** (the step it was started on shows "Cancel" in place of the start button),
+  or by holding it in the bar or the pill, or on the Live Activity. No confirmation.
+- **Timer names come from the recipe text** (`TimerNamer`, word tables for English and Danish), because Apple's
+  NaturalLanguage has no Danish and Foundation Models needs Apple Intelligence. Without a good name it is "Step N".
+  Both places that start a timer take the name from `StepTimer.all`.
+- **Timers ring as system alarms** (AlarmKit), so they show outside the app and ring through silent mode and Focus. If
+  alarms are refused or scheduling fails, a notification and the app's own sound do it instead. Never both for one timer
+  (`CookTimer.hasSystemAlarm`). A system alarm that disappears was stopped outside the app, and its timer goes with it.
+- **The app's ringing banner stays away from system alarms**, which show their own alert over the app. The exception is an
+  alarm that was already ringing when the app was opened: it may have no alert left on screen.
 - **Durations and nutrition labels** are localized when shown, not when synced, so they follow a language change.
 
 ## Development
@@ -63,13 +77,22 @@ deletes the stored images and delays requests, to watch synchronization progress
 
 More launch arguments (DEBUG only) open a place directly, which is the quickest way to a screenshot: `-screen <name>` (names in
 `DebugLaunch.swift`); `-recipe <slug>` with `-cook <page>`, `-timers`, `-timer <seconds>` or `-ring` (`RecipeDebugLaunch.swift`);
-`-resetCooking`; `-noPermission` skips the notification prompt; `-AppleLanguages "(da)" -AppleLocale da_DK` for Danish.
+`-resetCooking`; `-noPermission` skips the alarm and notification prompts (timers then only sound in the app); `-noAlarms`
+behaves as if alarms were refused; `-AppleLanguages "(da)" -AppleLocale da_DK` for Danish.
 
 The package's `LiveTests` are skipped unless `MEALIE_TEST_URL` is set, e.g. to the test server. The UI suite's
 `PerformanceTests` run only when named: `scripts/ui_test.sh <simulator> <output> PerformanceTests`.
 
 Pitfalls:
 
+- Alarm permission can't be reset in a simulator (`simctl privacy` has no such service). The system alarm tests need an
+  install where it was never refused: `xcrun simctl uninstall <id> dk.frankbille.mealie` first.
+- Read `AlarmManager.alarms` when deciding what is gone, not the value from `alarmUpdates`, which can predate the last
+  alarm scheduled. A timer is only marked as having one after `schedule` returns.
+- A `contextMenu` on a button with `glassEffect(.interactive())` around it never opens: the glass takes the long press.
+  Put the glass inside the button's label.
+- A test run that starts right after another can report "Critical process MealieTimers crashed": the system launched the
+  extension while the app was being reinstalled (`Invalid bundle record` in the log). Run that test again.
 - The UI tests need the test server, seeded and running. Remove it afterwards with `docker rm -f mealie-app-dev`.
   If it was already running, another session is probably using it: share it, and leave it running.
 - Run one build at a time in a checkout. After one build, tests can run on two simulators at the same time.

@@ -12,7 +12,7 @@ final class CookingSession {
     private(set) var checked: Set<UUID>
 
     @ObservationIgnored let stepIngredients: [[Int]]
-    @ObservationIgnored let stepTimers: [[StepTimerParser.Match]]
+    @ObservationIgnored let stepTimers: [[StepTimer]]
     @ObservationIgnored private let store: CookingProgressStore
     @ObservationIgnored private let savesOnBegin: Bool
     @ObservationIgnored private var isStopped = false
@@ -35,7 +35,7 @@ final class CookingSession {
         let proposed = startPage ?? saved?.page ?? firstPage
         self.page = min(max(proposed, 0), detail.steps.count + 1)
         stepIngredients = StepIngredientMatcher.ingredientIndices(for: detail)
-        stepTimers = detail.steps.map { StepTimerParser.timers(in: MarkdownBlocks.clean($0.text)).uniqued() }
+        stepTimers = StepTimer.all(in: detail)
         savesOnBegin = fresh || startPage != nil
     }
 
@@ -67,12 +67,5 @@ final class CookingSession {
         guard !isStopped else { return }
         guard !isDone else { store.clear(detail.id); return }
         store.save(CookingProgress(recipeID: detail.id, page: page, checked: checked, scale: scale, savedAt: .now))
-    }
-}
-
-private extension Array where Element == StepTimerParser.Match {
-    func uniqued() -> [Element] {
-        var seen = Set<Int>()
-        return filter { seen.insert($0.seconds).inserted }
     }
 }

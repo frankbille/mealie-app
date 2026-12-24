@@ -63,6 +63,23 @@
       },
       "shouldTranslate" : false
     },
+    "%@, %@ left" : {
+      "comment" : "A timer read aloud: its name and the time left",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ tilbage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@ left"
+          }
+        }
+      }
+    },
     "%lld h" : {
       "comment" : "Hours, abbreviated",
       "localizations" : {
@@ -198,16 +215,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tilføj de headere, din server forventer, f.eks. Cloudflare Access-tokens."
-          }
-        }
-      }
-    },
-    "Add one minute" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Læg et minut til"
           }
         }
       }
@@ -490,12 +497,13 @@
         }
       }
     },
-    "Done!" : {
+    "Done: %@" : {
+      "comment" : "Title of the system alert when a timer rings, followed by what was timed",
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Færdig!"
+            "value" : "Færdig: %@"
           }
         }
       }
@@ -708,6 +716,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Henter dine opskrifter"
+          }
+        }
+      }
+    },
+    "Go to step %lld" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gå til trin %lld"
           }
         }
       }
@@ -1112,16 +1130,6 @@
         }
       }
     },
-    "Pause" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pause"
-          }
-        }
-      }
-    },
     "Prep" : {
       "localizations" : {
         "da" : {
@@ -1308,16 +1316,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fjern header"
-          }
-        }
-      }
-    },
-    "Resume" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fortsæt"
           }
         }
       }
@@ -1824,6 +1822,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dette trin har ingen tekst."
+          }
+        }
+      }
+    },
+    "Timer" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timer"
           }
         }
       }

@@ -11,7 +11,7 @@ final class RecipeModel {
     private(set) var summary: RecipeSummary?
     private(set) var loading = Loading.idle
     private(set) var sections: [IngredientSection] = []
-    private(set) var stepTimers: [[StepTimerParser.Match]] = []
+    private(set) var stepTimers: [[StepTimer]] = []
     var descriptionExpanded = false
     /// 1 = as written.
     var scale: Double = 1 {
@@ -74,9 +74,6 @@ final class RecipeModel {
 
     private func prepare() {
         sections = IngredientSection.group(detail?.ingredients ?? [])
-        stepTimers = (detail?.steps ?? []).map {
-            var seen = Set<Int>()
-            return StepTimerParser.timers(in: MarkdownBlocks.clean($0.text)).filter { seen.insert($0.seconds).inserted }
-        }
+        stepTimers = detail.map(StepTimer.all) ?? []
     }
 }

@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		007B9368FE1E50FFD6191EF5 /* CookbooksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56FA18FBB680E3024ED107E5 /* CookbooksView.swift */; };
 		00EC992B824BAA495B90FD0B /* MealieKit in Frameworks */ = {isa = PBXBuildFile; productRef = D4D58C1016DE17382DA3A5DC /* MealieKit */; };
+		02322F17160546C3F811DB22 /* TimerLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF27EEBEB39E4B8845E385F3 /* TimerLiveActivity.swift */; };
 		053965156DCBDB06A78D2391 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 5D829C1B5EAF9389A60DAED8 /* InfoPlist.xcstrings */; };
 		0768CD1AB0E22B23A32D342F /* UITestCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58287609E3CBCD5446565AF3 /* UITestCase.swift */; };
 		09462DC1FFCB7D3E3B5819BB /* StepImageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB44797FC5149B825DF89A81 /* StepImageTests.swift */; };
@@ -17,8 +18,10 @@
 		183B0DE74A20309FC49036D7 /* RecipeStepsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89BF7AD051D231328F3D83BC /* RecipeStepsView.swift */; };
 		1FD646CEDD529A268A239A1A /* CookingProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CB68A393AC4167FEF2A70FA /* CookingProgress.swift */; };
 		20553FE9545A5C4953E165CF /* LibraryChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = B951D530C864FD320D903517 /* LibraryChrome.swift */; };
+		23A65DDC4D21CA86CB1E4572 /* TimerShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12A9C87AA50D3CB21E2CE764 /* TimerShared.swift */; };
 		2AC59D1A923607E8C1E50342 /* TimerViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4957984A8B72131C872A84 /* TimerViews.swift */; };
 		3D3974580CEEB5CCFF2AA17C /* CookingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EDFBE2A1529B10498F2AB6B /* CookingView.swift */; };
+		3D94D1853DBCBB1B360AA608 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F6262B910D76C419157350B3 /* Localizable.xcstrings */; };
 		41EE29F5F51FBE986D997B09 /* LibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F5C39FA5595E4E850396154 /* LibraryTests.swift */; };
 		47CDF250A44F6C201025E17A /* AppearanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 557C1758945FB98B55C6448D /* AppearanceTests.swift */; };
 		4F1FD6A3B43BF41E61992991 /* OfflineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C064A45CE244740E387F6784 /* OfflineTests.swift */; };
@@ -32,13 +35,17 @@
 		6FF450B69A12BF1A900E1791 /* CookingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACDD42B892503BC26529AD92 /* CookingTests.swift */; };
 		7A14F97F456591EFAF5DE9DE /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4635D786F2207C23508C1454 /* LibraryView.swift */; };
 		7C34F73F19C8D5B9A701E4EF /* DanishTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2E8C5A4DE5DCBA430451027 /* DanishTests.swift */; };
+		7D90C50CC2F38F3AE24965EF /* StepTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 759796BABC02A1B716C470DA /* StepTimer.swift */; };
 		85BAA4B13DA3B4CCF22BFD2E /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 3E09057FC3B47FB2E8942F5D /* Localizable.xcstrings */; };
+		88F1C4B151DFD1E4FD602FAE /* TimerShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12A9C87AA50D3CB21E2CE764 /* TimerShared.swift */; };
 		8BF68EDFC943C579FC003D9C /* DebugLaunch.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF244E96A26E3BCB8D3EFFE2 /* DebugLaunch.swift */; };
 		8E93A5803C072FE4E4833163 /* StepIngredientMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 696528B93CBE6F538589AE93 /* StepIngredientMatcher.swift */; };
 		9394F41C93E430FB917663F9 /* FilterViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 387623364629C0E402B36312 /* FilterViews.swift */; };
 		9649E237E5662A33FA5887A7 /* FlowLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADDBF98B2C59399DF274E920 /* FlowLayout.swift */; };
 		9BA5B0AFE3CEACF35F67785D /* CookingPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE1DB9C99069D3B657DD151B /* CookingPages.swift */; };
+		9CCAC845E16DD0618C92DED7 /* MealieTimers.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 8A8F3C8CA3536E3E1140DC2B /* MealieTimers.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		9D9569232777B7F75AC5BC16 /* MarkdownView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BF704F81AEBF13BBC9C11C1 /* MarkdownView.swift */; };
+		9F59504D1412B8D94D66EBC0 /* SystemAlarms.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E4580C9CFA34214BB67E41A /* SystemAlarms.swift */; };
 		A572AFC39E9D3C9033EB1723 /* ShareTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DD8FE7FF7A9F27F53647F39 /* ShareTests.swift */; };
 		A901E0828E6EB28DA548081C /* RecipeSharing.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6663C8B9337A48C4ECC3EF4 /* RecipeSharing.swift */; };
 		AA8EF2848643B495EB189313 /* PerformanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 085C551A57A9091EFC835056 /* PerformanceTests.swift */; };
@@ -68,6 +75,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		1DA94240CB2EE4A371CB7F44 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AEE4BDE3AB29F1E839C02416 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9E6461793D806C1AD82C1F00;
+			remoteInfo = MealieTimers;
+		};
 		5E37730977BBDE0FF67FD6FB /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = AEE4BDE3AB29F1E839C02416 /* Project object */;
@@ -77,14 +91,31 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		2503B7C088ABC4ABA42BE1B2 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				9CCAC845E16DD0618C92DED7 /* MealieTimers.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		022ED3E8A42285082DF5509A /* RecipeImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeImage.swift; sourceTree = "<group>"; };
 		085C551A57A9091EFC835056 /* PerformanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerformanceTests.swift; sourceTree = "<group>"; };
 		0B6BC8BD3849D8724ED7E05A /* RecipeQuery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeQuery.swift; sourceTree = "<group>"; };
+		0E4580C9CFA34214BB67E41A /* SystemAlarms.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemAlarms.swift; sourceTree = "<group>"; };
+		12A9C87AA50D3CB21E2CE764 /* TimerShared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerShared.swift; sourceTree = "<group>"; };
 		1CBFA03F172226FCA943DB80 /* IngredientLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IngredientLine.swift; sourceTree = "<group>"; };
 		2F58F74E49D3DFDFA990C5ED /* RecipeGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeGrid.swift; sourceTree = "<group>"; };
 		319B075192809E790FD7BEAA /* MealieKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MealieKit; path = Packages/MealieKit; sourceTree = SOURCE_ROOT; };
 		387623364629C0E402B36312 /* FilterViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterViews.swift; sourceTree = "<group>"; };
+		3D2C71964A50A8D7D9CE8F00 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		3E09057FC3B47FB2E8942F5D /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		40E3928452844B63009C8786 /* RecipeCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeCard.swift; sourceTree = "<group>"; };
 		41B31BAD31E6676885C37FCE /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
@@ -107,6 +138,7 @@
 		6F5C39FA5595E4E850396154 /* LibraryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryTests.swift; sourceTree = "<group>"; };
 		6FB72EDC48E8F4DC0C29D807 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		727EBD47F1177D064A535B61 /* MealieUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MealieUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		759796BABC02A1B716C470DA /* StepTimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepTimer.swift; sourceTree = "<group>"; };
 		76312C1FAB8F1D0423DC5954 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		7A2E05BAED7D62ABE258C3F2 /* SignInModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInModel.swift; sourceTree = "<group>"; };
 		7BBBA1AA159CDA170A67FA30 /* RecipeIngredientsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeIngredientsView.swift; sourceTree = "<group>"; };
@@ -115,6 +147,7 @@
 		81DABD2A2ECDCE3E191DA5C2 /* KeepsScreenAwake.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepsScreenAwake.swift; sourceTree = "<group>"; };
 		89BF7AD051D231328F3D83BC /* RecipeStepsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeStepsView.swift; sourceTree = "<group>"; };
 		89C11EEB48AF60F6E24DCBA1 /* MealieApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealieApp.swift; sourceTree = "<group>"; };
+		8A8F3C8CA3536E3E1140DC2B /* MealieTimers.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = MealieTimers.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		93D2DC470D0068912967A00A /* RecipeCollectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeCollectionView.swift; sourceTree = "<group>"; };
 		95CEB4FBC1E3DBC0FEE41B3A /* SignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInView.swift; sourceTree = "<group>"; };
 		9CE25032E7D742D927D08E48 /* SyncViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncViews.swift; sourceTree = "<group>"; };
@@ -135,9 +168,11 @@
 		DB44797FC5149B825DF89A81 /* StepImageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepImageTests.swift; sourceTree = "<group>"; };
 		DE4957984A8B72131C872A84 /* TimerViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerViews.swift; sourceTree = "<group>"; };
 		E3DFACEF47F30234297AD3EA /* WebLoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebLoginView.swift; sourceTree = "<group>"; };
+		F6262B910D76C419157350B3 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		F74903B3FF05EB42DA0AB564 /* Mealie.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Mealie.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		FEF5855B26B358024EEB3482 /* RecipeDebugLaunch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeDebugLaunch.swift; sourceTree = "<group>"; };
 		FF244E96A26E3BCB8D3EFFE2 /* DebugLaunch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugLaunch.swift; sourceTree = "<group>"; };
+		FF27EEBEB39E4B8845E385F3 /* TimerLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerLiveActivity.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -204,7 +239,10 @@
 				81DABD2A2ECDCE3E191DA5C2 /* KeepsScreenAwake.swift */,
 				FEF5855B26B358024EEB3482 /* RecipeDebugLaunch.swift */,
 				696528B93CBE6F538589AE93 /* StepIngredientMatcher.swift */,
+				759796BABC02A1B716C470DA /* StepTimer.swift */,
+				0E4580C9CFA34214BB67E41A /* SystemAlarms.swift */,
 				801AD44F76CA0F13CE60076C /* TimerCenter.swift */,
+				12A9C87AA50D3CB21E2CE764 /* TimerShared.swift */,
 				DE4957984A8B72131C872A84 /* TimerViews.swift */,
 			);
 			path = Cooking;
@@ -268,6 +306,16 @@
 			path = Resources;
 			sourceTree = "<group>";
 		};
+		A983670BFD5F6A49E5C391BC /* TimerWidget */ = {
+			isa = PBXGroup;
+			children = (
+				3D2C71964A50A8D7D9CE8F00 /* Info.plist */,
+				F6262B910D76C419157350B3 /* Localizable.xcstrings */,
+				FF27EEBEB39E4B8845E385F3 /* TimerLiveActivity.swift */,
+			);
+			path = TimerWidget;
+			sourceTree = "<group>";
+		};
 		C58FB551C24333DAF2AD5840 /* Settings */ = {
 			isa = PBXGroup;
 			children = (
@@ -281,6 +329,7 @@
 			children = (
 				9740009EFBAB845EFD134F1B /* App */,
 				8D0DB882A201D673F05D7705 /* Packages */,
+				A983670BFD5F6A49E5C391BC /* TimerWidget */,
 				D64D0335453694E2A0C27DF8 /* UITests */,
 				CB292CC8A8242D79F7B4B186 /* Products */,
 			);
@@ -290,6 +339,7 @@
 			isa = PBXGroup;
 			children = (
 				F74903B3FF05EB42DA0AB564 /* Mealie.app */,
+				8A8F3C8CA3536E3E1140DC2B /* MealieTimers.appex */,
 				727EBD47F1177D064A535B61 /* MealieUITests.xctest */,
 			);
 			name = Products;
@@ -342,10 +392,12 @@
 				EA613A160047EBA3DEBFD405 /* Sources */,
 				0064883FFD429D88944071B8 /* Resources */,
 				E482CE6899F312F8AE60860D /* Frameworks */,
+				2503B7C088ABC4ABA42BE1B2 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				C08810CAA217483ECC0C4DF4 /* PBXTargetDependency */,
 			);
 			name = Mealie;
 			packageProductDependencies = (
@@ -354,6 +406,24 @@
 			productName = Mealie;
 			productReference = F74903B3FF05EB42DA0AB564 /* Mealie.app */;
 			productType = "com.apple.product-type.application";
+		};
+		9E6461793D806C1AD82C1F00 /* MealieTimers */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0B6B3331D1B7BEB8160613FB /* Build configuration list for PBXNativeTarget "MealieTimers" */;
+			buildPhases = (
+				21A72BF27621FCDB78862DE1 /* Sources */,
+				27121C24432427F327C10CA9 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MealieTimers;
+			packageProductDependencies = (
+			);
+			productName = MealieTimers;
+			productReference = 8A8F3C8CA3536E3E1140DC2B /* MealieTimers.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -370,6 +440,10 @@
 						TestTargetID = 836704EEAB264AE401ABF476;
 					};
 					836704EEAB264AE401ABF476 = {
+						DevelopmentTeam = R73TT8S79V;
+						ProvisioningStyle = Automatic;
+					};
+					9E6461793D806C1AD82C1F00 = {
 						DevelopmentTeam = R73TT8S79V;
 						ProvisioningStyle = Automatic;
 					};
@@ -394,6 +468,7 @@
 			projectRoot = "";
 			targets = (
 				836704EEAB264AE401ABF476 /* Mealie */,
+				9E6461793D806C1AD82C1F00 /* MealieTimers */,
 				1C2C3C05A11C1EEAD2F40605 /* MealieUITests */,
 			);
 		};
@@ -410,9 +485,26 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		27121C24432427F327C10CA9 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3D94D1853DBCBB1B360AA608 /* Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		21A72BF27621FCDB78862DE1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				02322F17160546C3F811DB22 /* TimerLiveActivity.swift in Sources */,
+				23A65DDC4D21CA86CB1E4572 /* TimerShared.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		DE4E79B6E23A8EA3FE4E6A83 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -473,9 +565,12 @@
 				DD61DD9CC4E9C109D76C19E1 /* SignInView.swift in Sources */,
 				C595D4641B76A2F48CA03728 /* StepImageView.swift in Sources */,
 				8E93A5803C072FE4E4833163 /* StepIngredientMatcher.swift in Sources */,
+				7D90C50CC2F38F3AE24965EF /* StepTimer.swift in Sources */,
 				BA5F25E2BF06FB30640FA041 /* SyncViews.swift in Sources */,
+				9F59504D1412B8D94D66EBC0 /* SystemAlarms.swift in Sources */,
 				C587065CD7FECCB32D0D145D /* Theme.swift in Sources */,
 				6734D518F9BA1AE12EB188B4 /* TimerCenter.swift in Sources */,
+				88F1C4B151DFD1E4FD602FAE /* TimerShared.swift in Sources */,
 				2AC59D1A923607E8C1E50342 /* TimerViews.swift in Sources */,
 				DA7FE2823C4263351DF006B0 /* WebLoginView.swift in Sources */,
 			);
@@ -489,9 +584,44 @@
 			target = 836704EEAB264AE401ABF476 /* Mealie */;
 			targetProxy = 5E37730977BBDE0FF67FD6FB /* PBXContainerItemProxy */;
 		};
+		C08810CAA217483ECC0C4DF4 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 9E6461793D806C1AD82C1F00 /* MealieTimers */;
+			targetProxy = 1DA94240CB2EE4A371CB7F44 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		08DDD6891432C622B6EBB116 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_FILE = TimerWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dk.frankbille.mealie.timers;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		517719DA67240DF08FA0B487 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_FILE = TimerWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dk.frankbille.mealie.timers;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		6382ABCCAE620265A42003CE /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -694,6 +824,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		0B6B3331D1B7BEB8160613FB /* Build configuration list for PBXNativeTarget "MealieTimers" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				08DDD6891432C622B6EBB116 /* Debug */,
+				517719DA67240DF08FA0B487 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		2B10295036B39A29FFF8D65C /* Build configuration list for PBXNativeTarget "MealieUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
