@@ -13,6 +13,8 @@ public final class RecipeStore {
     public private(set) var tags: [Organizer] = []
     public private(set) var tools: [Organizer] = []
     public private(set) var cookbooks: [Cookbook] = []
+    /// Newest entry per recipe; read through `madeEntry(for:)`, which leaves out those too old to change.
+    private var made: [UUID: MadeEntry] = [:]
     public private(set) var syncState: SyncState = .idle
     public private(set) var lastSync: Date?
     /// Bytes used by the database and photos.
@@ -133,6 +135,42 @@ public final class RecipeStore {
         try? backend.database.queueFavorite(id, recipes[position].isFavorite)
         Task { await backend.engine.flushQuietly() }
     }
+
+    /// The latest cooking registered on this device, while it can still be changed.
+    public func madeEntry(for recipeID: UUID, now: Date = .now) -> MadeEntry? {
+        made[recipeID].flatMap { now.timeIntervalSince($0.madeAt) < MadeEntry.lifetime ? $0 : nil }
+    }
+
+    /// Registers that the recipe was cooked. Does nothing when that cooking is already registered.
+    public func recordMade(_ recipeID: UUID, now: Date = .now) {
+        guard let position = position(of: recipeID), madeEntry(for: recipeID, now: now) == nil else { return }
+        let entry = MadeEntry(recipeID: recipeID, madeAt: now)
+        made[recipeID] = entry
+        recipes[position].lastMade = max(entry.madeAt, recipes[position].lastMade ?? .distantPast)
+    }
+
+    /// Takes back `recordMade`, note included.
+    public func undoMade(_ recipeID: UUID) {
+        guard madeEntry(for: recipeID) != nil, let position = position(of: recipeID) else { return }
+        made[recipeID] = nil
+        recipes[position].lastMade = nil
+    }
+
+    /// How it turned out; an empty note removes it. Needs an entry that can still be changed.
+    public func setMadeNote(_ note: String, for recipeID: UUID) {
+        guard madeEntry(for: recipeID) != nil else { return }
+        made[recipeID]?.note = note.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// The user's own rating in whole stars; nil removes it.
+    public func setRating(_ stars: Int?, for recipeID: UUID) {
+        guard let position = position(of: recipeID) else { return }
+        let value = stars.map { Double(min(max($0, 1), 5)) }
+        recipes[position].userRating = value
+        recipes[position].rating = value
+    }
+
+    private func position(of id: UUID) -> Int? { summary(for: id) == nil ? nil : index?[id] }
 
     /// Incremental refresh. Cheap when nothing changed; coalesces concurrent calls. Without `force`,
     /// does nothing if the last sync was under a minute ago.
