@@ -75,8 +75,11 @@ for the UI, with screenshots in `.build/ui/<output>`. `scripts/test_changed.sh [
 
 GitHub Actions (`.github/workflows/pull-request.yml`) runs all tests on every pull request, drafts included, but not on `main`. The package,
 translations and Release build use the newest Xcode; the UI tests use Xcode 26 with an iOS 26 simulator, because the Xcode 27 machine only has iOS 27.
+On iPad only the tests listed in that file run: those that look or work differently there.
 GitHub's macOS machines can't run Docker, so `scripts/ci_server.sh` installs a fixed version of Mealie from source and seeds it. It has
 no web pages and no single sign-on, so those tests are skipped there. Raise its `version` when the app should be tested with a newer Mealie.
+The installed and seeded server is cached (`.github/actions/test-server`). The workflow also runs on `main`, only to keep that cache
+filled; GitHub drops a cache nobody used for 7 days, and the next run is then about two minutes slower.
 
 The app is in English and Danish (string catalogs in `App/Resources` and MealieKit); run `scripts/check_strings.sh` after changing any text.
 
@@ -109,6 +112,8 @@ Pitfalls:
 - `ui_test.sh` replaces earlier output with the same name. Tests can fail to start with "Busy" on a simulator that has just booted;
   restart the simulator and run again.
 - When a button or title is renamed, search `UITests` for the old text.
+- `waitForExistence` in the UI tests is our own (`UITestCase.swift`) and returns as soon as the element is there. Use
+  `waitForNonExistence` for something that should go away; the opposite of `waitForExistence` passes or fails too early.
 - Xcode may rewrite the `.xcstrings` files when building. If only their formatting changed, that is harmless; commit it.
 - After merging branches that both added files, run `xcodegen generate` rather than merging `project.pbxproj` by hand.
 

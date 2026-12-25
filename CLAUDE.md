@@ -52,15 +52,17 @@ The result of every piece of work is a pull request to `main`, tested and ready 
 
 ## Testing
 
-GitHub runs everything on every pull request, also drafts: package tests, translations, a Release build, and all UI tests on
-iPhone and iPad. Don't run the whole suite on the owner's computer; it is slow and gets in their way.
+GitHub runs everything on every pull request, also drafts: package tests, translations, a Release build, all UI tests on iPhone,
+and on iPad those listed in `.github/workflows/pull-request.yml`. Add a test there if it looks or works differently on iPad.
+Don't run the whole suite on the owner's computer; it is slow and gets in their way.
 
 1. While working: `scripts/test_changed.sh <udid>` runs what covers the changes, if that is few tests. It also says when to leave
    it to GitHub. A single UI test: `scripts/ui_test.sh <udid> <output> Class/test`. One simulator is enough.
 2. Push early and open the pull request as a **draft** (`gh pr create --draft`), then follow it with `gh pr checks --watch`.
    A new push cancels the run in progress, so collect fixes instead of pushing each one.
 3. Look at the screenshots: `gh run download <run> -n screenshots-iPhone -D .build/ui/ci-iPhone` (and `-iPad`). They are kept for
-   30 days; those of the last merged pull request serve as "before". When a run fails, `logs-<device>` has the logs and result bundle.
+   30 days; those of the last merged pull request serve as "before". `logs-<device>` has the logs, and when a run fails
+   `result-<device>` has the result bundle.
 4. When all checks pass and the screenshots look right, finish the description and mark it ready: `gh pr ready`.
 
 ## Text
