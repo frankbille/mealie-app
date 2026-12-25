@@ -214,7 +214,7 @@ final class CookingTests: UITestCase {
         tapTab("Search")
         let field = app.searchFields.firstMatch
         if !field.waitForExistence(timeout: 3) { app.navigationBars["Search"].buttons["Search"].tap() }
-        field.tap(); field.typeText("soup"); sleep(1); snap("1-keyboard")
+        field.tap(); field.typeText("soup"); snap("1-keyboard")
         // The system hides the accessory behind the keyboard; if it is visible at all it must not cover the field.
         if pill.isHittable { assertNoOverlap(pill, field, "search field"); assertNoOverlap(pill, app.keyboards.firstMatch, "keyboard") }
     }
@@ -230,19 +230,19 @@ final class CookingTests: UITestCase {
         XCTAssertEqual(cookingTimers.count, 1)
         let alone = cookingTimers.firstMatch.frame.width
         XCTAssertGreaterThan(alone, 300)
-        sleep(1); snap("timers-1-one")
+        snap("timers-1-one")
         next(); next()
         button(containing: "Start 20 min timer").tap()
         XCTAssertTrue(cookingTimers.element(boundBy: 1).waitForExistence(timeout: 3))
         XCTAssertLessThan(cookingTimers.firstMatch.frame.width, alone / 2 + 1)
         XCTAssertEqual(cookingTimers.firstMatch.frame.width, cookingTimers.element(boundBy: 1).frame.width, accuracy: 1)
-        sleep(1); snap("timers-2-two")
+        snap("timers-2-two")
         app.buttons["Previous step"].tap()
         button(containing: "Start 1 min timer").tap()
         XCTAssertTrue(cookingTimers.element(boundBy: 2).waitForExistence(timeout: 3))
         XCTAssertTrue(cookingTimers.firstMatch.label.contains(", 0:") || cookingTimers.firstMatch.label.contains(", 1:00"),
                       "soonest should be first: \(cookingTimers.firstMatch.label)")
-        sleep(1); snap("timers-3-three")
+        snap("timers-3-three")
     }
 
     func testTappingTimerGoesToItsStep() {
@@ -275,7 +275,7 @@ final class CookingTests: UITestCase {
         next()
         assertStep(2)
         cookingTimers.firstMatch.press(forDuration: 1.2)
-        XCTAssertTrue(app.buttons["Go to step 1"].waitForExistence(timeout: 3)); sleep(1); snap("hold-1-menu")
+        XCTAssertTrue(app.buttons["Go to step 1"].waitForExistence(timeout: 3)); snap("hold-1-menu")
         app.buttons["Cancel timer"].firstMatch.tap()
         XCTAssertTrue(cookingTimers.firstMatch.waitForNonExistence(timeout: 3))
         assertStep(2)
@@ -295,7 +295,7 @@ final class CookingTests: UITestCase {
         app.buttons["Close"].firstMatch.tap(); app.buttons["Save and Leave"].tap()
         XCTAssertTrue(pill.waitForExistence(timeout: 3))
         pill.press(forDuration: 1.2)
-        XCTAssertTrue(app.buttons["Cancel timer"].waitForExistence(timeout: 3)); sleep(1); snap("page-2-pill-menu")
+        XCTAssertTrue(app.buttons["Cancel timer"].waitForExistence(timeout: 3)); snap("page-2-pill-menu")
         app.buttons["Cancel timer"].firstMatch.tap()
         XCTAssertTrue(pill.waitForNonExistence(timeout: 3))
     }

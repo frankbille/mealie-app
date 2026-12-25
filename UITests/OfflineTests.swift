@@ -11,6 +11,6 @@ final class OfflineTests: UITestCase {
         openRecipeBySearch("lentil", card: "Red Lentil")
         XCTAssertTrue(button(containing: "cooking").waitForExistence(timeout: 5), "recipe body missing offline")
         sleep(2); snap("2-recipe-offline")
-        startCooking(); next(); sleep(1); snap("3-cooking-offline")
+        startCooking(); next(); snap("3-cooking-offline")
     }
 }

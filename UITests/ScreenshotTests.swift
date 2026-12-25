@@ -8,12 +8,12 @@ final class ScreenshotTests: UITestCase {
     func testKeyScreens() {
         launch(["-resetCooking", "-noPermission", "-recipe", soup, "-timers", "-cook", "1"])
         // Preparation step with timers running.
-        XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 5)); sleep(1); snap("3-prep-step")
+        XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 5)); snap("3-prep-step")
         app.buttons["Close"].firstMatch.tap(); app.buttons["Save and Leave"].tap()
-        sleep(1); snap("2-recipe")
-        app.swipeUp(); sleep(1); snap("2b-recipe-ingredients")
+        snap("2-recipe")
+        app.swipeUp(); snap("2b-recipe-ingredients")
         app.navigationBars.buttons.firstMatch.tap()
-        sleep(1); snap("1-library")
+        snap("1-library")
     }
 
     func testIPadLandscape() throws {
@@ -29,7 +29,7 @@ final class ScreenshotTests: UITestCase {
         snap("2-sidebar")
         for name in ["Weeknight Dinners", "Soup"] { XCTAssertTrue(app.descendants(matching: .any)[name].firstMatch.exists, "sidebar lacks section entry \(name)") }
         app.launchArguments = ["-noPermission", "-recipe", soup, "-cook", "1"] + Self.english; app.terminate(); app.launch()
-        XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 10)); sleep(1); snap("3-prep-landscape")
+        XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 10)); snap("3-prep-landscape")
         XCTAssertTrue(app.staticTexts["Ingredients"].exists, "side panel expected in landscape")
         let before = app.staticTexts["Step 1 of 4"].exists
         app.windows.firstMatch.tap(); app.typeKey(.rightArrow, modifierFlags: [])
