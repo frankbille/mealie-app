@@ -45,8 +45,6 @@ jobs:
           persist-credentials: false
       - run: brew install xcodegen
       - uses: ./.github/actions/test-server
-        with:
-          meanwhile: swift build --build-tests --package-path Packages/MealieKit
       - name: Package tests
         working-directory: Packages/MealieKit
         env:
@@ -94,10 +92,14 @@ jobs:
           [ -n "$id" ] || { echo "No $SIMULATOR with iOS 26.5"; exit 1; }
           echo "SIMULATOR_ID=$id" >> "$GITHUB_ENV"
           xcrun simctl boot "$id"
+      # The build takes longest, so it starts first and the server is made ready meanwhile.
+      - name: Start the build
+        run: |
+          mkdir -p .build
+          nohup sh -c 'scripts/bt.sh "$SIMULATOR_ID"; echo $? >.build/bt.status' >.build/bt.out 2>&1 &
+      - uses: ./.github/actions/test-server
       - name: Build
-        uses: ./.github/actions/test-server
-        with:
-          meanwhile: scripts/bt.sh "$SIMULATOR_ID"
+        run: until [ -s .build/bt.status ]; do sleep 1; done; cat .build/bt.out; exit "$(cat .build/bt.status)"
       - name: Test
         run: xcrun simctl bootstatus "$SIMULATOR_ID" && scripts/ui_test.sh "$SIMULATOR_ID" ${{ matrix.device }} ${{ matrix.tests }}
       - name: Keep the screenshots
