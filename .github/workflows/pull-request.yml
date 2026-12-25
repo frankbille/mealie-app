@@ -1,8 +1,11 @@
 name: Pull request
 
-# Drafts are tested too, so a pull request can be opened early to run everything. main only changes through pull requests.
+# Drafts are tested too, so a pull request can be opened early to run everything. main only changes through pull requests,
+# so there it only keeps the installed test server in the cache, where pull requests can find it.
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -17,9 +20,21 @@ env:
   HOMEBREW_NO_INSTALL_CLEANUP: 1
 
 jobs:
+  server:
+    name: Cache the test server
+    if: github.event_name == 'push'
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/test-server
+
   # The newest Xcode, which is what the app is installed with.
   package:
     name: Package, strings and Release build
+    if: github.event_name != 'push'
     runs-on: xcode-27
     timeout-minutes: 30
     env:
@@ -28,10 +43,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: brew install xcodegen
-      - name: Start the test server
-        run: scripts/ci_server.sh
+      - uses: ./.github/actions/test-server
+        with:
+          meanwhile: swift build --build-tests --package-path Packages/MealieKit
       - name: Package tests
         working-directory: Packages/MealieKit
         env:
@@ -47,6 +62,7 @@ jobs:
   # iOS 26, the oldest system the app supports. The Xcode 27 image only has iOS 27 simulators.
   ui:
     name: UI tests (${{ matrix.device }})
+    if: github.event_name != 'push'
     runs-on: macos-26
     timeout-minutes: 75
     strategy:
@@ -54,7 +70,15 @@ jobs:
       matrix:
         include:
           - {device: iPhone, simulator: iPhone 17 Pro}
-          - {device: iPad, simulator: iPad Pro 11-inch (M5)}
+          # What looks or works differently on iPad. The rest is the same code as on iPhone and runs only there.
+          - device: iPad
+            simulator: iPad Pro 11-inch (M5)
+            tests: >-
+              ScreenshotTests JourneyTests DanishTests/testLibraryAndSettings DanishTests/testSearchAndFilter
+              DanishTests/testRecipeAndCooking CookingTests/testHardwareKeyboardOnIPad CookingTests/testLeaveShowsPillAndReturnsToStep
+              CookingTests/testOneTimerThenSeveral CookingTests/testPillStaysClearOfSearchKeyboard CookingTests/testSystemAlarmOnTheLockScreen
+              LibraryTests/testFilterByCategoryShowsChipsAndCounts LibraryTests/testCookbooksOpen ShareTests/testShareFromGridContextMenu
+              StepImageTests/testPicturesOnRecipePageAndWhileCooking StepImageTests/testSynchronizationSettings
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app
       SIMULATOR: ${{ matrix.simulator }}
@@ -62,7 +86,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: brew install xcodegen
       - name: Start the simulator
         run: |
@@ -71,12 +94,12 @@ jobs:
           [ -n "$id" ] || { echo "No $SIMULATOR with iOS 26.5"; exit 1; }
           echo "SIMULATOR_ID=$id" >> "$GITHUB_ENV"
           xcrun simctl boot "$id"
-      - name: Start the test server
-        run: scripts/ci_server.sh
       - name: Build
-        run: scripts/bt.sh "$SIMULATOR_ID"
+        uses: ./.github/actions/test-server
+        with:
+          meanwhile: scripts/bt.sh "$SIMULATOR_ID"
       - name: Test
-        run: xcrun simctl bootstatus "$SIMULATOR_ID" && scripts/ui_test.sh "$SIMULATOR_ID" ${{ matrix.device }}
+        run: xcrun simctl bootstatus "$SIMULATOR_ID" && scripts/ui_test.sh "$SIMULATOR_ID" ${{ matrix.device }} ${{ matrix.tests }}
       - name: Keep the screenshots
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -85,15 +108,22 @@ jobs:
           path: .build/ui/${{ matrix.device }}/*.png
           include-hidden-files: true # .build
           retention-days: 30
-      - name: Keep the logs of a failed run
-        if: failure()
+      - name: Keep the logs
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: logs-${{ matrix.device }}
           path: |
             .build/bt.log
             .build/ui/*.log
-            .build/ui/*.xcresult
             .build/ci-server/log
+          include-hidden-files: true
+          retention-days: 7
+      - name: Keep the result bundle of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: result-${{ matrix.device }}
+          path: .build/ui/*.xcresult
           include-hidden-files: true
           retention-days: 7
