@@ -148,5 +148,6 @@ private struct NoteSheet: View {
         }
         .tint(Theme.accent)
         .presentationDetents([.medium, .large])
+        .presentationBackground(Color(.systemGroupedBackground))
     }
 }
