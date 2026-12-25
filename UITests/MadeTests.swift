@@ -3,9 +3,10 @@ import XCTest
 /// Finishing a recipe registers it as made, with optional stars and a note. Everything is taken back at the end.
 @MainActor
 final class MadeTests: UITestCase {
-    private let pancakes = "fluffy-buttermilk-pancakes"
+    /// One each, so an iPhone and an iPad testing at the same time don't undo each other's dates on a shared server.
+    private var recipe: String { isPad ? "banana-bread" : "fluffy-buttermilk-pancakes" }
     /// Opens the preparation view on the Done page.
-    private var finish: [String] { ["-resetCooking", "-noPermission", "-recipe", pancakes, "-cook", "99"] }
+    private var finish: [String] { ["-resetCooking", "-noPermission", "-recipe", recipe, "-cook", "99"] }
 
     func testFinishRateNoteAndUndo() {
         startClean()
