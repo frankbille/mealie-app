@@ -61,7 +61,7 @@ final class LibraryTests: UITestCase {
         card.tap()
         remove.tap()   // leave the server as found
         app.navigationBars.buttons.firstMatch.tap()
-        XCTAssertFalse(button(containing: "Red Lentil").waitForExistence(timeout: 2), "unfavorited recipe should leave Favorites")
+        XCTAssertTrue(card.waitForNonExistence(timeout: 5), "unfavorited recipe should leave Favorites")
     }
 
     func testFilterByCategoryShowsChipsAndCounts() {

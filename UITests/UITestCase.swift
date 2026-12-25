@@ -12,8 +12,15 @@ class UITestCase: XCTestCase {
 
     override func setUp() async throws { continueAfterFailure = false }
 
+    /// Waits until the screen stands still, so that a transition is not caught halfway.
     func snap(_ name: String) {
-        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        var screen = XCUIScreen.main.screenshot(), previous: Data?
+        for _ in 0..<8 where screen.pngRepresentation != previous {
+            previous = screen.pngRepresentation
+            usleep(100_000)
+            screen = XCUIScreen.main.screenshot()
+        }
+        let shot = XCTAttachment(screenshot: screen)
         shot.name = name; shot.lifetime = .keepAlways
         add(shot)
     }
@@ -23,19 +30,22 @@ class UITestCase: XCTestCase {
         if !Self.sessionChecked {
             // Debug arguments can hide the library, and with it the "Sign in again" banner; look once, plainly.
             Self.sessionChecked = true
-            launch(["-noPermission"]); app.terminate()
+            open(["-noPermission"], file: file, line: line)
+            if button(containing: "Sign in again").waitForExistence(timeout: 3) { signOut(); signIn(); dismissSavePasswordPrompt() }
+            app.terminate()
         }
+        open(arguments, file: file, line: line)
+    }
+
+    private func open(_ arguments: [String], file: StaticString, line: UInt) {
         // Sort order is persisted by the app; pin it so tests do not depend on what a previous run chose.
         let language = arguments.contains("-AppleLanguages") ? [] : Self.english
         app.launchArguments = arguments + language + ["-librarySort", "recentlyAdded"]
         app.launch()
-        let server = app.textFields.firstMatch
-        let deadline = Date.now + 20
-        while !server.exists, !app.navigationBars.firstMatch.exists, Date.now < deadline { usleep(200_000) }
-        if server.exists { signIn() }
-        else if button(containing: "Sign in again").waitForExistence(timeout: 3) { signOut(); signIn() }
-        XCTAssertTrue(app.navigationBars.firstMatch.waitForExistence(timeout: 20), "nothing opened after launch", file: file, line: line)
-        dismissSavePasswordPrompt()
+        let server = app.textFields.firstMatch, bar = app.navigationBars.firstMatch
+        poll(timeout: 20) { server.exists || bar.exists }
+        if server.exists { signIn(); dismissSavePasswordPrompt() }
+        XCTAssertTrue(bar.waitForExistence(timeout: 20), "nothing opened after launch", file: file, line: line)
     }
 
     func relaunch(_ arguments: [String] = []) {
@@ -80,9 +90,11 @@ class UITestCase: XCTestCase {
         XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 10))
     }
 
-    func dismissSavePasswordPrompt() {
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        for host in [app, springboard] where host.buttons["Not Now"].waitForExistence(timeout: 1) { host.buttons["Not Now"].tap() }
+    /// The system offers to save the password a moment after signing in with it, but not every time.
+    private func dismissSavePasswordPrompt() {
+        let prompts = [app, XCUIApplication(bundleIdentifier: "com.apple.springboard")].map { $0.buttons["Not Now"] }
+        poll(timeout: 4) { prompts.contains { $0.exists } }
+        prompts.first { $0.exists }?.tap()
     }
 
     func button(containing text: String) -> XCUIElement {
@@ -121,7 +133,8 @@ class UITestCase: XCTestCase {
         let start = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Start cooking' OR label BEGINSWITH 'Continue cooking'")).firstMatch
         XCTAssertTrue(start.waitForExistence(timeout: 8), "no cooking button")
         start.tap()
-        XCTAssertTrue(app.staticTexts["Gather ingredients"].waitForExistence(timeout: 5) || app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Step'")).firstMatch.exists)
+        let page = app.staticTexts.matching(NSPredicate(format: "label == 'Gather ingredients' OR label MATCHES 'Step [0-9]+ of [0-9]+'")).firstMatch
+        XCTAssertTrue(page.waitForExistence(timeout: 5), "cooking did not open")
     }
 
     func next() { app.buttons.matching(NSPredicate(format: "label IN {'Next step','Start cooking','Finish'}")).firstMatch.tap() }
@@ -138,4 +151,22 @@ class UITestCase: XCTestCase {
     var cookingTimers: XCUIElementQuery { app.buttons.matching(identifier: "cooking-timer") }
 
     var pill: XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Timer,'")).firstMatch }
+}
+
+/// Looks at once and then five times a second, until the condition holds or the time is up.
+@MainActor @discardableResult
+func poll(timeout: TimeInterval, until condition: () -> Bool) -> Bool {
+    let deadline = Date.now + timeout
+    while !condition() {
+        guard Date.now < deadline else { return false }
+        usleep(200_000)
+    }
+    return true
+}
+
+/// These take the place of XCTest's own in all tests. Those wait a second before the first look, and between looks,
+/// also for something that is already on screen.
+extension XCUIElement {
+    @nonobjc func waitForExistence(timeout: TimeInterval) -> Bool { poll(timeout: timeout) { exists } }
+    @nonobjc func waitForNonExistence(timeout: TimeInterval) -> Bool { poll(timeout: timeout) { !exists } }
 }
