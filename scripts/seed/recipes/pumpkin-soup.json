@@ -1,0 +1,58 @@
+{
+  "name": "Pumpkin Soup with Ginger and Coconut Milk",
+  "description": "Velvety roasted pumpkin with a warm kick of ginger, rounded off with coconut milk and toasted seeds.",
+  "servings": 4,
+  "prepMinutes": 20,
+  "cookMinutes": 55,
+  "totalMinutes": 75,
+  "categories": [
+    "Soup"
+  ],
+  "tags": [
+    "vegetarian",
+    "make ahead",
+    "budget"
+  ],
+  "tools": [
+    "Stick blender",
+    "Dutch oven",
+    "Baking sheet"
+  ],
+  "ingredients": [
+    {
+      "section": "Soup",
+      "text": "1 kg pumpkin, peeled and cubed"
+    },
+    "1 tbsp oil",
+    "1 onion, chopped",
+    "2 cloves garlic",
+    "1 tbsp grated ginger",
+    "800 ml vegetable stock",
+    "200 ml coconut milk",
+    "1 tbsp lime juice",
+    {
+      "section": "Topping",
+      "text": "3 tbsp pumpkin seeds"
+    },
+    "Chilli flakes"
+  ],
+  "steps": [
+    "Heat the oven to 200 °C. Toss the pumpkin with the oil on a baking sheet and roast for 30 minutes.",
+    "Soften the onion in a Dutch oven for 7 minutes, then add the garlic and ginger.",
+    "Add the pumpkin and stock and simmer for 15 minutes.",
+    "Blend until smooth, then stir in the coconut milk and lime juice.",
+    {
+      "section": "Topping",
+      "text": "Toast the pumpkin seeds in a dry pan for 3-4 minutes."
+    },
+    "Ladle into bowls and scatter over the seeds and chilli."
+  ],
+  "nutrition": {
+    "calories": "260",
+    "proteinContent": "7 g",
+    "fatContent": "17 g",
+    "carbohydrateContent": "24 g",
+    "fiberContent": "4 g"
+  },
+  "photo": "pumpkin-soup.jpg"
+}

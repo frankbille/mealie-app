@@ -1,0 +1,34 @@
+{
+  "name": "Greek Salad",
+  "description": "Chunky vegetables, salty feta and plenty of good olive oil.",
+  "servings": 4,
+  "prepMinutes": 15,
+  "totalMinutes": 15,
+  "categories": [
+    "Salads"
+  ],
+  "tags": [
+    "quick",
+    "vegetarian"
+  ],
+  "tools": [
+    "Chef's knife"
+  ],
+  "ingredients": [
+    "4 ripe tomatoes, in wedges",
+    "1 cucumber, in half-moons",
+    "1 green pepper, sliced",
+    "1/2 red onion, thinly sliced",
+    "100 g Kalamata olives",
+    "200 g feta",
+    "3 tbsp extra virgin olive oil",
+    "1 tbsp red wine vinegar",
+    "1 tsp dried oregano"
+  ],
+  "steps": [
+    "Put the tomatoes, cucumber, pepper and onion in a wide bowl.",
+    "Whisk the oil and vinegar and toss through the vegetables.",
+    "Top with the olives and feta and sprinkle with oregano."
+  ],
+  "photo": "greek-salad.jpg"
+}

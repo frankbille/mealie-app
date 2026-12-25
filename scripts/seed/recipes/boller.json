@@ -1,0 +1,38 @@
+{
+  "name": "Boller",
+  "description": "Bløde, lune boller til morgenbordet eller madpakken.",
+  "yield": "12 boller",
+  "prepMinutes": 20,
+  "cookMinutes": 15,
+  "totalMinutes": 100,
+  "categories": [
+    "Baking"
+  ],
+  "tags": [
+    "kid friendly",
+    "budget",
+    "make ahead",
+    "vegetarian"
+  ],
+  "tools": [
+    "Baking sheet"
+  ],
+  "ingredients": [
+    "25 g gær",
+    "3 dl lunken mælk",
+    "50 g smør, smeltet",
+    "1 spsk sukker",
+    "1 1/2 tsk salt",
+    "1 æg",
+    "ca. 550 g hvedemel",
+    "1 æg til pensling"
+  ],
+  "steps": [
+    "Rør gæren ud i den lune mælk.",
+    "Tilsæt smør, sukker, salt og æg, og ælt melet i lidt ad gangen i 8-10 minutter.",
+    "Lad dejen hæve tildækket i 45 minutter.",
+    "Form 12 boller, sæt dem på en bageplade, og lad dem efterhæve i 20 minutter.",
+    "Pensl med æg og bag ved 200 °C i 12-15 minutter."
+  ],
+  "photo": "boller.jpg"
+}

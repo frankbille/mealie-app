@@ -1,0 +1,41 @@
+{
+  "name": "Creamy Chicken and Mushroom Pasta",
+  "description": "Browned mushrooms and chicken in a light cream sauce, tossed through tagliatelle.",
+  "servings": 4,
+  "prepMinutes": 10,
+  "cookMinutes": 25,
+  "totalMinutes": 35,
+  "categories": [
+    "Dinner"
+  ],
+  "tags": [
+    "weeknight",
+    "kid friendly",
+    "quick"
+  ],
+  "tools": [
+    "Chef's knife"
+  ],
+  "ingredients": [
+    "350 g tagliatelle",
+    "2 tbsp olive oil",
+    "400 g chicken breast, in strips",
+    "250 g mushrooms, sliced",
+    "1 shallot, chopped",
+    "2 cloves garlic, sliced",
+    "100 ml white wine or stock",
+    "200 ml single cream",
+    "40 g grated parmesan",
+    "1 tsp thyme leaves",
+    "Salt and pepper"
+  ],
+  "steps": [
+    "Bring a large pan of salted water to the boil and cook the pasta for 8-10 minutes.",
+    "Meanwhile, brown the chicken in half the oil for 5 minutes, then set aside.",
+    "Fry the mushrooms in the remaining oil until deeply golden, about 6 minutes.",
+    "Add the shallot and garlic and cook for 2 minutes.",
+    "Pour in the wine and let it bubble for 1 minute, then add the cream, thyme and chicken. Simmer for 5 minutes.",
+    "Toss with the drained pasta and parmesan, loosening with a little pasta water."
+  ],
+  "photo": "creamy-chicken-mushroom-pasta.jpg"
+}

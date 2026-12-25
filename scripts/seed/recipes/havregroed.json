@@ -1,0 +1,30 @@
+{
+  "name": "Havregrød med æble og kanel",
+  "description": "Varm og mættende morgenmad på ti minutter.",
+  "servings": 2,
+  "totalMinutes": 10,
+  "categories": [
+    "Breakfast"
+  ],
+  "tags": [
+    "quick",
+    "budget",
+    "vegetarian",
+    "kid friendly"
+  ],
+  "tools": [],
+  "ingredients": [
+    "2 dl havregryn",
+    "4 dl vand eller mælk",
+    "1 knivspids salt",
+    "1 æble",
+    "1/2 tsk kanel",
+    "1 spsk rørsukker"
+  ],
+  "steps": [
+    "Kom havregryn, væske og salt i en gryde.",
+    "Kog op under omrøring, og lad grøden simre i 3-5 minutter.",
+    "Riv halvdelen af æblet i grøden, og skær resten i tern til toppen.",
+    "Drys med kanel og sukker, og spis den med det samme."
+  ]
+}

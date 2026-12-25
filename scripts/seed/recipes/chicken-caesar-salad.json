@@ -1,0 +1,59 @@
+{
+  "name": "Chicken Caesar Salad",
+  "description": "Crisp lettuce, juicy chicken and crunchy croutons in a sharp, garlicky dressing.",
+  "servings": 2,
+  "prepMinutes": 15,
+  "cookMinutes": 20,
+  "totalMinutes": 35,
+  "categories": [
+    "Salads"
+  ],
+  "tags": [
+    "quick",
+    "weeknight"
+  ],
+  "tools": [
+    "Chef's knife",
+    "Baking sheet"
+  ],
+  "ingredients": [
+    {
+      "section": "Croutons",
+      "text": "3 slices day-old bread, cubed"
+    },
+    "1 tbsp olive oil",
+    {
+      "section": "Chicken",
+      "text": "2 chicken breasts"
+    },
+    "2 tsp rapeseed oil",
+    "1/2 tsp salt",
+    {
+      "section": "Dressing",
+      "text": "4 tbsp mayonnaise"
+    },
+    "2 tbsp lemon juice",
+    "1 small clove garlic, crushed",
+    "1 tsp Dijon mustard",
+    "30 g grated parmesan",
+    {
+      "section": "To serve",
+      "text": "2 heads romaine lettuce"
+    }
+  ],
+  "steps": [
+    "Heat the oven to 200 °C. Toss the bread with oil on a baking sheet and bake for 8-10 minutes.",
+    "Flatten the chicken slightly, then rub it with the oil and salt.",
+    "Fry over medium-high heat for 6-7 minutes on each side, until cooked through.",
+    "Rest the chicken for 5 minutes, then slice it.",
+    "Whisk the dressing ingredients with a splash of water.",
+    "Tear the lettuce into a bowl, toss with the dressing and top with chicken and croutons."
+  ],
+  "nutrition": {
+    "calories": "610",
+    "proteinContent": "46 g",
+    "fatContent": "38 g",
+    "carbohydrateContent": "22 g"
+  },
+  "photo": "chicken-caesar-salad.jpg"
+}

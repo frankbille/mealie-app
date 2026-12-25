@@ -62,13 +62,21 @@ Boot them first (`xcrun simctl boot <id>`) and shut them down afterwards.
 Test server: `docker run -d --name mealie-app-dev -p 127.0.0.1:9925:9000 -e BASE_URL=http://localhost:9925 ghcr.io/mealie-recipes/mealie:latest`,
 wait until it answers: `curl -s -o /dev/null --retry 60 --retry-delay 1 --retry-all-errors http://localhost:9925/api/app/about`,
 then `python3 scripts/seed_dev_server.py` (`--step-images` only adds the recipe with pictures in its steps). Login `changeme@example.com` / `MyPassword`.
+The recipes are in `scripts/seed/recipes` and their photos in `scripts/seed/photos`, so seeding needs no other server. They are written for
+this project, and the photos are CC0 or public domain: never add recipes or photos from recipe sites or from the owner's server.
 
 Single sign-on: run `python3 scripts/mock_oidc.py` and recreate the container with `-e OIDC_AUTH_ENABLED=true -e OIDC_SIGNUP_ENABLED=true
 -e OIDC_CONFIGURATION_URL=http://host.docker.internal:9555/.well-known/openid-configuration -e OIDC_CLIENT_ID=mealie -e OIDC_CLIENT_SECRET=secret
 -e OIDC_PROVIDER_NAME=TestID`. Without it the single sign-on tests are skipped.
 
 Tests: `swift test` in `Packages/MealieKit`; `scripts/bt.sh <simulator>` then `scripts/ui_test.sh <simulator> <output> [Class[/test]]`
-for the UI, with screenshots in `.build/ui/<output>`.
+for the UI, with screenshots in `.build/ui/<output>`. `scripts/test_changed.sh [simulator]` picks the tests that cover the changes since
+`main`, and runs them if they are few; when source folders or test classes are added, update its list.
+
+GitHub Actions (`.github/workflows/pull-request.yml`) runs all tests on every pull request, drafts included, but not on `main`. The package,
+translations and Release build use the newest Xcode; the UI tests use Xcode 26 with an iOS 26 simulator, because the Xcode 27 machine only has iOS 27.
+GitHub's macOS machines can't run Docker, so `scripts/ci_server.sh` installs a fixed version of Mealie from source and seeds it. It has
+no web pages and no single sign-on, so those tests are skipped there. Raise its `version` when the app should be tested with a newer Mealie.
 
 The app is in English and Danish (string catalogs in `App/Resources` and MealieKit); run `scripts/check_strings.sh` after changing any text.
 
@@ -85,6 +93,8 @@ The package's `LiveTests` are skipped unless `MEALIE_TEST_URL` is set, e.g. to t
 
 Pitfalls:
 
+- An object that does something when it is created (`TimerCenter`) belongs in `MealieApp`, not in a view's `@State`. Built with Xcode 26,
+  that makes and discards one on every re-render; Xcode 27 makes only one, which hides the mistake.
 - Alarm permission can't be reset in a simulator (`simctl privacy` has no such service). The system alarm tests need an
   install where it was never refused: `xcrun simctl uninstall <id> dk.frankbille.mealie` first.
 - Read `AlarmManager.alarms` when deciding what is gone, not the value from `alarmUpdates`, which can predate the last

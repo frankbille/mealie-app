@@ -1,0 +1,29 @@
+{
+  "name": "Pesto",
+  "description": "Bright basil pesto in five minutes.",
+  "yield": "1 jar",
+  "totalMinutes": 5,
+  "categories": [
+    "Dinner"
+  ],
+  "tags": [
+    "quick",
+    "vegetarian"
+  ],
+  "tools": [
+    "Stick blender"
+  ],
+  "ingredients": [
+    "2 large handfuls of basil",
+    "30 g pine nuts, toasted",
+    "1 small clove garlic",
+    "40 g grated parmesan",
+    "100 ml olive oil",
+    "1/2 tsp salt"
+  ],
+  "steps": [
+    "Toast the pine nuts in a dry pan for 2-3 minutes.",
+    "Blend the basil, nuts, garlic and salt with a stick blender until roughly chopped.",
+    "Pour in the oil while blending, then stir in the parmesan."
+  ]
+}

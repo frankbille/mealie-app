@@ -1,0 +1,39 @@
+{
+  "name": "Kartoffel-porresuppe",
+  "description": "Cremet og mild suppe af få, billige råvarer.",
+  "servings": 4,
+  "prepMinutes": 15,
+  "cookMinutes": 25,
+  "totalMinutes": 40,
+  "categories": [
+    "Soup"
+  ],
+  "tags": [
+    "budget",
+    "one pot",
+    "vegetarian"
+  ],
+  "tools": [
+    "Stick blender",
+    "Dutch oven",
+    "Chef's knife"
+  ],
+  "ingredients": [
+    "2 porrer",
+    "600 g kartofler",
+    "1 løg",
+    "25 g smør",
+    "1 l grøntsagsbouillon",
+    "1 dl fløde",
+    "Salt og peber",
+    "Purløg til pynt"
+  ],
+  "steps": [
+    "Skær porrerne i ringe og skyl dem godt. Skræl og tern kartofler og løg.",
+    "Svits løg og porrer i smørret i 5 minutter.",
+    "Tilsæt kartofler og bouillon, og lad det simre i 20 minutter.",
+    "Blend suppen, rør fløden i, og smag til.",
+    "Drys med klippet purløg."
+  ],
+  "photo": "kartoffelporresuppe.jpg"
+}

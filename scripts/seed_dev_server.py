@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Seed a disposable local Mealie server with realistic demo data.
 
-Standard library only. Idempotent: existing recipes (by name or by source URL),
-categories, tags, tools, units, foods and cookbooks are reused rather than
-duplicated.
+Standard library only, and no request goes anywhere but the Mealie server: the
+recipes are original ones in scripts/seed/recipes/*.json and their CC0 / public
+domain photos are in scripts/seed/photos (see SOURCES.md there). Two more recipes
+with structured ingredients are built by this script and are the newest.
+
+Idempotent: existing recipes (by name), categories, tags, tools, units, foods and
+cookbooks are reused rather than duplicated.
 
 Usage:
     python3 scripts/seed_dev_server.py [--url http://localhost:9925] [--bulk N]
@@ -15,67 +19,19 @@ import argparse
 import json
 import struct
 import sys
-import threading
 import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
 import zlib
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 USER_AGENT = "mealie-seed-client/1.0"
 ADMIN_USER = "changeme@example.com"
 ADMIN_PASSWORD = "MyPassword"
-IMPORT_THREADS = 4
-IMPORT_TARGET = 20
 BULK_THREADS = 8
-
-IMPORT_URLS = [
-    # bbcgoodfood.com
-    "https://www.bbcgoodfood.com/recipes/chicken-mushroom-hot-pot",
-    "https://www.bbcgoodfood.com/recipes/marry-me-chicken",
-    "https://www.bbcgoodfood.com/recipes/spaghetti-carbonara",
-    "https://www.bbcgoodfood.com/recipes/classic-scones",
-    "https://www.bbcgoodfood.com/recipes/beef-stroganoff",
-    "https://www.bbcgoodfood.com/recipes/chicken-tikka-masala",
-    # recipetineats.com
-    "https://www.recipetineats.com/beef-cheek-ragu-pasta-cook-eat-thrice/",
-    "https://www.recipetineats.com/giant-hash-brown/",
-    "https://www.recipetineats.com/homemade-teriyaki-sauce/",
-    "https://www.recipetineats.com/slow-cooker-marinara-sauce/",
-    "https://www.recipetineats.com/mexican-couscous-express/",
-    "https://www.recipetineats.com/chili-con-carne-corn-bread-pie/",
-    "https://www.recipetineats.com/kfc-oven-baked-fried-chicken-tenders/",
-    "https://www.recipetineats.com/shepherds-pie-potato-skins/",
-    "https://www.recipetineats.com/syrian-chicken-giant-couscous/",
-    "https://www.recipetineats.com/huevos-rancheros-tortilla-bowls/",
-    # loveandlemons.com
-    "https://www.loveandlemons.com/spinach-and-soba-noodle-soup/",
-    "https://www.loveandlemons.com/sweet-potato-pear-soup/",
-    "https://www.loveandlemons.com/tomato-vegetable-curry-cardamom-yogurt/",
-    "https://www.loveandlemons.com/avocado-chickpea-salad-sandwich/",
-    "https://www.loveandlemons.com/carrot-oat-chocolate-chip-cookies/",
-    "https://www.loveandlemons.com/chocolate-molten-lava-cake/",
-    "https://www.loveandlemons.com/black-rice-spring-vegetable-pilaf/",
-    "https://www.loveandlemons.com/green-garabanzo-leek-soup/",
-    "https://www.loveandlemons.com/sesame-almond-asparagus-salad/",
-    "https://www.loveandlemons.com/lemon-walnut-quinoa-chickpea-salad/",
-    "https://www.loveandlemons.com/brown-rice-penne-pasta-bake-swiss-chard/",
-    "https://www.loveandlemons.com/baked-tomato-cheese-bread-soup/",
-    "https://www.loveandlemons.com/zucchini-carpaccio-salad/",
-    # valdemarsro.dk (Danish)
-    "https://www.valdemarsro.dk/kartoffelsalat/",
-    "https://www.valdemarsro.dk/kylling-med-parmesan/",
-    "https://www.valdemarsro.dk/kartoffelmos/",
-    "https://www.valdemarsro.dk/safranboller/",
-    "https://www.valdemarsro.dk/kyllingesuppe-med-groenkaal-og-groent/",
-    "https://www.valdemarsro.dk/pho-ga-vietnamesisk-nudelsuppe/",
-    "https://www.valdemarsro.dk/gulerodskage_opskrift/",
-    "https://www.valdemarsro.dk/aeggekage-opskrift/",
-    "https://www.valdemarsro.dk/espresso-chokoladekage/",
-    "https://www.valdemarsro.dk/chokolade-banankage/",
-    "https://www.valdemarsro.dk/hjemmelavet-gul-karry-pasta-til-asiatiske-retter/",
-]
+SEED_DIR = Path(__file__).resolve().parent / "seed"
 
 CATEGORIES = ["Dinner", "Soup", "Baking", "Breakfast", "Salads"]
 TAGS = [
@@ -173,11 +129,6 @@ class Client:
             raise ApiError(exc.code, exc.read().decode(errors="replace")) from None
         return json.loads(payload) if payload else None
 
-    def get_bytes(self, path: str) -> tuple[bytes, str]:
-        req = urllib.request.Request(self.base + path, headers=self._headers())
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            return resp.read(), resp.headers.get("Content-Type", "")
-
     def paginate(self, path: str, params: dict | None = None) -> list[dict]:
         items: list[dict] = []
         page = 1
@@ -264,66 +215,85 @@ def organizer_ref(item: dict) -> dict:
     return {"id": item["id"], "name": item["name"], "slug": item["slug"]}
 
 
-def url_key(url: str) -> str:
-    """Normalise a URL so http/https, www. and trailing slashes compare equal."""
-    key = url.lower().split("://", 1)[-1].rstrip("/")
-    return key[4:] if key.startswith("www.") else key
-
-
-def import_urls(client: Client, existing_urls: set[str]) -> list[dict]:
-    """Import public recipe URLs with a small thread pool until IMPORT_TARGET is reached.
-
-    `existing_urls` holds normalised keys of recipes already imported; those count
-    towards the target so re-runs do not keep importing new recipes.
-    """
-    lock = threading.Lock()
-    successes: list[str] = []
-    created: list[dict] = []
-    already = sum(1 for url in IMPORT_URLS if url_key(url) in existing_urls)
-    print(f"  {already} candidate URLs already imported")
-
-    def worker(url: str) -> None:
-        with lock:
-            if already + len(successes) >= IMPORT_TARGET:
-                return
-        if url_key(url) in existing_urls:
-            return
+def load_recipes() -> list[dict]:
+    """Read and check every recipe file, in file name order, before anything is created."""
+    recipes = []
+    for path in sorted((SEED_DIR / "recipes").glob("*.json")):
         try:
-            slug = client.request("POST", "/api/recipes/create/url", {"url": url})
-        except ApiError as exc:
-            print(f"  skip {url}: {exc}")
-            return
-        except (urllib.error.URLError, TimeoutError) as exc:
-            print(f"  skip {url}: {exc}")
-            return
-        with lock:
-            successes.append(url)
-            created.append({"slug": slug, "url": url})
-            print(f"  imported {slug} ({already + len(successes)}/{IMPORT_TARGET})")
+            data = json.loads(path.read_text(encoding="utf-8"))
+            for field in ("name", "description", "ingredients", "steps", "categories", "tags"):
+                if not data.get(field):
+                    raise ValueError(f"missing {field}")
+            for field, known in (("categories", CATEGORIES), ("tags", TAGS), ("tools", TOOLS)):
+                unknown = set(data.get(field, [])) - set(known)
+                if unknown:
+                    raise ValueError(f"unknown {field}: {', '.join(sorted(unknown))}")
+            for item in data["ingredients"] + data["steps"]:
+                if not (isinstance(item, str) or isinstance(item, dict) and "text" in item):
+                    raise ValueError(f"not a text or {{section, text}}: {item!r}")
+            if "photo" in data and not (SEED_DIR / "photos" / data["photo"]).is_file():
+                raise ValueError(f"unknown photo file: {data['photo']}")
+        except (ValueError, TypeError, KeyError, AttributeError) as exc:
+            raise SystemExit(f"{path}: {exc}")
+        recipes.append(data)
+    if not recipes:
+        raise SystemExit(f"no recipes in {SEED_DIR / 'recipes'}")
+    return recipes
 
-    with ThreadPoolExecutor(max_workers=IMPORT_THREADS) as pool:
-        list(pool.map(worker, IMPORT_URLS))
-    return created
+
+def section_and_text(item) -> tuple:
+    return (None, item) if isinstance(item, str) else (item.get("section"), item["text"])
 
 
-def assign_organizers(client: Client, recipes: list[dict], cats: dict, tags: dict,
-                      tools: dict) -> None:
-    """Round-robin categories, tags and tools across the imported recipes."""
-    cat_list = list(cats.values())
-    tag_list = list(tags.values())
-    tool_list = list(tools.values())
-    for i, recipe in enumerate(recipes):
-        changes = {
-            "recipeCategory": [organizer_ref(cat_list[i % len(cat_list)])],
-            "tags": [
-                organizer_ref(tag_list[i % len(tag_list)]),
-                organizer_ref(tag_list[(i * 3 + 1) % len(tag_list)]),
-            ],
-        }
-        if i % 3 == 0:
-            changes["tools"] = [organizer_ref(tool_list[i % len(tool_list)])]
-        patch_recipe(client, recipe["slug"], changes)
-    print(f"  assigned organizers to {len(recipes)} recipes")
+def file_recipe(client: Client, data: dict, cats: dict, tags: dict, tools: dict) -> str:
+    """Create/update one recipe from its file and return its slug."""
+    # Ingredients are plain text, the way Mealie stores those of a scraped recipe.
+    items = []
+    for index, item in enumerate(data["ingredients"]):
+        section, text = section_and_text(item)
+        items.append((index, 0, None, None, text, section, text))
+    steps = [dict(zip(("title", "text"), section_and_text(step))) for step in data["steps"]]
+    changes = {
+        "name": data["name"],
+        "description": data["description"],
+        "recipeServings": data.get("servings", 0),
+        "recipeYieldQuantity": 0,
+        "recipeYield": data.get("yield"),
+        "recipeIngredient": build_ingredients(items)[0],
+        "recipeInstructions": build_steps(steps, {}),
+        "notes": data.get("notes", []),
+        "nutrition": data.get("nutrition", {}),
+        "settings": {"public": False, "showNutrition": "nutrition" in data, "showAssets": True},
+        "recipeCategory": [organizer_ref(cats[name]) for name in data["categories"]],
+        "tags": [organizer_ref(tags[name]) for name in data["tags"]],
+        "tools": [organizer_ref(tools[name]) for name in data.get("tools", [])],
+    }
+    for field, key in (("prepTime", "prepMinutes"), ("performTime", "cookMinutes"), ("totalTime", "totalMinutes")):
+        minutes = data.get(key)
+        changes[field] = f"{minutes} minutes" if minutes else None
+        changes[field + "Seconds"] = minutes * 60 if minutes else None
+    slug = find_recipe_slug(client, data["name"])
+    if slug:
+        existing = client.request("GET", f"/api/recipes/{slug}")
+        # Complete already (a run that was cut short leaves it without steps): leave its dates alone.
+        if existing.get("recipeInstructions") and (existing.get("image") or "photo" not in data):
+            print(f"  exists: {slug}")
+            return slug
+    return save_recipe(client, data["name"], changes, data.get("photo"))
+
+
+def save_recipe(client: Client, name: str, changes: dict, photo: str | None) -> str:
+    """Create the recipe unless one has this name, apply `changes` and add the photo if it has none."""
+    slug = find_recipe_slug(client, name)
+    if slug is None:
+        slug = client.request("POST", "/api/recipes", {"name": name})
+        print(f"  created: {slug}")
+    else:
+        print(f"  exists, updating: {slug}")
+    saved = patch_recipe(client, slug, changes)
+    if photo and not saved.get("image"):
+        upload_image(client, slug, (SEED_DIR / "photos" / photo).read_bytes(), "image/jpeg")
+    return slug
 
 
 def build_ingredients(items: list[tuple]) -> tuple[list[dict], dict[str, str]]:
@@ -365,8 +335,8 @@ def build_steps(steps: list[dict], refs: dict[str, str]) -> list[dict]:
 
 
 def structured_recipes(client: Client, units: dict, foods: dict, cats: dict,
-                       tags: dict, tools: dict) -> dict[str, str]:
-    """Create/update the two hand-made recipes. Returns {name: slug}."""
+                       tags: dict, tools: dict) -> None:
+    """Create/update the two hand-made recipes."""
     def U(name):
         return ensure_unit(client, units, name)
 
@@ -484,18 +454,8 @@ def structured_recipes(client: Client, units: dict, foods: dict, cats: dict,
         "tools": [organizer_ref(tools["Baking sheet"])],
     }
 
-    slugs = {}
-    for label, changes in (("en", en_changes), ("da", da_changes)):
-        name = changes["name"]
-        slug = find_recipe_slug(client, name)
-        if slug is None:
-            slug = client.request("POST", "/api/recipes", {"name": name})
-            print(f"  created structured recipe ({label}): {slug}")
-        else:
-            print(f"  structured recipe ({label}) exists: {slug}, updating")
-        patch_recipe(client, slug, changes)
-        slugs[name] = slug
-    return slugs
+    save_recipe(client, en_changes["name"], en_changes, "red-lentil-and-tomato-soup.jpg")
+    save_recipe(client, da_changes["name"], da_changes, "ovnbagte-kyllingelaar.jpg")
 
 
 def find_recipe_slug(client: Client, name: str) -> str | None:
@@ -556,7 +516,7 @@ def favorites_and_ratings(client: Client, user_id: str, slugs: list[str]) -> Non
     for index, slug in enumerate(slugs[:6]):
         client.request("POST", f"/api/users/{user_id}/ratings/{slug}",
                        {"rating": [5, 4, 4, 3, 5, 4][index], "isFavorite": index < 4})
-    print(f"  favorited 4 recipes, rated {min(6, len(slugs))}")
+    print(f"  favorited {min(4, len(slugs))} recipes, rated {min(6, len(slugs))}")
 
 
 STEP_IMAGE_RECIPE = "Folded Flatbread with Pictures"
@@ -659,15 +619,9 @@ def main() -> int:
         step_image_recipe(client)
         return 0
 
-    print("existing recipes:")
-    recipes = client.paginate("/api/recipes")
-    existing_names = {r["name"] for r in recipes}
-    existing_urls = {url_key(r["orgURL"]) for r in recipes if r.get("orgURL")}
-    print(f"  {len(recipes)} found")
-
-    print("importing recipes from URLs:")
-    imported = import_urls(client, existing_urls)
-    print(f"  {len(imported)} new imports")
+    recipes = load_recipes()
+    existing_names = {r["name"] for r in client.paginate("/api/recipes")}
+    print(f"existing recipes: {len(existing_names)}")
 
     print("organizers:")
     cats = ensure_organizer(client, "categories", "category", CATEGORIES)
@@ -683,33 +637,12 @@ def main() -> int:
         ensure_food(client, foods, name)
     print(f"  {len(UNITS)} units, {len(FOODS)} foods ensured")
 
+    print("recipes from scripts/seed/recipes:")
+    slugs = [file_recipe(client, data, cats, tags, tools) for data in recipes]
+
+    # After the others, so they are the newest in the library.
     print("structured recipes:")
-    structured = structured_recipes(client, units, foods, cats, tags, tools)
-
-    all_recipes = client.paginate("/api/recipes")
-    url_recipes = [r for r in all_recipes if r.get("orgURL")]
-
-    print("assigning organizers:")
-    assign_organizers(client, url_recipes, cats, tags, tools)
-
-    print("images:")
-    image_bytes, image_type, source_id = None, "", None
-    for recipe in url_recipes:
-        if not recipe.get("image"):
-            continue
-        try:
-            image_bytes, image_type = client.get_bytes(
-                f"/api/media/recipes/{recipe['id']}/images/original.webp")
-            source_id = recipe["slug"]
-            break
-        except ApiError:
-            continue
-    if image_bytes:
-        for slug in structured.values():
-            upload_image(client, slug, image_bytes, image_type)
-        print(f"  uploaded image from {source_id} to {len(structured)} structured recipes")
-    else:
-        print("  WARNING: no imported recipe image available")
+    structured_recipes(client, units, foods, cats, tags, tools)
 
     print("step images:")
     step_image_recipe(client)
@@ -718,8 +651,7 @@ def main() -> int:
     create_cookbooks(client, cats, tags)
 
     print("favorites and ratings:")
-    fav_slugs = [r["slug"] for r in url_recipes[:6]] + list(structured.values())
-    favorites_and_ratings(client, me["id"], fav_slugs)
+    favorites_and_ratings(client, me["id"], slugs)
 
     if args.bulk > 0:
         print(f"bulk: {args.bulk} recipes")

@@ -1,0 +1,61 @@
+{
+  "name": "Gulerodskage med flødeostglasur",
+  "description": "Svampet kage med kanel og valnødder under et tykt lag syrlig glasur.",
+  "yield": "15 stykker",
+  "prepMinutes": 25,
+  "cookMinutes": 40,
+  "categories": [
+    "Baking"
+  ],
+  "tags": [
+    "family favourite",
+    "vegetarian",
+    "make ahead"
+  ],
+  "tools": [],
+  "ingredients": [
+    {
+      "section": "Dej",
+      "text": "3 æg"
+    },
+    "200 g brun farin",
+    "1 1/2 dl neutral olie",
+    "200 g hvedemel",
+    "2 tsk bagepulver",
+    "2 tsk kanel",
+    "1/2 tsk salt",
+    "300 g revne gulerødder",
+    "75 g hakkede valnødder",
+    {
+      "section": "Glasur",
+      "text": "200 g flødeost"
+    },
+    "50 g blødt smør",
+    "125 g flormelis",
+    "1 tsk vaniljesukker"
+  ],
+  "steps": [
+    "Tænd ovnen på 175 °C, og fór en form på ca. 20 × 30 cm med bagepapir.",
+    "Pisk æg og brun farin luftigt i 3 minutter, og rør olien i.",
+    "Vend mel, bagepulver, kanel og salt i, og derefter gulerødder og valnødder.",
+    "Bag kagen i 35-40 minutter, og lad den køle helt af.",
+    {
+      "section": "Glasur",
+      "text": "Pisk flødeost, smør, flormelis og vaniljesukker sammen."
+    },
+    "Smør glasuren på den kolde kage."
+  ],
+  "notes": [
+    {
+      "title": "Opbevaring",
+      "text": "Gem kagen på køl i op til 4 dage."
+    }
+  ],
+  "nutrition": {
+    "calories": "360",
+    "proteinContent": "5 g",
+    "fatContent": "22 g",
+    "carbohydrateContent": "36 g"
+  },
+  "photo": "gulerodskage.jpg"
+}
