@@ -64,7 +64,7 @@ struct RecipeDetailView: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 28) {
-            RecipeHeader(model: model)
+            RecipeHeader(model: model, recipeID: recipeID)
             if let detail = model.detail {
                 if sizeClass == .regular {
                     HStack(alignment: .top, spacing: 40) {
