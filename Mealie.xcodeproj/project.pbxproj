@@ -24,6 +24,7 @@
 		3D94D1853DBCBB1B360AA608 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F6262B910D76C419157350B3 /* Localizable.xcstrings */; };
 		41EE29F5F51FBE986D997B09 /* LibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F5C39FA5595E4E850396154 /* LibraryTests.swift */; };
 		47CDF250A44F6C201025E17A /* AppearanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 557C1758945FB98B55C6448D /* AppearanceTests.swift */; };
+		4BE7E0F875E59CF55C716A2E /* MadeFeedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B9755372DDC42CAF085D8CB /* MadeFeedback.swift */; };
 		4F1FD6A3B43BF41E61992991 /* OfflineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C064A45CE244740E387F6784 /* OfflineTests.swift */; };
 		53AEC709CE28D40EDB24C326 /* RecipeHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABFA5FFA43076BA540241B25 /* RecipeHeader.swift */; };
 		603EA60802B6554B46915CE7 /* RecipeQuery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B6BC8BD3849D8724ED7E05A /* RecipeQuery.swift */; };
@@ -54,6 +55,7 @@
 		BA5F25E2BF06FB30640FA041 /* SyncViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CE25032E7D742D927D08E48 /* SyncViews.swift */; };
 		BE62A25EDB4791FA04C590FC /* AlarmSound.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0CCF6569A19E0BCC80346C7 /* AlarmSound.swift */; };
 		C0F14BAAC1F13E464B8EDEC5 /* CookingHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DEFEC757BC6A07A3E8699C7 /* CookingHost.swift */; };
+		C2A0D75EC1BFDC872A212F6C /* MadeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE2827262F4A40312DE1D3BB /* MadeTests.swift */; };
 		C490DB46D84681C8DDAA6735 /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5306C67DD127001037CB126 /* SearchView.swift */; };
 		C587065CD7FECCB32D0D145D /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41B31BAD31E6676885C37FCE /* Theme.swift */; };
 		C595D4641B76A2F48CA03728 /* StepImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F10177913EA35205780515 /* StepImageView.swift */; };
@@ -127,6 +129,7 @@
 		56FA18FBB680E3024ED107E5 /* CookbooksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookbooksView.swift; sourceTree = "<group>"; };
 		58287609E3CBCD5446565AF3 /* UITestCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestCase.swift; sourceTree = "<group>"; };
 		5AE7A87E160AEAC0BC5DC127 /* JourneyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyTests.swift; sourceTree = "<group>"; };
+		5B9755372DDC42CAF085D8CB /* MadeFeedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MadeFeedback.swift; sourceTree = "<group>"; };
 		5BF704F81AEBF13BBC9C11C1 /* MarkdownView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownView.swift; sourceTree = "<group>"; };
 		5D829C1B5EAF9389A60DAED8 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		5DEFEC757BC6A07A3E8699C7 /* CookingHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingHost.swift; sourceTree = "<group>"; };
@@ -157,6 +160,7 @@
 		AD696DD20644D459DF337A84 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		ADDBF98B2C59399DF274E920 /* FlowLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowLayout.swift; sourceTree = "<group>"; };
 		AE1DB9C99069D3B657DD151B /* CookingPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingPages.swift; sourceTree = "<group>"; };
+		AE2827262F4A40312DE1D3BB /* MadeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MadeTests.swift; sourceTree = "<group>"; };
 		B0CCF6569A19E0BCC80346C7 /* AlarmSound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmSound.swift; sourceTree = "<group>"; };
 		B5306C67DD127001037CB126 /* SearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchView.swift; sourceTree = "<group>"; };
 		B951D530C864FD320D903517 /* LibraryChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryChrome.swift; sourceTree = "<group>"; };
@@ -237,6 +241,7 @@
 				6EDFBE2A1529B10498F2AB6B /* CookingView.swift */,
 				D57DBFAC1CFAD9CF40273E20 /* CookTimer.swift */,
 				81DABD2A2ECDCE3E191DA5C2 /* KeepsScreenAwake.swift */,
+				5B9755372DDC42CAF085D8CB /* MadeFeedback.swift */,
 				FEF5855B26B358024EEB3482 /* RecipeDebugLaunch.swift */,
 				696528B93CBE6F538589AE93 /* StepIngredientMatcher.swift */,
 				759796BABC02A1B716C470DA /* StepTimer.swift */,
@@ -353,6 +358,7 @@
 				D2E8C5A4DE5DCBA430451027 /* DanishTests.swift */,
 				5AE7A87E160AEAC0BC5DC127 /* JourneyTests.swift */,
 				6F5C39FA5595E4E850396154 /* LibraryTests.swift */,
+				AE2827262F4A40312DE1D3BB /* MadeTests.swift */,
 				C064A45CE244740E387F6784 /* OfflineTests.swift */,
 				085C551A57A9091EFC835056 /* PerformanceTests.swift */,
 				4DBC8FAE4849584E893FD808 /* ScreenshotTests.swift */,
@@ -514,6 +520,7 @@
 				7C34F73F19C8D5B9A701E4EF /* DanishTests.swift in Sources */,
 				D4AF2F3FACA42868BC1E4A99 /* JourneyTests.swift in Sources */,
 				41EE29F5F51FBE986D997B09 /* LibraryTests.swift in Sources */,
+				C2A0D75EC1BFDC872A212F6C /* MadeTests.swift in Sources */,
 				4F1FD6A3B43BF41E61992991 /* OfflineTests.swift in Sources */,
 				AA8EF2848643B495EB189313 /* PerformanceTests.swift in Sources */,
 				D644D4FEAF1F4424ED24CF6D /* ScreenshotTests.swift in Sources */,
@@ -544,6 +551,7 @@
 				637B71392D8EBFC7DBEA436D /* KeepsScreenAwake.swift in Sources */,
 				20553FE9545A5C4953E165CF /* LibraryChrome.swift in Sources */,
 				7A14F97F456591EFAF5DE9DE /* LibraryView.swift in Sources */,
+				4BE7E0F875E59CF55C716A2E /* MadeFeedback.swift in Sources */,
 				9D9569232777B7F75AC5BC16 /* MarkdownView.swift in Sources */,
 				C96A5E5D44D1B7008DFB84AD /* MealieApp.swift in Sources */,
 				B45C2AF108DDC5017DC019FB /* RecipeCard.swift in Sources */,
