@@ -226,6 +226,7 @@ public final class AppSession {
         let images = RecipeImageStore(directory: directory.appending(path: "images", directoryHint: .isDirectory), client: client)
         self.client = client
         return RecipeStore(backend: .init(database: database, engine: engine, client: client,
+                                          displayName: session.account.displayName,
                                           needsReauthentication: { [weak self] in self?.needsReauthentication = true }), images: images)
     }
 

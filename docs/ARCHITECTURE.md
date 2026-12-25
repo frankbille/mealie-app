@@ -14,7 +14,9 @@ Native SwiftUI app (iOS/iPadOS 26+, Swift 6) for browsing and cooking from a sel
 2. **Sync** lists all summaries, compares `updatedAt`, fetches only changed details, deletes what disappeared. Never deletes on a partial or failed listing.
    Opening a recipe shows the stored one and asks the server about that recipe alone (at most once a minute).
 3. **Sign in once.** Every method ends in a long-lived API token in the Keychain. A 401 never destroys local data.
-4. Library summaries live in memory; details, search (FTS5) and images live on disk.
+4. **Changes made in the app** (favorites, ratings, made recipes) show at once and wait in the database until the server has them.
+   A sync meanwhile never shows the old value. Before sending an event again after a lost answer, the app looks for it on the server.
+5. Library summaries live in memory; details, search (FTS5) and images live on disk.
 
 ## Images
 
@@ -52,6 +54,10 @@ Settled with the owner or learned the hard way; don't undo them by accident.
   (`CookTimer.hasSystemAlarm`). A system alarm that disappears was stopped outside the app, and its timer goes with it.
 - **The app's ringing banner stays away from system alarms**, which show their own alert over the app. The exception is an
   alarm that was already ringing when the app was opened: it may have no alert left on screen.
+- **Reaching the Done page registers the recipe as made**, without asking, and can be undone. As in Mealie's own "I Made This",
+  that is an event on the recipe's timeline plus the household's "last made" date. A note belongs to that event; the stars are the
+  user's own rating. Both can be given for 12 hours, also from the recipe page, because people eat first. Finishing the
+  same recipe again within those 12 hours is the same cooking.
 - **Durations and nutrition labels** are localized when shown, not when synced, so they follow a language change.
 
 ## Development
@@ -93,6 +99,9 @@ The package's `LiveTests` are skipped unless `MEALIE_TEST_URL` is set, e.g. to t
 
 Pitfalls:
 
+- Mealie leaves "last made" out of recipe lists and recipes. It is asked for per recipe when one is opened
+  (`/api/households/self/recipes/{slug}`), so a missing value in a list doesn't mean "never made".
+- `/api/users/self/favorites` only has the ratings of favorites; `/api/users/self/ratings` has all of both.
 - An object that does something when it is created (`TimerCenter`) belongs in `MealieApp`, not in a view's `@State`. Built with Xcode 26,
   that makes and discards one on every re-render; Xcode 27 makes only one, which hides the mistake.
 - Alarm permission can't be reset in a simulator (`simctl privacy` has no such service). The system alarm tests need an

@@ -7,6 +7,8 @@ struct MockResponse: Sendable {
     var headers: [String: String] = ["Content-Type": "application/json"]
     var body = Data()
     var error: URLError?
+    /// Holds the answer back, to let something happen while a request is under way.
+    var delay: TimeInterval = 0
     static func json(_ object: Any, status: Int = 200) -> MockResponse {
         MockResponse(status: status, body: (try? JSONSerialization.data(withJSONObject: object)) ?? Data())
     }
@@ -39,6 +41,14 @@ final class MockURLProtocol: URLProtocol, @unchecked Sendable {
         let request = mutable
         let handler = Self.handlers.withLock { $0[request.url?.host() ?? ""] }
         let response = handler?(request) ?? .fail(.cannotFindHost)
+        if response.delay > 0 {
+            DispatchQueue.global().asyncAfter(deadline: .now() + response.delay) { self.deliver(response, to: request) }
+        } else {
+            deliver(response, to: request)
+        }
+    }
+
+    private func deliver(_ response: MockResponse, to request: URLRequest) {
         if let error = response.error { client?.urlProtocol(self, didFailWithError: error); return }
         guard let url = request.url, let http = HTTPURLResponse(url: url, statusCode: response.status, httpVersion: "HTTP/1.1", headerFields: response.headers) else { return }
         if (300..<400).contains(response.status), let location = response.headers["Location"].flatMap({ URL(string: $0, relativeTo: url) }) {
@@ -64,6 +74,18 @@ final class FakeMealie: @unchecked Sendable {
         var tags: [String] = []
         var steps: [String] = ["Bake 20 minutes"]
     }
+    struct Event {
+        var id = UUID()
+        var recipeID: UUID
+        var userID: UUID
+        var subject: String
+        var message: String
+        var timestamp: String
+        var json: [String: Any] {
+            ["id": id.uuidString.lowercased(), "recipeId": recipeID.uuidString.lowercased(), "userId": userID.uuidString.lowercased(),
+             "subject": subject, "eventType": "comment", "eventMessage": message, "timestamp": timestamp]
+        }
+    }
     struct State {
         var recipes: [Recipe] = []
         var cookbooks: [(id: UUID, slug: String, recipes: [UUID])] = []
@@ -76,6 +98,18 @@ final class FakeMealie: @unchecked Sendable {
         var tokens: [Int: String] = [:]
         var favoriteCalls: [String] = []
         var favoritesOffline = false
+        var ratings: [UUID: Double] = [:]
+        var events: [Event] = []
+        var lastMade: [UUID: String] = [:]
+        /// Answers every timeline, household, last-made and rating request with this.
+        var madeStatus: MockResponse?
+        /// Requests that change something there, as "METHOD kind".
+        var madeCalls: [String] = []
+        /// The next event is stored but its answer never arrives.
+        var losesEventResponse = false
+        var eventDelay: TimeInterval = 0
+        /// An older server without the household endpoint.
+        var noHouseholdRecipes = false
         var shares: [(id: UUID, recipeID: UUID, expiresAt: Date)] = []
         var shareListingStatus: MockResponse?
         /// Served for every media file; nil means there are none.
@@ -118,6 +152,7 @@ final class FakeMealie: @unchecked Sendable {
                 if let status = s.mediaStatus { return status }
                 return s.media.map { MockResponse(headers: ["Content-Type": "image/webp"], body: $0) } ?? .notFound
             }
+            if let made = handleMade(request, path: path, filter: q("queryFilter"), &s) { return made }
             switch (request.httpMethod ?? "GET", path) {
             case ("GET", "/api/app/about"):
                 return .json(["production": true, "version": "v3.0.0", "allowPasswordLogin": true, "enableOidc": false, "allowSignup": false])
@@ -179,5 +214,62 @@ final class FakeMealie: @unchecked Sendable {
             default: return .notFound
             }
         }
+    }
+
+    private func handleMade(_ request: URLRequest, path: String, filter: String?, _ s: inout State) -> MockResponse? {
+        let timeline = "/api/recipes/timeline/events", household = "/api/households/self/recipes/"
+        let isRating = path.hasPrefix("/api/users/") && path.contains("/ratings/")
+        guard path.hasPrefix(timeline) || path.hasPrefix(household) || path.hasSuffix("/last-made") || path.hasSuffix("/ratings") || isRating
+        else { return nil }
+        if path == "/api/users/self/ratings" {
+            let ids = Set(s.ratings.keys).union(s.recipes.filter(\.favorite).map(\.id))
+            return .json(["ratings": ids.map { id -> [String: Any] in
+                ["recipeId": id.uuidString.lowercased(), "rating": s.ratings[id].map { $0 as Any } ?? NSNull(),
+                 "isFavorite": s.recipes.contains { $0.id == id && $0.favorite }]
+            }])
+        }
+        if let status = s.madeStatus { return status }
+        let method = request.httpMethod ?? "GET"
+        let body = (try? JSONSerialization.jsonObject(with: request.httpBody ?? Data())) as? [String: Any] ?? [:]
+        let parts = path.split(separator: "/").map(String.init)
+        if path.hasPrefix(household) {
+            guard !s.noHouseholdRecipes, let r = s.recipes.first(where: { slug($0) == parts.last }) else { return .notFound }
+            return .json(["recipeId": r.id.uuidString.lowercased(), "lastMade": s.lastMade[r.id].map { $0 as Any } ?? NSNull()])
+        }
+        if path.hasSuffix("/last-made") {
+            guard let r = s.recipes.first(where: { slug($0) == parts[parts.count - 2] }) else { return .notFound }
+            s.madeCalls.append("PATCH last-made")
+            s.lastMade[r.id] = body["timestamp"] as? String
+            return .json([:])
+        }
+        if isRating {
+            guard let r = s.recipes.first(where: { slug($0) == parts.last }), let rating = body["rating"] as? Double else { return .notFound }
+            s.madeCalls.append("POST rating \(Int(rating))")
+            s.ratings[r.id] = rating > 0 ? rating : nil
+            return .json([:])
+        }
+        if path == timeline, method == "GET" {
+            let quoted = (filter ?? "").split(separator: "\"").map(String.init)
+            let found = s.events.filter { quoted.count >= 4 && $0.recipeID.uuidString.lowercased() == quoted[1] && $0.timestamp == quoted[3] }
+            return .json(["page": 1, "per_page": 5, "total": found.count, "items": found.map(\.json)])
+        }
+        if path == timeline {
+            guard let recipe = (body["recipeId"] as? String).flatMap(UUID.init(uuidString:)), body["eventType"] as? String == "comment" else { return .notFound }
+            let event = Event(recipeID: recipe, userID: userID, subject: body["subject"] as? String ?? "",
+                              message: body["eventMessage"] as? String ?? "", timestamp: body["timestamp"] as? String ?? "")
+            s.events.append(event)
+            s.madeCalls.append("POST event")
+            if s.losesEventResponse { s.losesEventResponse = false; return .fail(.networkConnectionLost) }
+            var response = MockResponse.json(event.json, status: 201)
+            response.delay = s.eventDelay
+            return response
+        }
+        guard let i = s.events.firstIndex(where: { $0.id.uuidString.lowercased() == parts.last }) else { return .notFound }
+        s.madeCalls.append("\(method) event")
+        if method == "DELETE" { s.events.remove(at: i) } else {
+            s.events[i].subject = body["subject"] as? String ?? ""
+            s.events[i].message = body["eventMessage"] as? String ?? ""
+        }
+        return .json([:])
     }
 }
