@@ -40,8 +40,6 @@ Settled with the owner or learned the hard way; don't undo them by accident.
 - **The sync indicator** beside the Settings button waits 0.7 s, so routine syncs don't flash it.
 - **An interrupted image download** goes on when the app opens again, even if it is too soon to sync recipes.
 - **Theme** is set on the window (`AppAppearance`), because `preferredColorScheme` doesn't reach sheets that are already open.
-- **Finishing a recipe registers it** once per cooking run, when the Done page is reached, so an "Undo" there sticks.
-  Stars and note are optional. The note is edited in a sheet because the cooking keys are only ignored under one.
 - **Keys in cooking** are UIKit key commands (`StepKeys`), because `onKeyPress` needs focus, which is lost after alerts.
 - **Dialogs with a cancel choice** are alerts: on iOS 26 `confirmationDialog` can show as a popover without the cancel button.
 - **Timers look like one or like many.** One is a wide capsule; two or more are tiles in a row, soonest first. A tap goes
@@ -60,6 +58,8 @@ Settled with the owner or learned the hard way; don't undo them by accident.
   that is an event on the recipe's timeline plus the household's "last made" date. A note belongs to that event; the stars are the
   user's own rating. Both can be given for 12 hours, also from the recipe page, because people eat first. Finishing the
   same recipe again within those 12 hours is the same cooking.
+  It is registered once per cooking run, so an undo sticks when paging back and forth. The note is edited in a sheet, because
+  the cooking keys are only ignored under one.
 - **Durations and nutrition labels** are localized when shown, not when synced, so they follow a language change.
 
 ## Development
