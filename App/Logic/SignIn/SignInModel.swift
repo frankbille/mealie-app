@@ -25,10 +25,16 @@ final class SignInModel {
     var offerWebFallback = false
     var showWeb = false
 
-    @ObservationIgnored private let authenticator = WebAuthenticator()
+    /// Opens a page in the system browser and returns the address it ends on, which has the given scheme.
+    typealias Authenticate = (_ url: URL, _ callbackScheme: String) async throws -> URL
 
-    init(server: String? = nil) {
-        self.server = server ?? UserDefaults.standard.string(forKey: Self.lastServerKey) ?? ""
+    @ObservationIgnored private let authenticate: Authenticate
+    @ObservationIgnored private let defaults: UserDefaults
+
+    init(server: String? = nil, defaults: UserDefaults = .standard, authenticate: @escaping Authenticate) {
+        self.defaults = defaults
+        self.authenticate = authenticate
+        self.server = server ?? defaults.string(forKey: Self.lastServerKey) ?? ""
     }
 
     var httpHeaders: [HTTPHeader] {
@@ -49,7 +55,7 @@ final class SignInModel {
         defer { isWorking = false }
         do {
             let info = try await session.probe(server: server, headers: httpHeaders)
-            UserDefaults.standard.set(info.url.absoluteString, forKey: Self.lastServerKey)
+            defaults.set(info.url.absoluteString, forKey: Self.lastServerKey)
             withAnimation(.smooth) { self.info = info }
         } catch {
             self.error = error.localizedDescription
@@ -79,7 +85,7 @@ final class SignInModel {
         defer { isWorking = false }
         let request = OIDCAuthorizationRequest(config: config)
         do {
-            let callback = try await authenticator.authenticate(url: request.url, callbackScheme: OIDCAuthorizationRequest.callbackScheme)
+            let callback = try await authenticate(request.url, OIDCAuthorizationRequest.callbackScheme)
             guard let code = request.code(fromCallback: callback) else {
                 error = String(localized: "The identity provider didn't return a valid answer.")
                 offerWebFallback = true
@@ -107,35 +113,5 @@ final class SignInModel {
             self.error = error.localizedDescription
             return false
         }
-    }
-}
-
-/// Runs the system browser flow (passkeys and password managers work there).
-@MainActor
-final class WebAuthenticator: NSObject, ASWebAuthenticationPresentationContextProviding {
-    private var session: ASWebAuthenticationSession?
-
-    func authenticate(url: URL, callbackScheme: String) async throws -> URL {
-        try await withCheckedThrowingContinuation { continuation in
-            let session = Self.makeSession(url: url, scheme: callbackScheme, continuation: continuation)
-            session.presentationContextProvider = self
-            session.prefersEphemeralWebBrowserSession = false
-            self.session = session
-            if !session.start() { continuation.resume(throwing: URLError(.cannotLoadFromNetwork)) }
-        }
-    }
-
-    /// Built outside the main actor because the system calls the completion handler on its own queue.
-    private nonisolated static func makeSession(url: URL, scheme: String,
-                                                continuation: CheckedContinuation<URL, Error>) -> ASWebAuthenticationSession {
-        ASWebAuthenticationSession(url: url, callback: .customScheme(scheme)) { callback, error in
-            if let callback { continuation.resume(returning: callback) }
-            else { continuation.resume(throwing: error ?? URLError(.cancelled)) }
-        }
-    }
-
-    func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
-        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first!
-        return scene.windows.first(where: \.isKeyWindow) ?? ASPresentationAnchor(windowScene: scene)
     }
 }

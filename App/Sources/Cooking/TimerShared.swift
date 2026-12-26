@@ -12,15 +12,6 @@ nonisolated struct TimerMetadata: AlarmMetadata {
     var duration: TimeInterval
 }
 
-nonisolated enum TimerLink {
-    static func url(_ id: UUID) -> URL? { URL(string: "dk.frankbille.mealie://timer/\(id.uuidString)") }
-
-    /// nil for anything else in the app's URL scheme, such as the single sign-on callback.
-    static func timerID(in url: URL) -> UUID? {
-        url.host() == "timer" ? UUID(uuidString: url.lastPathComponent) : nil
-    }
-}
-
 /// The button on the Live Activity. Runs in the app, which notices that the alarm is gone and drops its timer.
 struct CancelTimerIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Cancel timer"

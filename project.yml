@@ -19,7 +19,7 @@ targets:
   Mealie:
     type: application
     platform: iOS
-    sources: [App/Sources, App/Resources]
+    sources: [App/Sources, App/Logic, App/Resources]
     dependencies: [{package: MealieKit}, {target: MealieTimers}]
     info:
       path: App/Info.plist
@@ -48,7 +48,7 @@ targets:
   MealieTimers:
     type: app-extension
     platform: iOS
-    sources: [TimerWidget, App/Sources/Cooking/TimerShared.swift]
+    sources: [TimerWidget, App/Sources/Cooking/TimerShared.swift, App/Logic/Cooking/TimerLink.swift]
     info:
       path: TimerWidget/Info.plist
       properties:

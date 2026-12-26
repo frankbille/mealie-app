@@ -18,23 +18,25 @@ final class RecipeModel {
         didSet {
             Self.rememberedScales[recipeID] = scale
             // A cooking session in progress must follow, or "Continue cooking" would show other quantities than this page.
-            let store = CookingProgressStore()
-            if var progress = store.load(recipeID) { progress.scale = scale; store.save(progress) }
+            if var saved = progress.load(recipeID) { saved.scale = scale; progress.save(saved) }
         }
     }
 
+    @ObservationIgnored private let progress: CookingProgressStore
     @ObservationIgnored private var recipeID = UUID()
     @ObservationIgnored private var bound = false
     private static var rememberedScales: [UUID: Double] = [:]
 
     static let steppedScales: [Double] = [0.5, 1, 2, 3, 4, 6]
 
+    init(progress: CookingProgressStore = .init()) { self.progress = progress }
+
     /// Called from the first body evaluation so the first frame already has content.
     func bind(store: RecipeStore, id: UUID) {
         guard !bound else { return }
         bound = true
         recipeID = id
-        scale = CookingProgressStore().load(id)?.scale ?? Self.rememberedScales[id] ?? 1
+        scale = progress.load(id)?.scale ?? Self.rememberedScales[id] ?? 1
         summary = store.summary(for: id)
         detail = store.detail(for: id)
     }
