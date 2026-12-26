@@ -61,8 +61,8 @@ GitHub runs everything on every pull request, also drafts: package tests, transl
    `xcrun simctl io <udid> screenshot <file>` takes the picture. What no automatic test covers is listed at the end of that file.
 2. Push early and open the pull request as a **draft** (`gh pr create --draft`), then follow it with `gh pr checks --watch`.
    A new push cancels the run in progress, so collect fixes instead of pushing each one.
-3. The smoke test's own screenshots: `gh run download <run> -n screenshots-iPhone -D .build/ui/ci-iPhone` (and `-iPad`).
-   `logs-<device>` has the logs, and when a run fails `result-<device>` has the result bundle.
+3. The smoke test's own screenshots: `gh run download <run> -n screenshots -D .build/ui/ci`. `logs` has the logs, and when a run
+   fails `results` has the result bundles.
 4. When all checks pass and the screenshots look right, finish the description and mark it ready: `gh pr ready`.
 
 ## Text

@@ -1,11 +1,9 @@
 name: Pull request
 
-# Drafts are tested too, so a pull request can be opened early to run everything. main only changes through pull requests,
-# so there it only keeps the installed test server in the cache, where pull requests can find it.
+# Drafts are tested too, so a pull request can be opened early to run everything. main only changes through pull requests.
+# GitHub is often short of Macs, and each job waits for its own. So there are few jobs, each well under ten minutes.
 on:
   pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -20,104 +18,82 @@ env:
   HOMEBREW_NO_INSTALL_CLEANUP: 1
 
 jobs:
-  server:
-    name: Cache the test server
-    if: github.event_name == 'push'
-    runs-on: macos-26
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/test-server
-
-  # Everything that needs no simulator uses the newest Xcode, which is what the app is installed with.
+  # The newest Xcode, which is what the app is installed with.
   tests:
-    name: Tests
-    if: github.event_name != 'push'
+    name: Tests, translations and Release build
     runs-on: xcode-27
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/test-server
-      - name: Test
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: brew install xcodegen
+      - name: Start the test server
+        run: scripts/ci_server.sh
+      - name: Tests
         working-directory: Packages/MealieKit
         env:
           MEALIE_TEST_URL: http://localhost:9925
         run: swift test
+      - name: Release build and Danish translations
+        if: ${{ !cancelled() }}
+        run: scripts/check_strings.sh
 
-  release:
-    name: Release build and Danish translations
-    if: github.event_name != 'push'
-    runs-on: xcode-27
-    timeout-minutes: 15
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_27.3.app
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: brew install xcodegen
-      - run: scripts/check_strings.sh
-
-  # iOS 26, the oldest system the app supports. The Xcode 27 image only has iOS 27 simulators.
+  # iOS 26, the oldest system the app supports. The simulators of iOS 27 are far too slow on GitHub's Macs.
   smoke:
-    name: Smoke test (${{ matrix.device }})
-    if: github.event_name != 'push'
+    name: Smoke test on iPhone and iPad
     runs-on: macos-26
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {device: iPhone, simulator: iPhone 17 Pro}
-          - {device: iPad, simulator: iPad Pro 11-inch (M5)}
+    timeout-minutes: 25
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app
-      SIMULATOR: ${{ matrix.simulator }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - run: brew install xcodegen
-      - name: Start the simulator
+      - name: Find the simulators
         run: |
-          id=$(xcrun simctl list devices available --json | jq -r --arg name "$SIMULATOR" \
-            '.devices | to_entries | map(select(.key | endswith("iOS-26-5"))) | .[].value[] | select(.name == $name) | .udid' | head -1)
-          [ -n "$id" ] || { echo "No $SIMULATOR with iOS 26.5"; exit 1; }
-          echo "SIMULATOR_ID=$id" >> "$GITHUB_ENV"
-          xcrun simctl boot "$id"
+          udid() {
+            xcrun simctl list devices available --json | jq -er --arg name "$1" \
+              '[.devices | to_entries[] | select(.key | endswith("iOS-26-5")) | .value[] | select(.name == $name) | .udid][0]'
+          }
+          iphone=$(udid 'iPhone 17 Pro'); ipad=$(udid 'iPad Pro 11-inch (M5)')
+          printf 'IPHONE=%s\nIPAD=%s\n' "$iphone" "$ipad" >> "$GITHUB_ENV"
+      # Before a simulator is started: next to one that is starting, the build takes three times as long.
       - name: Build
-        run: scripts/bt.sh "$SIMULATOR_ID"
-      - name: Test
-        run: xcrun simctl bootstatus "$SIMULATOR_ID" && scripts/ui_test.sh "$SIMULATOR_ID" ${{ matrix.device }}
+        id: build
+        run: scripts/bt.sh "$IPHONE"
+      - name: iPhone
+        run: xcrun simctl bootstatus "$IPHONE" -b >/dev/null && scripts/ui_test.sh "$IPHONE" iPhone
+      - name: iPad
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: xcrun simctl shutdown "$IPHONE"; xcrun simctl bootstatus "$IPAD" -b >/dev/null && scripts/ui_test.sh "$IPAD" iPad
       - name: Keep the screenshots
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: screenshots-${{ matrix.device }}
-          path: .build/ui/${{ matrix.device }}/*.png
+          name: screenshots
+          path: .build/ui/*/*.png
           include-hidden-files: true # .build
           retention-days: 30
       - name: Keep the logs
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: logs-${{ matrix.device }}
+          name: logs
           path: |
             .build/bt.log
             .build/ui/*.log
           include-hidden-files: true
           retention-days: 7
-      - name: Keep the result bundle of a failed run
-        if: failure()
+      - name: Keep the result bundles of a failed run
+        if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: result-${{ matrix.device }}
+          name: results
           path: .build/ui/*.xcresult
           include-hidden-files: true
           retention-days: 7

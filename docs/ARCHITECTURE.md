@@ -79,11 +79,11 @@ slow, so put new tests in the package and move the code they need to `App/Logic`
 covers the changes since `main`.
 
 GitHub Actions (`.github/workflows/pull-request.yml`) runs all of it on every pull request, drafts included. The package tests, the
-translations and the Release build use the newest Xcode; the smoke test uses Xcode 26 with an iOS 26 simulator, because the Xcode 27
-machine only has iOS 27. GitHub's Macs for public repositories are slow (3 cores).
-They can't run Docker, so `scripts/ci_server.sh` installs a fixed version of Mealie from source and seeds it, for the package's
-`LiveTests`. Raise its `version` when the app should be tested with a newer Mealie. The installed and seeded server is cached
-(`.github/actions/test-server`). The workflow also runs on `main`, only to keep that cache filled.
+translations and the Release build use the newest Xcode; the smoke test uses Xcode 26 with iOS 26 simulators, because iOS 27 ones take
+over ten minutes for it on GitHub's Macs. For public repositories those have 3 cores and 7 GB, and there are often too few of them: a job
+can wait for minutes, and is cancelled if there is no Mac within 15 ("The job was not acquired by Runner"). Then run it again:
+`gh run rerun <run> --failed`. They can't run Docker, so `scripts/ci_server.sh` installs a fixed version of Mealie from source and seeds
+it, for the package's `LiveTests`. Raise its `version` when the app should be tested with a newer Mealie.
 
 The app is in English and Danish (string catalogs in `App/Resources` and MealieKit); run `scripts/check_strings.sh` after changing any text.
 
