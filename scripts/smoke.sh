@@ -38,6 +38,8 @@ look() {
     kill -0 "$pid" 2>/dev/null || { state="the app has stopped"; break; }
   done
   echo "$name: $state ($(($(date +%s) - began)) s)"
+  # Where its main thread is stuck.
+  [ "$state" != "stayed empty" ] || sample "$pid" 1 -mayDie 2>/dev/null | awk '/Thread_/ { n++ } n == 1' | grep -E 'Mealie|trap' | cut -c1-200 | tail -15
   [ "$state" = ok ] || failed=1
 }
 
