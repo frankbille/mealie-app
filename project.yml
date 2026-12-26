@@ -19,7 +19,7 @@ targets:
   Mealie:
     type: application
     platform: iOS
-    sources: [App/Sources, App/Resources]
+    sources: [App/Sources, App/Logic, App/Resources]
     dependencies: [{package: MealieKit}, {target: MealieTimers}]
     info:
       path: App/Info.plist
@@ -48,7 +48,7 @@ targets:
   MealieTimers:
     type: app-extension
     platform: iOS
-    sources: [TimerWidget, App/Sources/Cooking/TimerShared.swift]
+    sources: [TimerWidget, App/Sources/Cooking/TimerShared.swift, App/Logic/Cooking/TimerLink.swift]
     info:
       path: TimerWidget/Info.plist
       properties:
@@ -60,15 +60,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dk.frankbille.mealie.timers
         TARGETED_DEVICE_FAMILY: "1,2"
-  MealieUITests:
-    type: bundle.ui-testing
-    platform: iOS
-    sources: [UITests]
-    dependencies: [{target: Mealie}]
-    settings: {GENERATE_INFOPLIST_FILE: YES, PRODUCT_BUNDLE_IDENTIFIER: dk.frankbille.mealie.uitests}
 schemes:
   Mealie:
-    build: {targets: {Mealie: all, MealieUITests: [test]}}
-    test: {targets: [MealieUITests]}
-    # Installed from Xcode for daily use, so Run gives the optimised build. Tests still use Debug.
+    build: {targets: {Mealie: all}}
+    # Installed from Xcode for daily use, so Run gives the optimised build. scripts/build.sh makes a Debug build.
     run: {config: Release}

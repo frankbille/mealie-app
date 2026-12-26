@@ -10,6 +10,9 @@ let package = Package(
     targets: [
         .target(name: "MealieKit", dependencies: [.product(name: "GRDB", package: "GRDB.swift")],
                 resources: [.process("Resources")]),
-        .testTarget(name: "MealieKitTests", dependencies: ["MealieKit"], resources: [.copy("Fixtures")]),
+        // The app's logic, which needs nothing from iOS: a link to App/Logic, so that it is tested here instead of in a
+        // simulator. The app doesn't use this target: it compiles the same files itself.
+        .target(name: "AppLogic", dependencies: ["MealieKit"], swiftSettings: [.defaultIsolation(MainActor.self)]),
+        .testTarget(name: "MealieKitTests", dependencies: ["MealieKit", "AppLogic"], resources: [.copy("Fixtures")]),
     ]
 )

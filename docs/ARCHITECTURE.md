@@ -3,9 +3,12 @@
 Native SwiftUI app (iOS/iPadOS 26+, Swift 6) for browsing and cooking from a self-hosted Mealie server.
 
 - `Packages/MealieKit`: everything except UI. Networking, sign-in, SQLite (GRDB), sync, images, the markdown/HTML of recipe text. Tested on macOS with `swift test`.
-- `App/`: SwiftUI only. Talks to `AppSession` and `RecipeStore`, never to the network or database.
+- `App/Sources`: SwiftUI and what needs iOS. Talks to `AppSession` and `RecipeStore`, never to the network or database.
+- `App/Logic`: what the app decides, without needing iOS: cooking progress, timers, servings, filters, sign-in. The app compiles
+  it, and so does MealieKit as the target `AppLogic` (a link to the folder), only to test it on a Mac. It must build for macOS.
+  What needs iOS is handed in from `App/Sources`, such as `TimerAlerts` (alarms, notifications, sound).
 - `TimerWidget/`: the `MealieTimers` widget extension, which draws a running timer on the Lock Screen and in the Dynamic
-  Island. It shares only `App/Sources/Cooking/TimerShared.swift` with the app, has its own string catalog and no asset catalog.
+  Island. It shares only `TimerShared.swift` and `TimerLink.swift` with the app, has its own string catalog and no asset catalog.
 - `project.yml`: source of truth for `Mealie.xcodeproj`. Run `xcodegen generate` after adding files.
 
 ## Principles
@@ -67,16 +70,22 @@ this project, and the photos are CC0 or public domain: never add recipes or phot
 
 Single sign-on: run `python3 scripts/mock_oidc.py` and recreate the container with `-e OIDC_AUTH_ENABLED=true -e OIDC_SIGNUP_ENABLED=true
 -e OIDC_CONFIGURATION_URL=http://host.docker.internal:9555/.well-known/openid-configuration -e OIDC_CLIENT_ID=mealie -e OIDC_CLIENT_SECRET=secret
--e OIDC_PROVIDER_NAME=TestID`. Without it the single sign-on tests are skipped.
+-e OIDC_PROVIDER_NAME=TestID`. Try it by hand: no test signs in through a browser.
 
-Tests: `swift test` in `Packages/MealieKit`; `scripts/bt.sh <simulator>` then `scripts/ui_test.sh <simulator> <output> [Class[/test]]`
-for the UI, with screenshots in `.build/ui/<output>`. `scripts/test_changed.sh [simulator]` picks the tests that cover the changes since
-`main`, and runs them if they are few; when source folders or test classes are added, update its list.
+Tests: everything that can be is tested on the Mac with `swift test` in `Packages/MealieKit`, against a fake server, and takes seconds.
+There are no UI tests. `scripts/build.sh <simulator>` and then `scripts/smoke.sh <simulator> <output>` only show that the app starts: it
+opens the main screens on the built-in sample recipes, fails if one stays empty or the app stops, and leaves pictures in
+`.build/ui/<output>`. It taps nothing, and takes under a minute. Simulators are slow, so put new tests in the package and move the code they need to `App/Logic`.
+`scripts/test_changed.sh [simulator]` runs what covers the changes since `main`.
 
-GitHub Actions (`.github/workflows/pull-request.yml`) runs all tests on every pull request, drafts included, but not on `main`. The package,
-translations and Release build use the newest Xcode; the UI tests use Xcode 26 with an iOS 26 simulator, because the Xcode 27 machine only has iOS 27.
-GitHub's macOS machines can't run Docker, so `scripts/ci_server.sh` installs a fixed version of Mealie from source and seeds it. It has
-no web pages and no single sign-on, so those tests are skipped there. Raise its `version` when the app should be tested with a newer Mealie.
+GitHub Actions (`.github/workflows/pull-request.yml`) runs the package tests, the Danish check and a Release build on every pull request,
+drafts included, with the newest Xcode. It takes about 6 minutes once there is a Mac. Nothing on GitHub starts the app, so run `smoke.sh` here
+before finishing, also on an iOS 26 simulator, the oldest system it supports. It was tried there: on GitHub's Macs for public
+repositories (3 cores, 7 GB) a simulator took 4 minutes to start and then often showed an empty screen. There are also often too few of those
+Macs. A job can wait for minutes, and is cancelled if there is no Mac within 15 ("The job was not acquired by Runner"); then run
+it again with `gh run rerun <run> --failed`.
+Docker doesn't run there, so `scripts/ci_server.sh` installs a fixed version of Mealie from source and seeds it, for the package's
+`LiveTests`. Raise its `version` when the app should be tested with a newer Mealie.
 
 The app is in English and Danish (string catalogs in `App/Resources` and MealieKit); run `scripts/check_strings.sh` after changing any text.
 
@@ -88,29 +97,27 @@ More launch arguments (DEBUG only) open a place directly, which is the quickest 
 `-resetCooking`; `-noPermission` skips the alarm and notification prompts (timers then only sound in the app); `-noAlarms`
 behaves as if alarms were refused; `-AppleLanguages "(da)" -AppleLocale da_DK` for Danish.
 
-The package's `LiveTests` are skipped unless `MEALIE_TEST_URL` is set, e.g. to the test server. The UI suite's
-`PerformanceTests` run only when named: `scripts/ui_test.sh <simulator> <output> PerformanceTests`.
+The package's `LiveTests` are skipped unless `MEALIE_TEST_URL` is set, e.g. to the test server.
 
 Pitfalls:
 
 - An object that does something when it is created (`TimerCenter`) belongs in `MealieApp`, not in a view's `@State`. Built with Xcode 26,
   that makes and discards one on every re-render; Xcode 27 makes only one, which hides the mistake.
-- Alarm permission can't be reset in a simulator (`simctl privacy` has no such service). The system alarm tests need an
-  install where it was never refused: `xcrun simctl uninstall <id> dk.frankbille.mealie` first.
+- Alarm permission can't be reset in a simulator (`simctl privacy` has no such service). To be asked again, remove the app:
+  `xcrun simctl uninstall <id> dk.frankbille.mealie`.
 - Read `AlarmManager.alarms` when deciding what is gone, not the value from `alarmUpdates`, which can predate the last
   alarm scheduled. A timer is only marked as having one after `schedule` returns.
+- Calls to AlarmKit, notifications and `AVAudioSession` can wait for a system service. On the main thread at launch that keeps the
+  screen empty for as long as the service is busy, so `SystemTimerAlerts` makes the first two on queues of their own. To check: freeze the service
+  of your own simulator (`kill -STOP` on its `mobiletimerd` or `usernotificationsd`, later `kill -CONT`) and run `smoke.sh`.
 - A `contextMenu` on a button with `glassEffect(.interactive())` around it never opens: the glass takes the long press.
   Put the glass inside the button's label.
-- A test run that starts right after another can report "Critical process MealieTimers crashed": the system launched the
-  extension while the app was being reinstalled (`Invalid bundle record` in the log). Run that test again.
-- The UI tests need the test server, seeded and running. Remove it afterwards with `docker rm -f mealie-app-dev`.
-  If it was already running, another session is probably using it: share it, and leave it running.
-- Run one build at a time in a checkout. After one build, tests can run on two simulators at the same time.
-- `ui_test.sh` replaces earlier output with the same name. Tests can fail to start with "Busy" on a simulator that has just booted;
-  restart the simulator and run again.
-- When a button or title is renamed, search `UITests` for the old text.
+- Remove the test server afterwards with `docker rm -f mealie-app-dev`. If it was already running, another session is probably
+  using it: share it, and leave it running.
+- Run one build at a time in a checkout. After one build, `smoke.sh` can run on two simulators at the same time.
 - Xcode may rewrite the `.xcstrings` files when building. If only their formatting changed, that is harmless; commit it.
 - After merging branches that both added files, run `xcodegen generate` rather than merging `project.pbxproj` by hand.
 
-Not tested so far: the app's keyboard control on a real iPad, and iOS 27 in a simulator. The single sign-on tests have not been run since the
-Danish translation was added.
+No automatic test covers these, so try them in a simulator when changing them: anything that is tapped or swiped, system alarms, the Live Activity and the Dynamic Island,
+notifications, single sign-on in the browser, the share sheet, keyboard control on iPad, layout in landscape, and how the Danish text fits.
+Not tested so far: the app's keyboard control on a real iPad.

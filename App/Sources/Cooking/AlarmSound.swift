@@ -23,6 +23,7 @@ final class AlarmSound {
     }
 
     func stop() {
+        guard haptics != nil else { return } // the audio system is slow to answer, and this is asked at every launch
         haptics?.cancel(); haptics = nil
         player?.stop(); player = nil
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
