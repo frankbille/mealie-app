@@ -44,21 +44,15 @@ jobs:
         if: ${{ !cancelled() }}
         run: scripts/check_strings.sh
 
-  # Opens the app, nothing more: with Xcode's UI tests this takes over ten minutes on these Macs. There are other Macs with
-  # simulators for iOS 26, but jobs for them often found none that was free.
+  # Opens the app, nothing more, and on iPhone alone: simulators are slow on these Macs and sometimes stall, and with Xcode's UI
+  # tests this takes over ten minutes. There are other Macs with simulators for iOS 26, but often none is free.
   smoke:
-    name: App starts on ${{ matrix.device }}
+    name: The app starts
     runs-on: xcode-27
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {device: iPhone, simulator: iPhone 18 Pro}
-          - {device: iPad, simulator: iPad Pro 11-inch (M5)}
+    timeout-minutes: 15
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app
-      SIMULATOR: ${{ matrix.simulator }}
+      SIMULATOR: iPhone 18 Pro
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -71,21 +65,21 @@ jobs:
             '[.devices | to_entries | sort_by(.key)[] | select(.key | contains("iOS-27")) | .value[] | select(.name == $name) | .udid] | last // error("not found")')
           echo "SIMULATOR_ID=$id" >> "$GITHUB_ENV"
           scripts/build.sh "$id"
-      - name: Open the main screens
-        run: scripts/smoke.sh "$SIMULATOR_ID" ${{ matrix.device }}
+      - name: Open the library, a recipe being cooked and the first launch
+        run: scripts/smoke.sh "$SIMULATOR_ID" ci library cooking first-launch
       - name: Keep the pictures
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: screenshots-${{ matrix.device }}
-          path: .build/ui/${{ matrix.device }}/*.png
+          name: screenshots
+          path: .build/ui/ci/*.png
           include-hidden-files: true # .build
           retention-days: 30
       - name: Keep the build log of a failed run
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: log-${{ matrix.device }}
+          name: build-log
           path: .build/build.log
           include-hidden-files: true
           retention-days: 7

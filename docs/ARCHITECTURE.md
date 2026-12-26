@@ -75,16 +75,16 @@ Single sign-on: run `python3 scripts/mock_oidc.py` and recreate the container wi
 Tests: everything that can be is tested on the Mac with `swift test` in `Packages/MealieKit`, against a fake server, and takes seconds.
 There are no UI tests. `scripts/build.sh <simulator>` and then `scripts/smoke.sh <simulator> <output>` only show that the app starts: it
 opens the main screens on the built-in sample recipes, fails if one stays empty or the app stops, and leaves pictures in
-`.build/ui/<output>`. It taps nothing. Simulators are slow, so put new tests in the package and move the code they need to `App/Logic`.
+`.build/ui/<output>`. It taps nothing, and takes under a minute. Simulators are slow, so put new tests in the package and move the code they need to `App/Logic`.
 `scripts/test_changed.sh [simulator]` runs what covers the changes since `main`.
 
-GitHub Actions (`.github/workflows/pull-request.yml`) runs all of it on every pull request, drafts included, with the newest Xcode and
-iOS 27 simulators. For public repositories its Macs have 3 cores and 7 GB, and there are often too few of them: a job can wait for
-minutes, and is cancelled if there is no Mac within 15 ("The job was not acquired by Runner"). Then run it again:
-`gh run rerun <run> --failed`. The Macs with iOS 26 simulators (`macos-26`) were the hardest to get, so nothing on GitHub runs the app
-on the oldest system it supports; try larger changes on an iOS 26 simulator. GitHub's Macs can't run Docker, so
-`scripts/ci_server.sh` installs a fixed version of Mealie from source and seeds it, for the package's `LiveTests`. Raise its `version`
-when the app should be tested with a newer Mealie.
+GitHub Actions (`.github/workflows/pull-request.yml`) runs the tests on every pull request, drafts included, with the newest Xcode. It
+only opens three screens, on an iPhone with iOS 27: on GitHub's Macs for public repositories (3 cores, 7 GB) a simulator is slow and
+sometimes stalls. There are also often too few of those Macs. A job can wait for minutes, and is cancelled if there is no Mac within
+15 ("The job was not acquired by Runner"); then run it again with `gh run rerun <run> --failed`. The Macs with iOS 26 simulators
+(`macos-26`) were the hardest to get, so nothing on GitHub runs the app on the oldest system it supports: use an iOS 26 simulator here.
+Docker doesn't run there, so `scripts/ci_server.sh` installs a fixed version of Mealie from source and seeds it, for the package's
+`LiveTests`. Raise its `version` when the app should be tested with a newer Mealie.
 
 The app is in English and Danish (string catalogs in `App/Resources` and MealieKit); run `scripts/check_strings.sh` after changing any text.
 
