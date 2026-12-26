@@ -54,8 +54,8 @@ The result of every piece of work is a pull request to `main`, tested and ready 
 
 Test in the package (`swift test`, seconds) rather than in a simulator (minutes): put what the app decides in `App/Logic`, with
 its tests in `Packages/MealieKit/Tests/MealieKitTests/App`. There are no UI tests, on purpose: GitHub should be done within 10 minutes.
-It runs everything on every pull request, also drafts: package tests, translations, a Release build, and a check that the app starts on
-iPhone. The rest is up to you: run `scripts/smoke.sh` on iPhone and iPad before finishing, and tap through what you changed.
+It runs the package tests, translations and a Release build on every pull request, also drafts. **Nothing on GitHub starts the app**, so
+run `scripts/smoke.sh` on iPhone and iPad before finishing, and tap through what you changed. Write the result in the pull request.
 
 1. While working: `scripts/test_changed.sh <udid>` runs what covers the changes. One simulator is enough. Look at the screens you
    changed in the simulator too, on iPhone and iPad; launch arguments open them directly (see `docs/ARCHITECTURE.md`), and

@@ -30,8 +30,7 @@ picture() { xcrun simctl io "$sim" screenshot "$out/$name.png" >/dev/null 2>&1; 
 open() {
   name=$1; shift; began=$(date +%s) state="stayed empty"
   pid=$(xcrun simctl launch --terminate-running-process "$sim" "$id" "$@" -AppleLanguages "(en)" -AppleLocale en_US | sed 's/.*: //')
-  # A simulator on GitHub can take a minute.
-  while [ "$state" != ok ] && [ $(($(date +%s) - began)) -lt 60 ]; do
+  while [ "$state" != ok ] && [ $(($(date +%s) - began)) -lt 30 ]; do
     sleep 1
     if picture && drawn "$out/$name.png"; then sleep 2; picture || true; state=ok; fi # the rest of the screen may still be on its way
     # Apps in a simulator are processes of the Mac.
@@ -43,10 +42,9 @@ open() {
   [ "$state" = ok ]
 }
 
-# Opens a screen that stays empty once more, because the simulator itself sometimes stalls on GitHub. A crash counts at once.
 look() {
   case $only in "  "|*" $1 "*) ;; *) return 0;; esac
-  open "$@" || { [ "$state" = "stayed empty" ] && open "$@"; } || failed="$failed $1"
+  open "$@" || failed="$failed $1"
 }
 
 look library -preview

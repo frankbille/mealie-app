@@ -78,11 +78,12 @@ opens the main screens on the built-in sample recipes, fails if one stays empty 
 `.build/ui/<output>`. It taps nothing, and takes under a minute. Simulators are slow, so put new tests in the package and move the code they need to `App/Logic`.
 `scripts/test_changed.sh [simulator]` runs what covers the changes since `main`.
 
-GitHub Actions (`.github/workflows/pull-request.yml`) runs the tests on every pull request, drafts included, with the newest Xcode. It
-only opens three screens, on an iPhone with iOS 27: on GitHub's Macs for public repositories (3 cores, 7 GB) a simulator is slow and
-sometimes stalls. There are also often too few of those Macs. A job can wait for minutes, and is cancelled if there is no Mac within
-15 ("The job was not acquired by Runner"); then run it again with `gh run rerun <run> --failed`. The Macs with iOS 26 simulators
-(`macos-26`) were the hardest to get, so nothing on GitHub runs the app on the oldest system it supports: use an iOS 26 simulator here.
+GitHub Actions (`.github/workflows/pull-request.yml`) runs the package tests, the Danish check and a Release build on every pull request,
+drafts included, with the newest Xcode. It takes about 6 minutes once there is a Mac. Nothing on GitHub starts the app, so run `smoke.sh` here
+before finishing, also on an iOS 26 simulator, the oldest system it supports. It was tried there: on GitHub's Macs for public
+repositories (3 cores, 7 GB) a simulator took 4 minutes to start and then often showed an empty screen. There are also often too few of those
+Macs. A job can wait for minutes, and is cancelled if there is no Mac within 15 ("The job was not acquired by Runner"); then run
+it again with `gh run rerun <run> --failed`.
 Docker doesn't run there, so `scripts/ci_server.sh` installs a fixed version of Mealie from source and seeds it, for the package's
 `LiveTests`. Raise its `version` when the app should be tested with a newer Mealie.
 

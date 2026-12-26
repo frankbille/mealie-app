@@ -1,7 +1,8 @@
 name: Pull request
 
 # Drafts are tested too, so a pull request can be opened early to run everything. main only changes through pull requests.
-# GitHub is often short of Macs, and each job waits for its own. So there are few jobs, each well under ten minutes.
+# One job, because GitHub is often short of Macs and each job waits for its own. No simulator: on these Macs it needs minutes to start
+# and then often stalls. scripts/smoke.sh shows on your own Mac that the app starts.
 on:
   pull_request:
   workflow_dispatch:
@@ -43,44 +44,3 @@ jobs:
       - name: Release build and Danish translations
         if: ${{ !cancelled() }}
         run: scripts/check_strings.sh
-
-  # Opens the app, nothing more, and on iPhone alone: simulators are slow on these Macs and sometimes stall, and with Xcode's UI
-  # tests this takes over ten minutes. There are other Macs with simulators for iOS 26, but often none is free.
-  smoke:
-    name: The app starts
-    runs-on: xcode-27
-    timeout-minutes: 15
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_27.3.app
-      SIMULATOR: iPhone 18 Pro
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: brew install xcodegen
-      # The simulator starts after the build: next to one that is starting, the build takes three times as long.
-      - name: Build
-        run: |
-          id=$(xcrun simctl list devices available --json | jq -er --arg name "$SIMULATOR" \
-            '[.devices | to_entries | sort_by(.key)[] | select(.key | contains("iOS-27")) | .value[] | select(.name == $name) | .udid] | last // error("not found")')
-          echo "SIMULATOR_ID=$id" >> "$GITHUB_ENV"
-          scripts/build.sh "$id"
-      - name: Open the library, a recipe being cooked and the first launch
-        timeout-minutes: 9 # less than the job's, so that the pictures are kept
-        run: scripts/smoke.sh "$SIMULATOR_ID" ci library cooking first-launch
-      - name: Keep the pictures
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: screenshots
-          path: .build/ui/ci/*.png
-          include-hidden-files: true # .build
-          retention-days: 30
-      - name: Keep the build log of a failed run
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: build-log
-          path: .build/build.log
-          include-hidden-files: true
-          retention-days: 7
