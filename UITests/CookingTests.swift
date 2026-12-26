@@ -234,13 +234,15 @@ final class CookingTests: UITestCase {
         next(); next()
         button(containing: "Start 20 min timer").tap()
         XCTAssertTrue(cookingTimers.element(boundBy: 1).waitForExistence(timeout: 3))
+        // The timers slide into place, so give them a moment.
+        poll(timeout: 3) { cookingTimers.firstMatch.frame.width < alone / 2 + 1 }
         XCTAssertLessThan(cookingTimers.firstMatch.frame.width, alone / 2 + 1)
         XCTAssertEqual(cookingTimers.firstMatch.frame.width, cookingTimers.element(boundBy: 1).frame.width, accuracy: 1)
         snap("timers-2-two")
         app.buttons["Previous step"].tap()
         button(containing: "Start 1 min timer").tap()
         XCTAssertTrue(cookingTimers.element(boundBy: 2).waitForExistence(timeout: 3))
-        XCTAssertTrue(cookingTimers.firstMatch.label.contains(", 0:") || cookingTimers.firstMatch.label.contains(", 1:00"),
+        XCTAssertTrue(poll(timeout: 3) { [", 0:", ", 1:00"].contains { cookingTimers.firstMatch.label.contains($0) } },
                       "soonest should be first: \(cookingTimers.firstMatch.label)")
         snap("timers-3-three")
     }
