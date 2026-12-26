@@ -16,6 +16,7 @@ final class CookingSession {
     @ObservationIgnored private let store: CookingProgressStore
     @ObservationIgnored private let savesOnBegin: Bool
     @ObservationIgnored private var isStopped = false
+    @ObservationIgnored private var hasReachedDone = false
 
     var stepCount: Int { detail.steps.count }
     var donePage: Int { stepCount + 1 }
@@ -62,6 +63,13 @@ final class CookingSession {
     func previous() { if page > 0 { page -= 1 } }
 
     func finish() { store.clear(detail.id) }
+
+    /// True once per run, on the Done page: after an undo there, going back and forward must not register it again.
+    func reachDone() -> Bool {
+        guard isDone, !hasReachedDone else { return false }
+        hasReachedDone = true
+        return true
+    }
 
     private func persist() {
         guard !isStopped else { return }

@@ -23,6 +23,7 @@ private struct CookingRunView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(TimerCenter.self) private var timers
     @Environment(CookingCoordinator.self) private var coordinator
+    @Environment(RecipeStore.self) private var store
     @AppStorage("cooking.textLevel") private var textLevel = 3
     @ScaledMetric(relativeTo: .title) private var textUnit = 1.0
     @State private var showIngredients = false
@@ -63,6 +64,8 @@ private struct CookingRunView: View {
             showIngredients = false
             withAnimation(reduceMotion ? nil : .snappy) { session.page = min(page, session.donePage) }
         }
+        // Here and not on the Done page, which the pager may build before it is reached.
+        .onChange(of: session.page, initial: true) { if session.reachDone() { store.recordMade(session.detail.id) } }
         .background { StepKeys(move: move).accessibilityHidden(true) }
         .onAppear { session.begin() }
         .keepsScreenAwake()
@@ -124,7 +127,7 @@ private struct CookingRunView: View {
             ForEach(0...session.donePage, id: \.self) { page in
                 Group {
                     if page == 0 { GatherPage(session: session, fontSize: fontSize) }
-                    else if page == session.donePage { DonePage(session: session) { leave() } }
+                    else if page == session.donePage { DonePage(session: session, store: store) }
                     else { StepPage(session: session, index: page - 1, fontSize: fontSize, timers: timers) }
                 }
                 .tag(page)

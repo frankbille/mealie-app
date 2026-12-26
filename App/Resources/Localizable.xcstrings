@@ -189,6 +189,16 @@
         }
       }
     },
+    "Add a note" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilføj en note"
+          }
+        }
+      }
+    },
     "Add categories or tags to your recipes in Mealie." : {
       "localizations" : {
         "da" : {
@@ -730,12 +740,32 @@
         }
       }
     },
+    "How did it turn out?" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvordan blev det?"
+          }
+        }
+      }
+    },
     "Huge" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kæmpestor"
+          }
+        }
+      }
+    },
+    "I made this" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeg har lavet denne"
           }
         }
       }
@@ -820,6 +850,36 @@
         }
       }
     },
+    "Last made %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senest lavet %@"
+          }
+        }
+      }
+    },
+    "Last made today" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senest lavet i dag"
+          }
+        }
+      }
+    },
+    "Last made yesterday" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senest lavet i går"
+          }
+        }
+      }
+    },
     "Last Synced" : {
       "localizations" : {
         "da" : {
@@ -846,6 +906,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mindre"
+          }
+        }
+      }
+    },
+    "Less salt next time…" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mindre salt næste gang …"
           }
         }
       }
@@ -976,6 +1046,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ikke tilgængelig offline endnu"
+          }
+        }
+      }
+    },
+    "Note" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
           }
         }
       }
@@ -1160,6 +1240,16 @@
         }
       }
     },
+    "Rate %lld out of 5" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giv %lld ud af 5"
+          }
+        }
+      }
+    },
     "rated %@ of 5" : {
       "localizations" : {
         "da" : {
@@ -1340,6 +1430,16 @@
         }
       }
     },
+    "Save" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gem"
+          }
+        }
+      }
+    },
     "Save and Leave" : {
       "localizations" : {
         "da" : {
@@ -1356,6 +1456,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gem og forlad beholder dit trin og dine timere. Stop madlavningen sletter dem."
+          }
+        }
+      }
+    },
+    "Saved as made today" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemt som lavet i dag"
+          }
+        }
+      }
+    },
+    "Saved as made yesterday" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemt som lavet i går"
+          }
+        }
+      }
+    },
+    "Saved on the recipe's timeline in Mealie, where others can see it." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemmes på opskriftens tidslinje i Mealie, hvor andre kan se den."
           }
         }
       }
@@ -1928,6 +2058,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prøv at logge ind via web i stedet"
+          }
+        }
+      }
+    },
+    "Undo" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortryd"
           }
         }
       }

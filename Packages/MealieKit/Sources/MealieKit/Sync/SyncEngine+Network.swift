@@ -56,6 +56,8 @@ extension APIClient {
     }
 
     func favorites(userID: UUID) async throws -> FavoritesDTO {
+        // Ratings lists rated recipes that are not favorites too; older servers only have favorites.
+        do { return try await get("/api/users/self/ratings") } catch MealieError.notFound {}
         do { return try await get("/api/users/self/favorites") } catch MealieError.notFound {
             return try await get("/api/users/\(userID.uuidString.lowercased())/favorites")
         }
@@ -63,6 +65,49 @@ extension APIClient {
 
     func setFavorite(userID: UUID, slug: String, to value: Bool) async throws {
         try await send("/api/users/\(userID.uuidString.lowercased())/favorites/\(Self.segment(slug))", method: value ? "POST" : "DELETE")
+    }
+
+    /// 0 removes the rating; null would mean "unchanged".
+    func setRating(userID: UUID, slug: String, to rating: Double) async throws {
+        try await sendJSON("/api/users/\(userID.uuidString.lowercased())/ratings/\(Self.segment(slug))", method: "POST", ["rating": rating])
+    }
+
+    // MARK: Made
+
+    func householdRecipe(slug: String) async throws -> HouseholdRecipeDTO {
+        try await get("/api/households/self/recipes/\(Self.segment(slug))")
+    }
+
+    func setLastMade(slug: String, to date: Date?) async throws {
+        let value: Any = date.map { $0.ISO8601Format() } ?? NSNull()
+        try await sendJSON("/api/recipes/\(Self.segment(slug))/last-made", method: "PATCH", ["timestamp": value])
+    }
+
+    /// This user's timeline entry for that moment, if there is one.
+    func madeEvent(recipeID: UUID, madeAt: Date, userID: UUID) async throws -> TimelineEventDTO? {
+        let filter = "recipeId=\"\(recipeID.uuidString.lowercased())\" AND timestamp=\"\(madeAt.ISO8601Format())\""
+        let page: PageDTO<TimelineEventDTO> = try await get("/api/recipes/timeline/events",
+            query: [.init(name: "perPage", value: "5"), .init(name: "queryFilter", value: filter)])
+        return page.items.first { $0.userID == userID }
+    }
+
+    func createMadeEvent(recipeID: UUID, subject: String, message: String, madeAt: Date) async throws -> UUID {
+        try await post("/api/recipes/timeline/events", json: [
+            "recipeId": recipeID.uuidString.lowercased(), "subject": subject, "eventType": "comment",
+            "eventMessage": message, "timestamp": madeAt.ISO8601Format(),
+        ], as: IDDTO.self).id
+    }
+
+    func updateEvent(_ id: UUID, subject: String, message: String) async throws {
+        try await sendJSON("/api/recipes/timeline/events/\(id.uuidString.lowercased())", method: "PUT", ["subject": subject, "eventMessage": message])
+    }
+
+    func deleteEvent(_ id: UUID) async throws {
+        try await send("/api/recipes/timeline/events/\(id.uuidString.lowercased())", method: "DELETE")
+    }
+
+    private func sendJSON(_ path: String, method: String, _ json: [String: Any]) async throws {
+        try await send(path, method: method, body: try JSONSerialization.data(withJSONObject: json), contentType: "application/json")
     }
 
     /// Exchanges the current session token for a fresh one (POST; servers before 1.0 used GET).

@@ -56,6 +56,15 @@ final class AppDatabase: Sendable {
         // Details stored before the yield and ingredient mapping fixes keep their old text until the server changes the
         // recipe. A cleared stamp makes the next sync fetch them again; they stay readable meanwhile.
         m.registerMigration("v2-refetch-details") { db in try db.execute(sql: "UPDATE recipeDetail SET stamp = NULL") }
+        m.registerMigration("v3-made") { db in
+            try db.execute(sql: """
+            CREATE TABLE made (
+                id BLOB PRIMARY KEY, recipeID BLOB NOT NULL, madeAt REAL NOT NULL, subject TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
+                attempted INTEGER NOT NULL DEFAULT 0, eventID BLOB, sentNote TEXT, lastMadeSent INTEGER NOT NULL DEFAULT 0,
+                previousLastMade REAL, deleted INTEGER NOT NULL DEFAULT 0);
+            CREATE TABLE ratingOutbox (recipeID BLOB PRIMARY KEY, rating REAL NOT NULL);
+            """)
+        }
         return m
     }
 
@@ -65,20 +74,24 @@ final class AppDatabase: Sendable {
     func loadLibrary() throws -> Library {
         try pool.read { db in
             var library = Library()
+            let pending = try Pending(db)
             let cursor = try Row.fetchCursor(db, sql: """
-                SELECT id, slug, name, summary, imageVersion, totalText, totalSeconds, servings, COALESCE(userRating, rating),
-                       categoryIDs, tagIDs, toolIDs, dateAdded, updatedAt, lastMade, isFavorite FROM recipe ORDER BY rid
+                SELECT id, slug, name, summary, imageVersion, totalText, totalSeconds, servings, rating,
+                       categoryIDs, tagIDs, toolIDs, dateAdded, updatedAt, lastMade, isFavorite, userRating FROM recipe ORDER BY rid
                 """)
             library.recipes.reserveCapacity(2048)
             while let row = try cursor.next() {
                 guard let id = UUID.fromDatabaseValue(row[0]) else { continue }
                 let seconds: Int? = row[6]
                 let totalText: String? = row[5]
-                library.recipes.append(RecipeSummary(
+                let average: Double? = row[8]
+                var recipe = RecipeSummary(
                     id: id, slug: row[1], name: row[2], summary: row[3], imageVersion: row[4],
-                    totalTime: totalText.map { RecipeDuration(text: $0, seconds: seconds) }, servings: row[7], rating: row[8],
+                    totalTime: totalText.map { RecipeDuration(text: $0, seconds: seconds) }, servings: row[7], userRating: row[16],
                     categoryIDs: Self.uuids(row[9]), tagIDs: Self.uuids(row[10]), toolIDs: Self.uuids(row[11]),
-                    dateAdded: Self.date(row[12]), updatedAt: Self.date(row[13]), lastMade: Self.date(row[14]), isFavorite: row[15]))
+                    dateAdded: Self.date(row[12]), updatedAt: Self.date(row[13]), lastMade: Self.date(row[14]), isFavorite: row[15])
+                pending.apply(to: &recipe, average: average)
+                library.recipes.append(recipe)
             }
             for row in try Row.fetchAll(db, sql: "SELECT id, kind, name, slug FROM organizer ORDER BY name COLLATE NOCASE") {
                 guard let id = UUID.fromDatabaseValue(row[0]) else { continue }
@@ -160,7 +173,8 @@ final class AppDatabase: Sendable {
                 ON CONFLICT(id) DO UPDATE SET slug = excluded.slug, name = excluded.name, summary = excluded.summary,
                   imageVersion = excluded.imageVersion, totalText = excluded.totalText, totalSeconds = excluded.totalSeconds,
                   servings = excluded.servings, rating = excluded.rating, categoryIDs = excluded.categoryIDs, tagIDs = excluded.tagIDs,
-                  toolIDs = excluded.toolIDs, dateAdded = excluded.dateAdded, updatedAt = excluded.updatedAt, lastMade = excluded.lastMade
+                  toolIDs = excluded.toolIDs, dateAdded = excluded.dateAdded, updatedAt = excluded.updatedAt,
+                  lastMade = COALESCE(excluded.lastMade, recipe.lastMade)
                 """)
             for dto in dtos {
                 let s = RecipeMapper.summary(dto)
@@ -266,4 +280,174 @@ final class AppDatabase: Sendable {
     static func date(_ value: Double?) -> Date? { value.map { Date(timeIntervalSince1970: $0) } }
 
     func close() { try? pool.close() }
+}
+
+// MARK: - Made and ratings
+
+extension AppDatabase {
+    /// One cooking waiting to be sent, or sent and still of interest. See `SyncEngine.send(made:)`.
+    struct MadeRow: Sendable {
+        var id: UUID, recipeID: UUID, madeAt: Date, subject: String, note: String
+        var attempted: Bool, eventID: UUID?, sentNote: String?, lastMadeSent: Bool, previousLastMade: Date?, deleted: Bool
+
+        init?(_ row: Row) {
+            guard let id = UUID.fromDatabaseValue(row["id"]), let recipeID = UUID.fromDatabaseValue(row["recipeID"]) else { return nil }
+            self.id = id; self.recipeID = recipeID
+            madeAt = Date(timeIntervalSince1970: row["madeAt"]); subject = row["subject"]; note = row["note"]
+            attempted = row["attempted"]; eventID = UUID.fromDatabaseValue(row["eventID"]); sentNote = row["sentNote"]
+            lastMadeSent = row["lastMadeSent"]; previousLastMade = AppDatabase.date(row["previousLastMade"]); deleted = row["deleted"]
+        }
+    }
+
+    /// What the server hasn't been told yet, laid over what it last said.
+    private struct Pending {
+        var ratings: [UUID: Double] = [:]
+        var made: [UUID: Date] = [:]
+        /// Undone cookings, newest first.
+        var undone: [UUID: [(madeAt: Date, previous: Date?)]] = [:]
+
+        init(_ db: Database, only id: UUID? = nil) throws {
+            let filter = id == nil ? "" : " AND recipeID = ?"
+            let arguments: StatementArguments = id.map { [$0] } ?? []
+            for row in try Row.fetchAll(db, sql: "SELECT recipeID, rating FROM ratingOutbox WHERE 1\(filter)", arguments: arguments) {
+                if let recipe = UUID.fromDatabaseValue(row[0]) { ratings[recipe] = row[1] }
+            }
+            for row in try Row.fetchAll(db, sql: """
+                SELECT recipeID, madeAt, deleted, lastMadeSent, previousLastMade FROM made
+                WHERE (deleted = 1 OR lastMadeSent = 0)\(filter) ORDER BY madeAt DESC
+                """, arguments: arguments) {
+                guard let recipe = UUID.fromDatabaseValue(row[0]) else { continue }
+                let madeAt = Date(timeIntervalSince1970: row[1])
+                if row[2] { undone[recipe, default: []].append((madeAt, AppDatabase.date(row[4]))) }
+                else if made[recipe] == nil { made[recipe] = madeAt }
+            }
+        }
+
+        func apply(to recipe: inout RecipeSummary, average: Double?) {
+            if let queued = ratings[recipe.id] { recipe.userRating = queued > 0 ? queued : nil }
+            recipe.rating = recipe.userRating ?? average
+            for entry in undone[recipe.id] ?? [] where recipe.lastMade == entry.madeAt { recipe.lastMade = entry.previous }
+            if let date = made[recipe.id] { recipe.lastMade = max(date, recipe.lastMade ?? .distantPast) }
+        }
+    }
+
+    /// The overlaid values of one recipe, as `loadLibrary` would give them.
+    func shownValues(of id: UUID) -> (lastMade: Date?, userRating: Double?, rating: Double?)? {
+        try? pool.read { db in
+            guard let row = try Row.fetchOne(db, sql: "SELECT lastMade, userRating, rating FROM recipe WHERE id = ?", arguments: [id]) else { return nil }
+            var recipe = RecipeSummary(id: id, slug: "", name: "", userRating: row[1], lastMade: Self.date(row[0]))
+            try Pending(db, only: id).apply(to: &recipe, average: row[2])
+            return (recipe.lastMade, recipe.userRating, recipe.rating)
+        }
+    }
+
+    /// The last made date as the server said it, without what is still waiting to be sent.
+    func serverLastMade(of id: UUID) -> Date? {
+        Self.date(try? pool.read { try Double.fetchOne($0, sql: "SELECT lastMade FROM recipe WHERE id = ?", arguments: [id]) })
+    }
+
+    /// Stores what the server says, unless the value changed while it was being asked. True when it did change something.
+    func setServerLastMade(_ id: UUID, _ date: Date?, expecting old: Date?) -> Bool {
+        (try? pool.write { db in
+            try db.execute(sql: "UPDATE recipe SET lastMade = ?1 WHERE id = ?2 AND lastMade IS ?3 AND lastMade IS NOT ?1",
+                           arguments: [date?.timeIntervalSince1970, id, old?.timeIntervalSince1970])
+            return db.changesCount > 0
+        }) ?? false
+    }
+
+    func insertMade(_ entry: MadeEntry, subject: String) throws {
+        try pool.write {
+            try $0.execute(sql: "INSERT INTO made(id, recipeID, madeAt, subject, note) VALUES (?, ?, ?, ?, ?)",
+                           arguments: [entry.id, entry.recipeID, entry.madeAt.timeIntervalSince1970, subject, entry.note])
+        }
+    }
+
+    /// The cookings that can still be changed, oldest first.
+    func madeEntries(after date: Date) -> [MadeEntry] {
+        let rows = try? pool.read { db in
+            try Row.fetchAll(db, sql: "SELECT * FROM made WHERE deleted = 0 AND madeAt > ? ORDER BY madeAt",
+                             arguments: [date.timeIntervalSince1970]).compactMap(MadeRow.init)
+        }
+        return (rows ?? []).map { MadeEntry(id: $0.id, recipeID: $0.recipeID, madeAt: $0.madeAt, note: $0.note) }
+    }
+
+    /// Never tried to send: nothing to take back. Otherwise the server has to be told.
+    func undoMade(_ id: UUID) throws {
+        try pool.write { db in
+            try db.execute(sql: "DELETE FROM made WHERE id = ? AND attempted = 0", arguments: [id])
+            try db.execute(sql: "UPDATE made SET deleted = 1 WHERE id = ?", arguments: [id])
+        }
+    }
+
+    func setMadeNote(_ id: UUID, _ note: String) throws {
+        try pool.write { try $0.execute(sql: "UPDATE made SET note = ? WHERE id = ?", arguments: [note, id]) }
+    }
+
+    func madeRows() throws -> [MadeRow] {
+        try pool.read { try Row.fetchAll($0, sql: "SELECT * FROM made ORDER BY madeAt").compactMap(MadeRow.init) }
+    }
+
+    func madeRow(_ id: UUID) throws -> MadeRow? {
+        try pool.read { try Row.fetchOne($0, sql: "SELECT * FROM made WHERE id = ?", arguments: [id]).flatMap(MadeRow.init) }
+    }
+
+    /// False when the entry is gone or undone, so it must not be posted.
+    func markMadeAttempted(_ id: UUID) throws -> Bool {
+        try pool.write { db in
+            try db.execute(sql: "UPDATE made SET attempted = 1 WHERE id = ? AND deleted = 0", arguments: [id])
+            return db.changesCount > 0
+        }
+    }
+
+    func setMadeEvent(_ id: UUID, eventID: UUID, sentNote: String) throws {
+        try pool.write { try $0.execute(sql: "UPDATE made SET eventID = ?, sentNote = ? WHERE id = ?", arguments: [eventID, sentNote, id]) }
+    }
+
+    func setPreviousLastMade(_ id: UUID, _ date: Date?) throws {
+        try pool.write { try $0.execute(sql: "UPDATE made SET previousLastMade = ? WHERE id = ?", arguments: [date?.timeIntervalSince1970, id]) }
+    }
+
+    func markLastMadeSent(_ row: MadeRow, server: Date) throws {
+        try pool.write { db in
+            try db.execute(sql: "UPDATE recipe SET lastMade = ? WHERE id = ?", arguments: [server.timeIntervalSince1970, row.recipeID])
+            try db.execute(sql: "UPDATE made SET lastMadeSent = 1 WHERE id = ?", arguments: [row.id])
+        }
+    }
+
+    /// `server` is the server's last made date after the removal; `.none` leaves the stored one alone.
+    func removeMade(_ row: MadeRow, server: Date?? = .none) throws {
+        try pool.write { db in
+            if case .some(let date) = server {
+                try db.execute(sql: "UPDATE recipe SET lastMade = ? WHERE id = ?", arguments: [date?.timeIntervalSince1970, row.recipeID])
+            }
+            try db.execute(sql: "DELETE FROM made WHERE id = ?", arguments: [row.id])
+        }
+    }
+
+    func pruneMade(before date: Date) throws {
+        try pool.write {
+            try $0.execute(sql: "DELETE FROM made WHERE deleted = 0 AND lastMadeSent = 1 AND eventID IS NOT NULL AND note = sentNote AND madeAt < ?",
+                           arguments: [date.timeIntervalSince1970])
+        }
+    }
+
+    /// 0 removes the rating.
+    func queueRating(_ id: UUID, _ rating: Double) throws {
+        try pool.write { try $0.execute(sql: "INSERT OR REPLACE INTO ratingOutbox(recipeID, rating) VALUES (?, ?)", arguments: [id, rating]) }
+    }
+
+    func ratingOutbox() throws -> [(id: UUID, rating: Double)] {
+        try pool.read { db in
+            try Row.fetchAll(db, sql: "SELECT recipeID, rating FROM ratingOutbox").compactMap { row in UUID.fromDatabaseValue(row[0]).map { ($0, row[1]) } }
+        }
+    }
+
+    /// Like `clearOutbox`: a rating changed while this one was sent stays queued. `store` when the server took it.
+    func clearRating(_ id: UUID, sent: Double, store: Bool) throws {
+        try pool.write { db in
+            try db.execute(sql: "DELETE FROM ratingOutbox WHERE recipeID = ? AND rating = ?", arguments: [id, sent])
+            guard store, db.changesCount > 0 else { return }
+            try db.execute(sql: "UPDATE recipe SET userRating = ? WHERE id = ?", arguments: [sent > 0 ? sent : nil, id])
+        }
+    }
 }

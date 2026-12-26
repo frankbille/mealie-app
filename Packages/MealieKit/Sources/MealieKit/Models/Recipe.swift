@@ -10,7 +10,10 @@ public struct RecipeSummary: Identifiable, Hashable, Sendable, Codable {
     public var imageVersion: String?
     public var totalTime: RecipeDuration?
     public var servings: Double?
+    /// The user's own rating, else the average of everyone's.
     public var rating: Double?
+    /// Whole stars, 1...5.
+    public var userRating: Double?
     public var categoryIDs: [UUID]
     public var tagIDs: [UUID]
     public var toolIDs: [UUID]
@@ -20,12 +23,12 @@ public struct RecipeSummary: Identifiable, Hashable, Sendable, Codable {
     public var isFavorite: Bool
 
     public init(id: UUID, slug: String, name: String, summary: String = "", imageVersion: String? = nil,
-                totalTime: RecipeDuration? = nil, servings: Double? = nil, rating: Double? = nil,
+                totalTime: RecipeDuration? = nil, servings: Double? = nil, rating: Double? = nil, userRating: Double? = nil,
                 categoryIDs: [UUID] = [], tagIDs: [UUID] = [], toolIDs: [UUID] = [],
                 dateAdded: Date? = nil, updatedAt: Date? = nil, lastMade: Date? = nil, isFavorite: Bool = false) {
         self.id = id; self.slug = slug; self.name = name; self.summary = summary
         self.imageVersion = imageVersion; self.totalTime = totalTime; self.servings = servings
-        self.rating = rating; self.categoryIDs = categoryIDs; self.tagIDs = tagIDs; self.toolIDs = toolIDs
+        self.rating = rating; self.userRating = userRating; self.categoryIDs = categoryIDs; self.tagIDs = tagIDs; self.toolIDs = toolIDs
         self.dateAdded = dateAdded; self.updatedAt = updatedAt; self.lastMade = lastMade
         self.isFavorite = isFavorite
     }

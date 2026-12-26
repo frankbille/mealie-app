@@ -28,7 +28,7 @@ import Testing
             }
             let client = APIClient(baseURL: fake.base, token: "token", protocols: [MockURLProtocol.self])
             let engine = SyncEngine(database: database, client: client, userID: fake.userID, refreshesToken: false, tokenRefreshed: nil)
-            store = RecipeStore(backend: .init(database: database, engine: engine, client: client, needsReauthentication: {}),
+            store = RecipeStore(backend: .init(database: database, engine: engine, client: client, displayName: "Test", needsReauthentication: {}),
                                 images: RecipeImageStore())
         }
 

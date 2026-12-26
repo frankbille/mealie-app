@@ -22,7 +22,9 @@ actor SyncEngine {
     /// Called with a fresh token when a short-lived session token was refreshed.
     private let tokenRefreshed: (@Sendable (String) -> Void)?
     private var running: Task<Void, Never>?
-    private var flushing = false
+    private var flushing: Task<Void, Error>?
+    /// Something was queued while a flush was running.
+    private var flushAgain = false
     /// Events sent so far; lets the store wait until it has applied everything from a sync.
     private(set) var emitted = 0
     private var lastSyncAt: Date?
@@ -88,10 +90,19 @@ actor SyncEngine {
 
     // MARK: One recipe
 
-    /// Fetches a single recipe and saves it if the server has a newer version. Silent about failures.
+    /// Fetches a single recipe and saves it if the server has a newer version, and asks when the household last made it,
+    /// which changes without the recipe changing. Silent about failures.
     /// Favorites are not touched, so a toggle still waiting to be sent stays.
     func refresh(_ id: UUID) async {
         guard let slug = database.slug(for: id) else { return }
+        let before = database.serverLastMade(of: id)
+        let client = self.client
+        async let household = try? client.householdRecipe(slug: slug)
+        await refreshDetail(id, slug: slug)
+        if let household = await household, database.setServerLastMade(id, household.lastMade, expecting: before) { publishLibrary() }
+    }
+
+    private func refreshDetail(_ id: UUID, slug: String) async {
         let dto: RecipeDetailDTO
         do {
             // A renamed recipe has a new slug, but its id still works.
@@ -201,12 +212,31 @@ actor SyncEngine {
         try Task.checkCancellation()
     }
 
-    // MARK: Favorites outbox
+    // MARK: Outbox
 
+    /// Sends everything queued. A call during a flush makes it go round once more, and waits for it. That also holds
+    /// when the pass under way fails: its request may be from before the connection came back.
     func flushOutbox() async throws {
-        guard !flushing else { return }
-        flushing = true
-        defer { flushing = false }
+        if let flushing {
+            flushAgain = true
+            return try await flushing.value
+        }
+        let task = Task {
+            // No suspension between the last look at the flag and this, so a request can't slip in between.
+            defer { flushing = nil }
+            repeat {
+                flushAgain = false
+                do {
+                    try await sendFavorites()
+                    try await sendMadeAndRatings()
+                } catch where flushAgain {}
+            } while flushAgain
+        }
+        flushing = task
+        try await task.value
+    }
+
+    private func sendFavorites() async throws {
         for entry in try database.outbox() {
             guard let slug = database.slug(for: entry.id) else { try? database.clearOutbox(entry.id, sent: entry.favorite); continue }
             do {

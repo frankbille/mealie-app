@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ made this" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ lavede denne"
+          }
+        }
+      }
+    },
     "A login page or proxy answered instead of Mealie. Check the extra headers." : {
       "localizations" : {
         "da" : {

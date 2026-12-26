@@ -41,6 +41,21 @@ import Testing
         #expect(store.load(soup.id) == nil)
     }
 
+    @Test func doneIsReachedOncePerRunSoAnUndoSticksWhenPaging() {
+        let s = session()
+        #expect(!s.reachDone())
+        while !s.isDone { s.next() }
+        #expect(s.reachDone())
+        s.previous()
+        #expect(!s.reachDone())
+        s.next()
+        #expect(s.isDone && !s.reachDone())
+    }
+
+    @Test func cookingAgainReachesDoneAgain() {
+        for _ in 0..<2 { #expect(session(fresh: true, startPage: 99).reachDone()) }
+    }
+
     @Test func finishingClearsTheSavedPlace() {
         let s = session()
         s.next()

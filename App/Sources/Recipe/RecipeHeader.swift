@@ -18,18 +18,49 @@ struct RecipeHero: View {
 
 struct RecipeHeader: View {
     let model: RecipeModel
+    let recipeID: UUID
+    @Environment(RecipeStore.self) private var store
+    @State private var showFeedback = false
 
     var body: some View {
+        // Live from the store: rating and "last made" change while the page is open.
+        let summary = store.summary(for: recipeID)
+        let entry = store.madeEntry(for: recipeID)
         VStack(alignment: .leading, spacing: 14) {
             Text(model.title.isEmpty ? " " : model.title)
                 .font(Theme.titleFont).fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            if let rating = model.summary?.rating, rating > 0 { Stars(rating: rating) }
+            if let rating = summary?.rating, rating > 0 { Stars(rating: rating) }
+            if let lastMade = summary?.lastMade { made(lastMade, canChange: entry != nil) }
             description
             facts
             tags
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .animation(.snappy, value: summary?.lastMade)
+        .animation(.snappy, value: entry == nil)
+        // Not on the button, which goes away when the sheet's "Undo" is used.
+        .sheet(isPresented: $showFeedback) { MadeFeedbackSheet(store: store, recipeID: recipeID) }
+    }
+
+    /// While the cooking can still be changed, the way back to the feedback: people often eat first.
+    private func made(_ date: Date, canChange: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label {
+                if Calendar.current.isDateInToday(date) { Text("Last made today") }
+                else if Calendar.current.isDateInYesterday(date) { Text("Last made yesterday") }
+                else { Text("Last made \(date.formatted(date: .abbreviated, time: .omitted))") }
+            } icon: {
+                Image(systemName: "frying.pan").foregroundStyle(Theme.accent)
+            }
+            .font(.subheadline).foregroundStyle(.secondary)
+            if canChange {
+                Button { showFeedback = true } label: {
+                    Text("How did it turn out?").font(.subheadline.weight(.semibold)).frame(minHeight: 32)
+                }
+                .buttonStyle(.glass).buttonBorderShape(.capsule)
+            }
+        }
     }
 
     @ViewBuilder private var description: some View {

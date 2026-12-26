@@ -187,6 +187,23 @@ struct FavoritesDTO: Decodable {
     }
 }
 
+/// What the household knows about a recipe.
+struct HouseholdRecipeDTO: Decodable {
+    var lastMade: Date?
+    init(from decoder: Decoder) throws { lastMade = try decoder.fields().date("lastMade", "last_made") }
+}
+
+struct TimelineEventDTO: Decodable {
+    var id: UUID, userID: UUID?, message: String
+    init(from decoder: Decoder) throws {
+        let c = try decoder.fields()
+        guard let id = c.uuid("id") else { throw MealieError.badResponse }
+        self.id = id
+        userID = c.uuid("userId", "user_id")
+        message = c.string("eventMessage", "event_message") ?? ""
+    }
+}
+
 struct IDDTO: Decodable {
     var id: UUID
     init(from decoder: Decoder) throws {

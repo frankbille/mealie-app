@@ -115,20 +115,35 @@ struct GatherPage: View {
 
 struct DonePage: View {
     let session: CookingSession
-    let close: () -> Void
+    /// Passed explicitly, like `StepPage.timers`.
+    let store: RecipeStore
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.verticalSizeClass) private var height
     @State private var appeared = false
 
     var body: some View {
-        VStack(spacing: 18) {
-            Image(systemName: "checkmark.seal.fill").font(.system(size: 96)).foregroundStyle(Theme.accent)
-                .symbolEffect(.bounce, value: reduceMotion ? false : appeared)
-            Text("Enjoy your meal!").font(.system(.largeTitle, design: .serif, weight: .bold))
-            Text(session.detail.name).font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center)
+        // Centered while it fits, scrolling when it doesn't (landscape, large text).
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(spacing: height == .compact ? 16 : 32) {
+                    VStack(spacing: height == .compact ? 8 : 18) {
+                        Image(systemName: "checkmark.seal.fill").font(.system(size: height == .compact ? 48 : 96))
+                            .foregroundStyle(Theme.accent).symbolEffect(.bounce, value: reduceMotion ? false : appeared)
+                            .accessibilityHidden(true)
+                        Text("Enjoy your meal!").font(.system(.largeTitle, design: .serif, weight: .bold))
+                            .accessibilityAddTraits(.isHeader)
+                        Text(session.detail.name).font(.title3).foregroundStyle(.secondary)
+                    }
+                    .multilineTextAlignment(.center)
+                    MadeFeedback(store: store, recipeID: session.detail.id)
+                }
+                .frame(maxWidth: 520)
+                .padding(.horizontal, 24).padding(.vertical, height == .compact ? 8 : 20)
+                .frame(maxWidth: .infinity, minHeight: proxy.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
         }
-        .padding(32).frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear { appeared = true }
-        .accessibilityElement(children: .combine)
     }
 }
 
