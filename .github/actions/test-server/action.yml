@@ -11,8 +11,9 @@ runs:
         path: .build/mealie-server
         key: mealie-server-${{ runner.arch }}-${{ hashFiles('scripts/ci_server.sh', 'scripts/seed_dev_server.py', 'scripts/seed/**') }}
     - if: steps.cache.outputs.cache-hit != 'true'
-      shell: bash
-      run: brew install uv
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        enable-cache: false # the installed server is cached instead
     - name: Start the test server
       shell: bash
       run: scripts/ci_server.sh
