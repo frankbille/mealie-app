@@ -53,7 +53,6 @@
 		C490DB46D84681C8DDAA6735 /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5306C67DD127001037CB126 /* SearchView.swift */; };
 		C587065CD7FECCB32D0D145D /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41B31BAD31E6676885C37FCE /* Theme.swift */; };
 		C595D4641B76A2F48CA03728 /* StepImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F10177913EA35205780515 /* StepImageView.swift */; };
-		C5CDAFDF80EB4F9A4F68689E /* SmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5333B5172569685B7841114D /* SmokeTests.swift */; };
 		C96A5E5D44D1B7008DFB84AD /* MealieApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89C11EEB48AF60F6E24DCBA1 /* MealieApp.swift */; };
 		C9DF134C789AC2C69FF22018 /* IngredientLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CBFA03F172226FCA943DB80 /* IngredientLine.swift */; };
 		D04BCDDB5D86C843EA434062 /* RecipeImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 022ED3E8A42285082DF5509A /* RecipeImage.swift */; };
@@ -77,13 +76,6 @@
 			proxyType = 1;
 			remoteGlobalIDString = 9E6461793D806C1AD82C1F00;
 			remoteInfo = MealieTimers;
-		};
-		5E37730977BBDE0FF67FD6FB /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = AEE4BDE3AB29F1E839C02416 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 836704EEAB264AE401ABF476;
-			remoteInfo = Mealie;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -117,7 +109,6 @@
 		41B31BAD31E6676885C37FCE /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		4635D786F2207C23508C1454 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
 		4A8E2D4581465A93305892FC /* AppAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppAppearance.swift; sourceTree = "<group>"; };
-		5333B5172569685B7841114D /* SmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmokeTests.swift; sourceTree = "<group>"; };
 		56FA18FBB680E3024ED107E5 /* CookbooksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookbooksView.swift; sourceTree = "<group>"; };
 		5BF704F81AEBF13BBC9C11C1 /* MarkdownView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownView.swift; sourceTree = "<group>"; };
 		5D829C1B5EAF9389A60DAED8 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
@@ -128,7 +119,6 @@
 		6B395BCA9AAB4C9F56682419 /* RecipeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeModel.swift; sourceTree = "<group>"; };
 		6EDFBE2A1529B10498F2AB6B /* CookingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingView.swift; sourceTree = "<group>"; };
 		6FB72EDC48E8F4DC0C29D807 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		727EBD47F1177D064A535B61 /* MealieUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MealieUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		76312C1FAB8F1D0423DC5954 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		7BBBA1AA159CDA170A67FA30 /* RecipeIngredientsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeIngredientsView.swift; sourceTree = "<group>"; };
 		81DABD2A2ECDCE3E191DA5C2 /* KeepsScreenAwake.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepsScreenAwake.swift; sourceTree = "<group>"; };
@@ -359,7 +349,6 @@
 				9740009EFBAB845EFD134F1B /* App */,
 				8D0DB882A201D673F05D7705 /* Packages */,
 				A983670BFD5F6A49E5C391BC /* TimerWidget */,
-				D64D0335453694E2A0C27DF8 /* UITests */,
 				CB292CC8A8242D79F7B4B186 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -369,7 +358,6 @@
 			children = (
 				F74903B3FF05EB42DA0AB564 /* Mealie.app */,
 				8A8F3C8CA3536E3E1140DC2B /* MealieTimers.appex */,
-				727EBD47F1177D064A535B61 /* MealieUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -382,35 +370,9 @@
 			path = Library;
 			sourceTree = "<group>";
 		};
-		D64D0335453694E2A0C27DF8 /* UITests */ = {
-			isa = PBXGroup;
-			children = (
-				5333B5172569685B7841114D /* SmokeTests.swift */,
-			);
-			path = UITests;
-			sourceTree = "<group>";
-		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		1C2C3C05A11C1EEAD2F40605 /* MealieUITests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 2B10295036B39A29FFF8D65C /* Build configuration list for PBXNativeTarget "MealieUITests" */;
-			buildPhases = (
-				DE4E79B6E23A8EA3FE4E6A83 /* Sources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				B4D6D529963CD1649C825DF2 /* PBXTargetDependency */,
-			);
-			name = MealieUITests;
-			packageProductDependencies = (
-			);
-			productName = MealieUITests;
-			productReference = 727EBD47F1177D064A535B61 /* MealieUITests.xctest */;
-			productType = "com.apple.product-type.bundle.ui-testing";
-		};
 		836704EEAB264AE401ABF476 /* Mealie */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = D7262064A56B8CB0E56D58D8 /* Build configuration list for PBXNativeTarget "Mealie" */;
@@ -460,11 +422,6 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
-					1C2C3C05A11C1EEAD2F40605 = {
-						DevelopmentTeam = R73TT8S79V;
-						ProvisioningStyle = Automatic;
-						TestTargetID = 836704EEAB264AE401ABF476;
-					};
 					836704EEAB264AE401ABF476 = {
 						DevelopmentTeam = R73TT8S79V;
 						ProvisioningStyle = Automatic;
@@ -495,7 +452,6 @@
 			targets = (
 				836704EEAB264AE401ABF476 /* Mealie */,
 				9E6461793D806C1AD82C1F00 /* MealieTimers */,
-				1C2C3C05A11C1EEAD2F40605 /* MealieUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -529,14 +485,6 @@
 				98D1C9DA44327DE6C4C01CF9 /* TimerLink.swift in Sources */,
 				02322F17160546C3F811DB22 /* TimerLiveActivity.swift in Sources */,
 				23A65DDC4D21CA86CB1E4572 /* TimerShared.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		DE4E79B6E23A8EA3FE4E6A83 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				C5CDAFDF80EB4F9A4F68689E /* SmokeTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -601,11 +549,6 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		B4D6D529963CD1649C825DF2 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 836704EEAB264AE401ABF476 /* Mealie */;
-			targetProxy = 5E37730977BBDE0FF67FD6FB /* PBXContainerItemProxy */;
-		};
 		C08810CAA217483ECC0C4DF4 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 9E6461793D806C1AD82C1F00 /* MealieTimers */;
@@ -658,23 +601,6 @@
 				SDKROOT = iphoneos;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
-		865F7571C590CC8C50EEEDAD /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				GENERATE_INFOPLIST_FILE = YES;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = dk.frankbille.mealie.uitests;
-				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = Mealie;
 			};
 			name = Debug;
 		};
@@ -826,23 +752,6 @@
 			};
 			name = Release;
 		};
-		CAD39E242A577B37C9765D8D /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				GENERATE_INFOPLIST_FILE = YES;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = dk.frankbille.mealie.uitests;
-				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = Mealie;
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -851,15 +760,6 @@
 			buildConfigurations = (
 				08DDD6891432C622B6EBB116 /* Debug */,
 				517719DA67240DF08FA0B487 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Debug;
-		};
-		2B10295036B39A29FFF8D65C /* Build configuration list for PBXNativeTarget "MealieUITests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				865F7571C590CC8C50EEEDAD /* Debug */,
-				CAD39E242A577B37C9765D8D /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

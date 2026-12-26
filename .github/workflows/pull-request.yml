@@ -31,69 +31,61 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: brew install xcodegen
-      - name: Start the test server
-        run: scripts/ci_server.sh
+      # Mealie is installed and seeded while the tests are built.
       - name: Tests
-        working-directory: Packages/MealieKit
         env:
           MEALIE_TEST_URL: http://localhost:9925
-        run: swift test
+        run: |
+          scripts/ci_server.sh & server=$!
+          swift build --package-path Packages/MealieKit --build-tests
+          wait $server
+          swift test --package-path Packages/MealieKit --skip-build
       - name: Release build and Danish translations
         if: ${{ !cancelled() }}
         run: scripts/check_strings.sh
 
-  # iOS 26, the oldest system the app supports. The simulators of iOS 27 are far too slow on GitHub's Macs.
+  # Opens the app, nothing more: with Xcode's UI tests this takes over ten minutes on these Macs. There are other Macs with
+  # simulators for iOS 26, but jobs for them often found none that was free.
   smoke:
-    name: Smoke test on iPhone and iPad
-    runs-on: macos-26
-    timeout-minutes: 25
+    name: App starts on ${{ matrix.device }}
+    runs-on: xcode-27
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {device: iPhone, simulator: iPhone 18 Pro}
+          - {device: iPad, simulator: iPad Pro 11-inch (M5)}
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app
+      SIMULATOR: ${{ matrix.simulator }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - run: brew install xcodegen
-      - name: Find the simulators
-        run: |
-          udid() {
-            xcrun simctl list devices available --json | jq -er --arg name "$1" \
-              '[.devices | to_entries[] | select(.key | endswith("iOS-26-5")) | .value[] | select(.name == $name) | .udid][0]'
-          }
-          iphone=$(udid 'iPhone 17 Pro'); ipad=$(udid 'iPad Pro 11-inch (M5)')
-          printf 'IPHONE=%s\nIPAD=%s\n' "$iphone" "$ipad" >> "$GITHUB_ENV"
-      # Before a simulator is started: next to one that is starting, the build takes three times as long.
+      # The simulator starts after the build: next to one that is starting, the build takes three times as long.
       - name: Build
-        id: build
-        run: scripts/bt.sh "$IPHONE"
-      - name: iPhone
-        run: xcrun simctl bootstatus "$IPHONE" -b >/dev/null && scripts/ui_test.sh "$IPHONE" iPhone
-      - name: iPad
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: xcrun simctl shutdown "$IPHONE"; xcrun simctl bootstatus "$IPAD" -b >/dev/null && scripts/ui_test.sh "$IPAD" iPad
-      - name: Keep the screenshots
+        run: |
+          id=$(xcrun simctl list devices available --json | jq -er --arg name "$SIMULATOR" \
+            '[.devices | to_entries | sort_by(.key)[] | select(.key | contains("iOS-27")) | .value[] | select(.name == $name) | .udid] | last // error("not found")')
+          echo "SIMULATOR_ID=$id" >> "$GITHUB_ENV"
+          scripts/build.sh "$id"
+      - name: Open the main screens
+        run: scripts/smoke.sh "$SIMULATOR_ID" ${{ matrix.device }}
+      - name: Keep the pictures
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: screenshots
-          path: .build/ui/*/*.png
+          name: screenshots-${{ matrix.device }}
+          path: .build/ui/${{ matrix.device }}/*.png
           include-hidden-files: true # .build
           retention-days: 30
-      - name: Keep the logs
-        if: ${{ !cancelled() }}
+      - name: Keep the build log of a failed run
+        if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: logs
-          path: |
-            .build/bt.log
-            .build/ui/*.log
-          include-hidden-files: true
-          retention-days: 7
-      - name: Keep the result bundles of a failed run
-        if: ${{ failure() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: results
-          path: .build/ui/*.xcresult
+          name: log-${{ matrix.device }}
+          path: .build/build.log
           include-hidden-files: true
           retention-days: 7

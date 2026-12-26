@@ -53,16 +53,17 @@ The result of every piece of work is a pull request to `main`, tested and ready 
 ## Testing
 
 Test in the package (`swift test`, seconds) rather than in a simulator (minutes): put what the app decides in `App/Logic`, with
-its tests in `Packages/MealieKit/Tests/MealieKitTests/App`. The UI tests are only a smoke test and should stay that small.
-GitHub runs everything on every pull request, also drafts: package tests, translations, a Release build, and the smoke test on iPhone and iPad.
+its tests in `Packages/MealieKit/Tests/MealieKitTests/App`. There are no UI tests, on purpose: GitHub should be done within 10 minutes.
+It runs everything on every pull request, also drafts: package tests, translations, a Release build, and a check that the app starts
+and draws its main screens on iPhone and iPad. Nothing taps through the app, so do that yourself for what you changed.
 
 1. While working: `scripts/test_changed.sh <udid>` runs what covers the changes. One simulator is enough. Look at the screens you
    changed in the simulator too, on iPhone and iPad; launch arguments open them directly (see `docs/ARCHITECTURE.md`), and
    `xcrun simctl io <udid> screenshot <file>` takes the picture. What no automatic test covers is listed at the end of that file.
 2. Push early and open the pull request as a **draft** (`gh pr create --draft`), then follow it with `gh pr checks --watch`.
    A new push cancels the run in progress, so collect fixes instead of pushing each one.
-3. The smoke test's own screenshots: `gh run download <run> -n screenshots -D .build/ui/ci`. `logs` has the logs, and when a run
-   fails `results` has the result bundles.
+3. Look at GitHub's own pictures: `gh run download <run> -n screenshots-iPhone -D .build/ui/ci-iPhone` (and `-iPad`).
+   A job that found no free Mac is cancelled: `gh run rerun <run> --failed`.
 4. When all checks pass and the screenshots look right, finish the description and mark it ready: `gh pr ready`.
 
 ## Text

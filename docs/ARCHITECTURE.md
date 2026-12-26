@@ -72,18 +72,19 @@ Single sign-on: run `python3 scripts/mock_oidc.py` and recreate the container wi
 -e OIDC_CONFIGURATION_URL=http://host.docker.internal:9555/.well-known/openid-configuration -e OIDC_CLIENT_ID=mealie -e OIDC_CLIENT_SECRET=secret
 -e OIDC_PROVIDER_NAME=TestID`. Try it by hand: no test signs in through a browser.
 
-Tests: nearly everything is tested on the Mac with `swift test` in `Packages/MealieKit`, against a fake server, and takes seconds.
-`UITests/SmokeTests.swift` only shows, on the built-in sample recipes, that the app starts, that its main screens open and that cooking
-works: `scripts/bt.sh <simulator>`, then `scripts/ui_test.sh <simulator> <output>`, with screenshots in `.build/ui/<output>`. Simulators are
-slow, so put new tests in the package and move the code they need to `App/Logic`. `scripts/test_changed.sh [simulator]` runs what
-covers the changes since `main`.
+Tests: everything that can be is tested on the Mac with `swift test` in `Packages/MealieKit`, against a fake server, and takes seconds.
+There are no UI tests. `scripts/build.sh <simulator>` and then `scripts/smoke.sh <simulator> <output>` only show that the app starts: it
+opens the main screens on the built-in sample recipes, fails if one stays empty or the app stops, and leaves pictures in
+`.build/ui/<output>`. It taps nothing. Simulators are slow, so put new tests in the package and move the code they need to `App/Logic`.
+`scripts/test_changed.sh [simulator]` runs what covers the changes since `main`.
 
-GitHub Actions (`.github/workflows/pull-request.yml`) runs all of it on every pull request, drafts included. The package tests, the
-translations and the Release build use the newest Xcode; the smoke test uses Xcode 26 with iOS 26 simulators, because iOS 27 ones take
-over ten minutes for it on GitHub's Macs. For public repositories those have 3 cores and 7 GB, and there are often too few of them: a job
-can wait for minutes, and is cancelled if there is no Mac within 15 ("The job was not acquired by Runner"). Then run it again:
-`gh run rerun <run> --failed`. They can't run Docker, so `scripts/ci_server.sh` installs a fixed version of Mealie from source and seeds
-it, for the package's `LiveTests`. Raise its `version` when the app should be tested with a newer Mealie.
+GitHub Actions (`.github/workflows/pull-request.yml`) runs all of it on every pull request, drafts included, with the newest Xcode and
+iOS 27 simulators. For public repositories its Macs have 3 cores and 7 GB, and there are often too few of them: a job can wait for
+minutes, and is cancelled if there is no Mac within 15 ("The job was not acquired by Runner"). Then run it again:
+`gh run rerun <run> --failed`. The Macs with iOS 26 simulators (`macos-26`) were the hardest to get, so nothing on GitHub runs the app
+on the oldest system it supports; try larger changes on an iOS 26 simulator. GitHub's Macs can't run Docker, so
+`scripts/ci_server.sh` installs a fixed version of Mealie from source and seeds it, for the package's `LiveTests`. Raise its `version`
+when the app should be tested with a newer Mealie.
 
 The app is in English and Danish (string catalogs in `App/Resources` and MealieKit); run `scripts/check_strings.sh` after changing any text.
 
@@ -107,17 +108,12 @@ Pitfalls:
   alarm scheduled. A timer is only marked as having one after `schedule` returns.
 - A `contextMenu` on a button with `glassEffect(.interactive())` around it never opens: the glass takes the long press.
   Put the glass inside the button's label.
-- A test run that starts right after another can report "Critical process MealieTimers crashed": the system launched the
-  extension while the app was being reinstalled (`Invalid bundle record` in the log). Run that test again.
 - Remove the test server afterwards with `docker rm -f mealie-app-dev`. If it was already running, another session is probably
   using it: share it, and leave it running.
-- Run one build at a time in a checkout. After one build, tests can run on two simulators at the same time.
-- `ui_test.sh` replaces earlier output with the same name. Tests can fail to start with "Busy" on a simulator that has just booted;
-  restart the simulator and run again.
-- When a button or title is renamed, search `UITests` for the old text.
+- Run one build at a time in a checkout. After one build, `smoke.sh` can run on two simulators at the same time.
 - Xcode may rewrite the `.xcstrings` files when building. If only their formatting changed, that is harmless; commit it.
 - After merging branches that both added files, run `xcodegen generate` rather than merging `project.pbxproj` by hand.
 
-No automatic test covers these, so try them in a simulator when changing them: system alarms, the Live Activity and the Dynamic Island,
+No automatic test covers these, so try them in a simulator when changing them: anything that is tapped or swiped, system alarms, the Live Activity and the Dynamic Island,
 notifications, single sign-on in the browser, the share sheet, keyboard control on iPad, layout in landscape, and how the Danish text fits.
-Not tested so far: the app's keyboard control on a real iPad, and iOS 27 in a simulator.
+Not tested so far: the app's keyboard control on a real iPad.
