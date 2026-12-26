@@ -106,6 +106,9 @@ Pitfalls:
   `xcrun simctl uninstall <id> dk.frankbille.mealie`.
 - Read `AlarmManager.alarms` when deciding what is gone, not the value from `alarmUpdates`, which can predate the last
   alarm scheduled. A timer is only marked as having one after `schedule` returns.
+- Calls to AlarmKit, notifications and `AVAudioSession` can wait for a system service. On the main thread at launch that keeps the
+  screen empty for as long as the service is busy, so `SystemTimerAlerts` makes the first two on queues of their own. To check: freeze the service
+  of your own simulator (`kill -STOP` on its `mobiletimerd` or `usernotificationsd`, later `kill -CONT`) and run `smoke.sh`.
 - A `contextMenu` on a button with `glassEffect(.interactive())` around it never opens: the glass takes the long press.
   Put the glass inside the button's label.
 - Remove the test server afterwards with `docker rm -f mealie-app-dev`. If it was already running, another session is probably
