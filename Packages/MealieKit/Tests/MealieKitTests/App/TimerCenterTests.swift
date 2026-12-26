@@ -129,7 +129,7 @@ import Testing
         start(center, seconds: 300)
         try await eventually("both scheduled") { center.timers.allSatisfy { $0.hasSystemAlarm == true } }
         let stopped = center.timers[0].id, kept = center.timers[1].id
-        alerts.alarmIDs?.remove(stopped)
+        alerts.registered?.remove(stopped)
         alerts.alarmsChanged()
         try await eventually("timer gone") { center.timer(stopped) == nil }
         #expect(center.timers.map(\.id) == [kept])
@@ -139,17 +139,48 @@ import Testing
         let center = try await launch()
         start(center)
         try await eventually("scheduled") { center.timers.first?.hasSystemAlarm == true }
-        alerts.alarmIDs = nil
+        alerts.registered = nil
         let reads = alerts.alarmIDReads
         alerts.alarmsChanged()
         try await eventually("change handled") { alerts.alarmIDReads > reads }
         #expect(center.timers.count == 1)
     }
 
+    @Test func anAlarmScheduledWhileTheSystemIsAskedIsNotTakenForAStoppedOne() async throws {
+        let center = try await launch()
+        start(center, seconds: 600)
+        try await eventually("scheduled") { center.timers.first?.hasSystemAlarm == true }
+        var isReading = false, answered = false
+        alerts.whileReading = {
+            isReading = true
+            while center.timers.filter({ $0.hasSystemAlarm == true }).count < 2 { await Task.yield() }
+            answered = true
+        }
+        alerts.alarmsChanged()
+        try await eventually("asked") { isReading }
+        start(center, seconds: 300)
+        try await eventually("answered") { answered }
+        let reads = alerts.alarmIDReads
+        alerts.alarmsChanged() // handled only after the first one
+        try await eventually("handled") { alerts.alarmIDReads > reads }
+        #expect(center.timers.count == 2)
+    }
+
+    @Test func anAlarmServiceThatNeverAnswersHoldsNothingUp() async throws {
+        alerts.whileReading = { try? await Task.sleep(for: .seconds(3600)) }
+        try save([timer(endsIn: -1), timer(endsIn: 600)])
+        let center = TimerCenter(defaults: test.defaults, alerts: alerts)
+        #expect(center.bannerTimers.count == 1 && center.pillTimers.count == 1 && alerts.isSounding)
+        start(center)
+        #expect(center.pillTimers.count == 2)
+        center.reset()
+        #expect(center.timers.isEmpty && !alerts.isSounding)
+    }
+
     @Test func atLaunchStrayAlarmsAreRemovedAndTimersWithAnAlarmAreMarked() async throws {
         let saved = timer(endsIn: 600), stray = UUID()
         try save([saved])
-        alerts.alarmIDs = [saved.id, stray]
+        alerts.registered = [saved.id, stray]
         let center = try await launch()
         #expect(alerts.removedAlarms == [stray])
         #expect(center.timers.map(\.hasSystemAlarm) == [true])
@@ -171,21 +202,21 @@ import Testing
     @Test func aSystemAlarmRingingInFrontShowsNoBannerUntilTheAppIsActivatedAgain() async throws {
         let saved = timer(endsIn: 1, systemAlarm: true)
         try save([saved])
-        alerts.alarmIDs = [saved.id]
+        alerts.registered = [saved.id]
         let center = try await launch()
         #expect(center.ringing.isEmpty)
         try await eventually("rang") { !center.ringing.isEmpty }
         #expect(center.bannerTimers.isEmpty && center.pillTimers.isEmpty)
         #expect(alerts.soundStarts == 0)
         center.becameActive()
-        #expect(center.bannerTimers.map(\.id) == [saved.id])
+        try await eventually("banner") { center.bannerTimers.map(\.id) == [saved.id] }
         #expect(alerts.soundStarts == 0, "the system alarm is what sounds")
     }
 
     @Test func aSystemAlarmAlreadyRingingWhenTheAppOpensHasABanner() async throws {
         let saved = timer(endsIn: -60, systemAlarm: true)
         try save([saved])
-        alerts.alarmIDs = [saved.id]
+        alerts.registered = [saved.id]
         let center = try await launch()
         #expect(center.bannerTimers.map(\.id) == [saved.id])
         #expect(alerts.soundStarts == 0)
@@ -215,7 +246,7 @@ import Testing
 
         #expect(progress.load(soup) == nil && progress.load(bread) != nil)
         #expect(center.timers.map(\.id) == [other])
-        #expect(alerts.removedAlarms == [stopped] && alerts.alarmIDs == [other])
+        #expect(alerts.removedAlarms == [stopped] && alerts.registered == [other])
         #expect(alerts.removedPending == [stopped] && alerts.removedDelivered == [stopped])
     }
 
@@ -228,13 +259,13 @@ import Testing
         start(center)
         try await eventually("scheduled") { alerts.scheduled.count == 1 }
         let unknown = UUID(), ids = center.timers.map(\.id)
-        alerts.alarmIDs?.insert(unknown)
+        alerts.registered?.insert(unknown)
 
         center.reset()
 
         #expect(center.timers.isEmpty && center.ringing.isEmpty && !alerts.isSounding)
-        #expect(alerts.alarmIDs == [])
-        #expect(Set(alerts.removedPending).isSuperset(of: ids + [unknown]))
+        #expect(Set(alerts.removedPending).isSuperset(of: ids))
+        try await eventually("all alarms gone") { alerts.registered == [] }
         #expect(test.defaults.data(forKey: key) == nil)
         #expect(progress.load(bread) == nil)
     }

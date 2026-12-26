@@ -58,11 +58,11 @@ final class TimerCenter {
         rangWhileAway = ringing
         observer = Task { [weak self, changes = alerts.alarmChanges] in
             await self?.readAuthorization()
-            self?.matchAlarms()
-            self?.reconcile()
+            await self?.matchAlarms()
+            await self?.reconcile()
             for await _ in changes {
                 guard let self else { return }
-                reconcile()
+                await reconcile()
             }
         }
     }
@@ -104,21 +104,24 @@ final class TimerCenter {
 
     /// Sign-out: nothing of this account's cooking may linger.
     func reset() {
-        silence(timers.map(\.id) + Array(alerts.alarmIDs ?? []))
+        silence(timers.map(\.id))
         timers = []
         ringing = []
         alerts.stopSound()
         watcher?.cancel()
         defaults.removeObject(forKey: Self.key)
         CookingProgressStore(defaults: defaults).clearAll()
+        Task { await removeStrayAlarms() }
     }
 
     /// The app is in front again: permissions may have changed and alarms may have been stopped outside it.
     func becameActive() {
-        reconcile()
-        refresh()
-        rangWhileAway = ringing
-        Task { await readAuthorization() }
+        Task {
+            await reconcile() // first, or a timer stopped outside would ring here
+            refresh()
+            rangWhileAway = ringing
+            await readAuthorization()
+        }
     }
 
     // MARK: Private
@@ -196,7 +199,7 @@ final class TimerCenter {
         guard !skipsPermissions else { return }
         if !skipsAlarms {
             let allowed = await alerts.authorizeAlarms()
-            alarmsDenied = alerts.alarmsDenied
+            alarmsDenied = await alerts.alarmsDenied()
             // Cancelled, or over, while the permission prompt was up: there is nothing left to announce.
             guard let timer = timer(id), timer.remaining() >= 1 else { return }
             if allowed {
@@ -216,23 +219,31 @@ final class TimerCenter {
 
     private func readAuthorization(requestingNotifications request: Bool = false) async {
         guard !skipsPermissions else { return }
-        alarmsDenied = skipsAlarms || alerts.alarmsDenied
+        let denied = await alerts.alarmsDenied()
+        alarmsDenied = skipsAlarms || denied
         notificationsDenied = await alerts.notificationsDenied(asking: request)
     }
 
     /// A timer whose system alarm is gone was stopped or cancelled outside the app.
-    private func reconcile() {
-        // Read now rather than taken from an update, which may be older than the last alarm that was scheduled.
-        guard let ids = alerts.alarmIDs else { return }
-        timers.filter { $0.hasSystemAlarm == true && !ids.contains($0.id) }.forEach { dismiss($0.id) }
+    private func reconcile() async {
+        // Only those that had their alarm before asking: the answer may be older than one scheduled meanwhile.
+        let expected = timers.filter { $0.hasSystemAlarm == true }.map(\.id)
+        guard !expected.isEmpty, let ids = await alerts.alarmIDs() else { return }
+        expected.filter { !ids.contains($0) }.forEach(dismiss)
     }
 
     /// At launch: the app may have been killed between scheduling an alarm and saving that. Alarms without a timer are
     /// cancelled, and a timer that turns out to have one is marked, also if it is only just being scheduled.
-    private func matchAlarms() {
-        guard let ids = alerts.alarmIDs else { return }
-        ids.subtracting(timers.map(\.id)).forEach(alerts.removeAlarm)
+    private func matchAlarms() async {
+        guard let ids = await removeStrayAlarms() else { return }
         for index in timers.indices where ids.contains(timers[index].id) { timers[index].hasSystemAlarm = true }
         changed()
+    }
+
+    /// Cancels alarms that no timer belongs to, and returns all there were.
+    @discardableResult private func removeStrayAlarms() async -> Set<UUID>? {
+        guard let ids = await alerts.alarmIDs() else { return nil }
+        ids.subtracting(timers.map(\.id)).forEach(alerts.removeAlarm)
+        return ids
     }
 }

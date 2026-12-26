@@ -12,11 +12,15 @@ final class FakeTimerAlerts: TimerAlerts {
     /// Runs while the alarm permission is being asked.
     var whileAsking: () -> Void = {}
     /// nil: the system can't be asked.
-    var alarmIDs: Set<UUID>? {
-        get { alarmIDReads += 1; return registered }
-        set { registered = newValue }
+    var registered: Set<UUID>? = []
+    /// Runs after the alarms have been read, before the answer arrives.
+    var whileReading: () async -> Void = {}
+    func alarmIDs() async -> Set<UUID>? {
+        alarmIDReads += 1
+        let answer = registered
+        await whileReading()
+        return answer
     }
-    private var registered: Set<UUID>? = []
 
     private(set) var alarmIDReads = 0
     private(set) var permissionRequests = 0
@@ -42,7 +46,7 @@ final class FakeTimerAlerts: TimerAlerts {
         permissionRequests += 1
         return alarmsAllowed
     }
-    var alarmsDenied: Bool { !alarmsAllowed }
+    func alarmsDenied() async -> Bool { !alarmsAllowed }
     func scheduleAlarm(_ timer: CookTimer) async throws {
         if let scheduleError { throw scheduleError }
         scheduled.append(timer)

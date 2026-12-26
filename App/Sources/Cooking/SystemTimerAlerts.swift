@@ -5,13 +5,20 @@ import UserNotifications
 final class SystemTimerAlerts: TimerAlerts {
     private let sound = AlarmSound()
     private var center: UNUserNotificationCenter { .current() }
+    /// AlarmKit answers these only when the system's alarm service does, and blocks the thread until then.
+    /// In order, so that a removed alarm is gone from the next list.
+    private let queue = DispatchQueue(label: "dk.frankbille.mealie.alarms", qos: .userInitiated)
+
+    private func ask<Answer: Sendable>(_ question: @escaping @Sendable () -> Answer) async -> Answer {
+        await withCheckedContinuation { continuation in queue.async { continuation.resume(returning: question()) } }
+    }
 
     func authorizeAlarms() async -> Bool { await SystemAlarms.authorize() }
-    var alarmsDenied: Bool { SystemAlarms.isDenied }
-    var alarmIDs: Set<UUID>? { SystemAlarms.ids }
+    func alarmsDenied() async -> Bool { await ask { SystemAlarms.isDenied } }
+    func alarmIDs() async -> Set<UUID>? { await ask { SystemAlarms.ids } }
     var alarmChanges: AsyncStream<Void> {
         AsyncStream { continuation in
-            let task = Task {
+            let task = Task.detached {
                 for await _ in SystemAlarms.updates { continuation.yield() }
                 continuation.finish()
             }
@@ -19,7 +26,7 @@ final class SystemTimerAlerts: TimerAlerts {
         }
     }
     func scheduleAlarm(_ timer: CookTimer) async throws { try await SystemAlarms.schedule(timer) }
-    func removeAlarm(_ id: UUID) { SystemAlarms.remove(id) }
+    func removeAlarm(_ id: UUID) { queue.async { SystemAlarms.remove(id) } }
 
     func notificationsDenied(asking: Bool) async -> Bool {
         var settings = await center.notificationSettings()
