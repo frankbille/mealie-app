@@ -25,6 +25,8 @@ struct Harness {
     func signedInStore(headers: [HTTPHeader] = []) async throws -> RecipeStore {
         try await signIn(headers: headers)
         guard case .signedIn(let store) = session.phase else { throw MealieError.badResponse }
+        // Let sign-in's sync start, so this call joins it. Started later it would run on into the test.
+        await Task.yield()
         await store.sync(force: true)
         return store
     }

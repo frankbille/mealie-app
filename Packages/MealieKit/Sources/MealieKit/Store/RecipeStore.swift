@@ -13,6 +13,8 @@ public final class RecipeStore {
     public private(set) var tags: [Organizer] = []
     public private(set) var tools: [Organizer] = []
     public private(set) var cookbooks: [Cookbook] = []
+    /// Newest entry per recipe; read through `madeEntry(for:)`, which leaves out those too old to change.
+    private var made: [UUID: MadeEntry] = [:]
     public private(set) var syncState: SyncState = .idle
     public private(set) var lastSync: Date?
     /// Bytes used by the database and photos.
@@ -41,6 +43,8 @@ public final class RecipeStore {
     @ObservationIgnored private var settle: Task<Void, Never>?
     /// Image runs started so far.
     @ObservationIgnored private var imageRuns = 0
+    /// Recipes cooked or rated since launch: a library snapshot may be older than that.
+    @ObservationIgnored private var changed: Set<UUID> = []
     @ObservationIgnored private var refreshedAt: [UUID: Date] = [:]
     /// How often opening a recipe asks the server about it.
     @ObservationIgnored var refreshInterval: TimeInterval = 60
@@ -50,6 +54,8 @@ public final class RecipeStore {
         var database: AppDatabase
         var engine: SyncEngine
         var client: APIClient
+        /// Goes into the subject of timeline entries.
+        var displayName: String
         var needsReauthentication: @MainActor () -> Void
     }
 
@@ -61,6 +67,7 @@ public final class RecipeStore {
         if UserDefaults.standard.object(forKey: Self.photosKey) != nil { downloadsAllPhotos = UserDefaults.standard.bool(forKey: Self.photosKey) }
         // Synchronous so the first frame already shows the library.
         if let library = try? backend.database.loadLibrary() { assign(library) }
+        for entry in backend.database.madeEntries(after: Date().addingTimeInterval(-MadeEntry.lifetime)) { made[entry.recipeID] = entry }
         lastSync = backend.database.meta("lastSync").flatMap(Double.init).map { Date(timeIntervalSince1970: $0) }
         let events = backend.engine.events
         listener = Task { [weak self] in
@@ -131,8 +138,87 @@ public final class RecipeStore {
         recipes[position].isFavorite.toggle()
         guard let backend else { return }
         try? backend.database.queueFavorite(id, recipes[position].isFavorite)
-        Task { await backend.engine.flushQuietly() }
+        sendQueued()
     }
+
+    /// The latest cooking registered on this device, while it can still be changed.
+    public func madeEntry(for recipeID: UUID, now: Date = .now) -> MadeEntry? {
+        made[recipeID].flatMap { now.timeIntervalSince($0.madeAt) < MadeEntry.lifetime ? $0 : nil }
+    }
+
+    /// Registers that the recipe was cooked. Does nothing when that cooking is already registered.
+    public func recordMade(_ recipeID: UUID, now: Date = .now) {
+        guard let position = position(of: recipeID), madeEntry(for: recipeID, now: now) == nil else { return }
+        let entry = MadeEntry(recipeID: recipeID, madeAt: now)
+        made[recipeID] = entry
+        guard let backend else {
+            recipes[position].lastMade = max(entry.madeAt, recipes[position].lastMade ?? .distantPast)
+            return
+        }
+        let name = backend.displayName
+        try? backend.database.insertMade(entry, subject: String(localized: "\(name) made this", bundle: .module))
+        showStored(recipeID)
+        sendQueued()
+    }
+
+    /// Takes back `recordMade`, note included.
+    public func undoMade(_ recipeID: UUID) {
+        guard let entry = madeEntry(for: recipeID), let position = position(of: recipeID) else { return }
+        made[recipeID] = nil
+        guard let backend else { recipes[position].lastMade = nil; return }
+        try? backend.database.undoMade(entry.id)
+        showStored(recipeID)
+        sendQueued()
+    }
+
+    /// How it turned out; an empty note removes it. Needs an entry that can still be changed.
+    public func setMadeNote(_ note: String, for recipeID: UUID) {
+        guard var entry = madeEntry(for: recipeID) else { return }
+        entry.note = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        made[recipeID] = entry
+        guard let backend else { return }
+        try? backend.database.setMadeNote(entry.id, entry.note)
+        sendQueued()
+    }
+
+    /// The user's own rating in whole stars; nil removes it.
+    public func setRating(_ stars: Int?, for recipeID: UUID) {
+        guard let position = position(of: recipeID) else { return }
+        let value = stars.map { Double(min(max($0, 1), 5)) }
+        guard let backend else {
+            recipes[position].userRating = value
+            recipes[position].rating = value
+            return
+        }
+        try? backend.database.queueRating(recipeID, value ?? 0)
+        showStored(recipeID)
+        sendQueued()
+    }
+
+    /// Takes one recipe's cooked date and rating from the database, with what is waiting to be sent.
+    private func showStored(_ id: UUID) {
+        changed.insert(id)
+        guard let position = position(of: id), let values = backend?.database.shownValues(of: id) else { return }
+        recipes[position].lastMade = values.lastMade
+        recipes[position].userRating = values.userRating
+        recipes[position].rating = values.rating
+    }
+
+    /// Sends in the background, also when the phone is locked right after.
+    private func sendQueued() {
+        guard let engine = backend?.engine else { return }
+        #if canImport(UIKit)
+        let assertion = BackgroundAssertion {}
+        #endif
+        Task {
+            await engine.flushQuietly()
+            #if canImport(UIKit)
+            assertion.end()
+            #endif
+        }
+    }
+
+    private func position(of id: UUID) -> Int? { summary(for: id) == nil ? nil : index?[id] }
 
     /// Incremental refresh. Cheap when nothing changed; coalesces concurrent calls. Without `force`,
     /// does nothing if the last sync was under a minute ago.
@@ -180,6 +266,7 @@ public final class RecipeStore {
                 if let i = library.recipes.firstIndex(where: { $0.id == entry.id }) { library.recipes[i].isFavorite = entry.favorite }
             }
             assign(library)
+            for id in changed { showStored(id) }
         case .lastSync(let date): lastSync = date
         case .needsReauthentication: backend?.needsReauthentication()
         case .storage(let bytes): if bytes != storageBytes { storageBytes = bytes }

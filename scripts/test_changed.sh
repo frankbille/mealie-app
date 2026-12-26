@@ -12,10 +12,12 @@ for file in $files; do
     UITests/UITestCase.swift) wide=1;;
     UITests/*Tests.swift) ui="$ui $(basename "$file" .swift)";;
     *.xcstrings) ui="$ui DanishTests";;
+    App/Sources/Cooking/MadeFeedback.swift) ui="$ui MadeTests";;
     App/Sources/Cooking/*|TimerWidget/*) ui="$ui CookingTests";;
     App/Sources/Library/*) ui="$ui LibraryTests";;
     App/Sources/Recipe/RecipeSharing.swift) ui="$ui ShareTests";;
     App/Sources/Recipe/StepImageView.swift|App/Sources/Recipe/MarkdownView.swift) ui="$ui StepImageTests";;
+    App/Sources/Recipe/RecipeHeader.swift) ui="$ui MadeTests JourneyTests LibraryTests";;
     App/Sources/Recipe/*) ui="$ui JourneyTests LibraryTests";;
     App/Sources/Settings/*|App/Sources/Shared/AppAppearance.swift) ui="$ui AppearanceTests";;
     App/Sources/SignIn/*|*/MealieKit/Auth/*) ui="$ui SignInTests";;
