@@ -1,11 +1,11 @@
 #!/bin/sh
 # Makes the Release build, then fails on strings without a Danish translation, catalog keys no longer in code and mismatched
-# format specifiers. While building, the compiler lists the strings it finds in the code (.stringsdata).
+# format specifiers. The build is not optimised, which halves its time. While building, the compiler lists the strings it finds in the code (.stringsdata).
 set -eu
 cd "$(dirname "$0")/.."
 xcodegen generate --quiet
 xcodebuild -quiet -project Mealie.xcodeproj -scheme Mealie -configuration Release -destination 'generic/platform=iOS' \
-  -derivedDataPath .build/dd-release CODE_SIGNING_ALLOWED=NO build
+  -derivedDataPath .build/dd-release CODE_SIGNING_ALLOWED=NO SWIFT_OPTIMIZATION_LEVEL=-Onone GCC_OPTIMIZATION_LEVEL=0 build
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 python3 -I - "$tmp" <<'P'
 import glob, json, os, re, shutil, subprocess, sys
