@@ -28,7 +28,7 @@ catalogs = {
     "App/Resources/Localizable.xcstrings": "Mealie",
     "App/Resources/InfoPlist.xcstrings": None, # not used from code
     "TimerWidget/Localizable.xcstrings": "MealieTimers",
-    "Packages/MealieKit/Sources/MealieKit/Resources/Localizable.xcstrings": "MealieKit-t",
+    "Packages/MealieKit/Sources/MealieKit/Resources/Localizable.xcstrings": "MealieKit*", # "MealieKit" with Xcode 26, "MealieKit-t" with 27
 }
 SPEC = re.compile(r"%(?:(\d+)\$)?[-+0#']*\d*(?:\.\d+)?((?:hh|h|ll|l|q|z)?[@dioux XfFeEgGcsp%])".replace(" ", ""))
 

@@ -1,8 +1,8 @@
 name: Pull request
 
 # Drafts are tested too, so a pull request can be opened early to run everything. main only changes through pull requests.
-# One job, because GitHub is often short of Macs and each job waits for its own. No simulator: on these Macs it needs minutes to start
-# and then often stalls. scripts/smoke.sh shows on your own Mac that the app starts.
+# On Intel Macs, because those are free at once; for the others a job often waits longer than it runs. They have no Xcode 27, and are too
+# slow for simulators: scripts/smoke.sh shows on your own Mac that the app starts.
 on:
   pull_request:
   workflow_dispatch:
@@ -15,23 +15,18 @@ permissions:
   contents: read
 
 env:
-  HOMEBREW_NO_AUTO_UPDATE: 1
-  HOMEBREW_NO_INSTALL_CLEANUP: 1
+  DEVELOPER_DIR: /Applications/Xcode_26.6.app
 
 jobs:
-  # The newest Xcode, which is what the app is installed with.
   tests:
-    name: Tests, translations and Release build
-    runs-on: xcode-27
+    name: Tests
+    runs-on: macos-26-intel
     timeout-minutes: 20
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_27.3.app
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      - run: brew install xcodegen
       # Mealie is installed and seeded while the tests are built.
       - name: Tests
         env:
@@ -41,6 +36,25 @@ jobs:
           swift build --package-path Packages/MealieKit --build-tests
           wait $server
           swift test --package-path Packages/MealieKit --skip-build
+
+  release:
+    name: Release build and translations
+    runs-on: macos-26-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Homebrew has no ready-made one for Intel and takes ten minutes to compile it.
+      - name: Install XcodeGen
+        env:
+          VERSION: 2.49.1
+          SHA256: 85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sSfL --retry 3 -o xcodegen.zip "https://github.com/yonaskolb/XcodeGen/releases/download/$VERSION/xcodegen.zip"
+          echo "$SHA256  xcodegen.zip" | shasum -a 256 -c
+          unzip -q xcodegen.zip
+          echo "$PWD/xcodegen/bin" >> "$GITHUB_PATH"
       - name: Release build and Danish translations
-        if: ${{ !cancelled() }}
         run: scripts/check_strings.sh
