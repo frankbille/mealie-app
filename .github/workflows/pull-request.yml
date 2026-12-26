@@ -21,12 +21,23 @@ jobs:
   tests:
     name: Tests
     runs-on: macos-26-intel
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      # For the Mealie server. Downloads here give up and try again, so that a stalled one can't hold up the job.
+      - name: Install uv
+        env:
+          VERSION: 0.14.0
+          SHA256: 07fdb9ee2c47f75a690aa112499a47795d16f4d4c6003e1fb039d129a7f75f45
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sSfL --connect-timeout 10 --max-time 60 --retry 3 --retry-all-errors -o uv.tar.gz \
+            "https://github.com/astral-sh/uv/releases/download/$VERSION/uv-x86_64-apple-darwin.tar.gz"
+          echo "$SHA256  uv.tar.gz" | shasum -a 256 -c
+          tar xzf uv.tar.gz
+          echo "$PWD/uv-x86_64-apple-darwin" >> "$GITHUB_PATH"
       # Mealie is installed and seeded while the tests are built.
       - name: Tests
         env:
@@ -40,7 +51,7 @@ jobs:
   release:
     name: Release build and translations
     runs-on: macos-26-intel
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,7 +63,8 @@ jobs:
           SHA256: 85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
         run: |
           cd "$RUNNER_TEMP"
-          curl -sSfL --retry 3 -o xcodegen.zip "https://github.com/yonaskolb/XcodeGen/releases/download/$VERSION/xcodegen.zip"
+          curl -sSfL --connect-timeout 10 --max-time 60 --retry 3 --retry-all-errors -o xcodegen.zip \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/$VERSION/xcodegen.zip"
           echo "$SHA256  xcodegen.zip" | shasum -a 256 -c
           unzip -q xcodegen.zip
           echo "$PWD/xcodegen/bin" >> "$GITHUB_PATH"

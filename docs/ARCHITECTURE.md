@@ -78,7 +78,7 @@ opens the main screens on the built-in sample recipes, fails if one stays empty 
 `.build/ui/<output>`. It taps nothing, and takes under a minute. Simulators are slow, so put new tests in the package and move the code they need to `App/Logic`.
 `scripts/test_changed.sh [simulator]` runs what covers the changes since `main`.
 
-GitHub Actions (`.github/workflows/pull-request.yml`) runs the package tests in one job, and a Release build with the Danish check in another,
+GitHub Actions (`.github/workflows/pull-request.yml`) runs the package tests in one job, and a Release build (not optimised) with the Danish check in another,
 on every pull request, drafts included. That takes about 8 minutes. The jobs use Intel Macs (`macos-26-intel`), because those started at
 once, while jobs for the other free Macs waited up to 50 minutes. They only have Xcode 26, so Xcode 27, which the app is installed with, is
 only tested here. Nothing on GitHub starts the app: run `smoke.sh` here before finishing, also on an iOS 26 simulator, the oldest
