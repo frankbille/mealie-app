@@ -316,7 +316,23 @@ final class CookingTests: UITestCase {
         sleep(2)
     }
 
+    /// The system can take many seconds to draw the timer, and before that a touch does nothing or only opens the app.
+    /// The island is wider then: black beside its usual place, where there is otherwise wallpaper.
+    private func waitForTimerInIsland() {
+        let shown = poll(timeout: 25) {
+            let image = XCUIScreen.main.screenshot().image, scale = CGFloat(image.cgImage!.width) / image.size.width
+            let beside = CGRect(x: image.size.width / 2 - 86, y: 28, width: 4, height: 4)
+            var pixel: [UInt8] = [255]
+            CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 1, space: CGColorSpaceCreateDeviceGray(),
+                      bitmapInfo: CGImageAlphaInfo.none.rawValue)!
+                .draw(image.cgImage!.cropping(to: beside.applying(CGAffineTransform(scaleX: scale, y: scale)))!, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+            return pixel[0] < 10
+        }
+        XCTAssertTrue(shown, "no timer in the Dynamic Island")
+    }
+
     private func expandIsland() {
+        waitForTimerInIsland()
         springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 30)).press(forDuration: 1.5)
         sleep(1)
     }
@@ -392,7 +408,8 @@ final class CookingTests: UITestCase {
         let allow = springboard.buttons["Allow"]
         if allow.waitForExistence(timeout: 5) { allow.tap() }
         XCTAssertTrue(pill.waitForExistence(timeout: 5)); sleep(2)
-        XCUIDevice.shared.press(.home); sleep(2)
+        XCUIDevice.shared.press(.home)
+        waitForTimerInIsland()
         springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: -60, dy: 30)).tap()
         assertStep(2)
     }
@@ -400,7 +417,7 @@ final class CookingTests: UITestCase {
     func testCancelFromLiveActivity() throws {
         try XCTSkipIf(isPad, "no Dynamic Island")
         launchWithAlarm()
-        XCUIDevice.shared.press(.home); sleep(2)
+        XCUIDevice.shared.press(.home)
         expandIsland()
         let cancel = springboard.buttons["Cancel"].firstMatch
         XCTAssertTrue(cancel.waitForExistence(timeout: 5), "no cancel button on the Live Activity")
