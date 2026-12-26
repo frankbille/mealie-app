@@ -16,7 +16,7 @@ struct SignInView: View {
 
     init(reauthenticating: Bool = false) {
         self.reauthenticating = reauthenticating
-        _model = State(initialValue: SignInModel())
+        _model = State(initialValue: SignInModel(authenticate: WebAuthenticator().authenticate))
     }
 
     var body: some View {

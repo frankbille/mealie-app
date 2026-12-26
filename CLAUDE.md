@@ -48,19 +48,21 @@ The result of every piece of work is a pull request to `main`, tested and ready 
   `git config --local user.email github@frankbille.dk`.
 - Commit along the way, in sensible steps. Never commit or push to `main` directly.
 - Never use `git push --mirror` or `--all`: local tool checkpoints (`refs/orca/`) hold the other email.
-- The GitHub repo is private. Still, never commit real server addresses, passwords, tokens or the owner's own recipes.
+- The GitHub repo is public. Never commit real server addresses, passwords, tokens or the owner's own recipes.
 
 ## Testing
 
-GitHub runs everything on every pull request, also drafts: package tests, translations, a Release build, and all UI tests on
-iPhone and iPad. Don't run the whole suite on the owner's computer; it is slow and gets in their way.
+Test in the package (`swift test`, seconds) rather than in a simulator (minutes): put what the app decides in `App/Logic`, with
+its tests in `Packages/MealieKit/Tests/MealieKitTests/App`. There are no UI tests, on purpose: GitHub should be done within 10 minutes.
+It runs the package tests, translations and a Release build on every pull request, also drafts. **Nothing on GitHub starts the app**, so
+run `scripts/smoke.sh` on iPhone and iPad before finishing, and tap through what you changed. Write the result in the pull request.
 
-1. While working: `scripts/test_changed.sh <udid>` runs what covers the changes, if that is few tests. It also says when to leave
-   it to GitHub. A single UI test: `scripts/ui_test.sh <udid> <output> Class/test`. One simulator is enough.
+1. While working: `scripts/test_changed.sh <udid>` runs what covers the changes. One simulator is enough. Look at the screens you
+   changed in the simulator too, on iPhone and iPad; launch arguments open them directly (see `docs/ARCHITECTURE.md`), and
+   `xcrun simctl io <udid> screenshot <file>` takes the picture. What no automatic test covers is listed at the end of that file.
 2. Push early and open the pull request as a **draft** (`gh pr create --draft`), then follow it with `gh pr checks --watch`.
    A new push cancels the run in progress, so collect fixes instead of pushing each one.
-3. Look at the screenshots: `gh run download <run> -n screenshots-iPhone -D .build/ui/ci-iPhone` (and `-iPad`). They are kept for
-   30 days; those of the last merged pull request serve as "before". When a run fails, `logs-<device>` has the logs and result bundle.
+3. A job that found no free Mac is cancelled: `gh run rerun <run> --failed`.
 4. When all checks pass and the screenshots look right, finish the description and mark it ready: `gh pr ready`.
 
 ## Text

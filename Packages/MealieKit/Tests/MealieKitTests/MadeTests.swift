@@ -7,14 +7,6 @@ import Testing
     /// Refused without stopping the sync, so the rest of it still runs.
     private let failing = MockResponse.json(["detail": "boom"], status: 500)
 
-    private func eventually(_ condition: () -> Bool, sourceLocation: SourceLocation = #_sourceLocation) async throws {
-        for _ in 0..<300 {
-            if condition() { return }
-            try await Task.sleep(for: .milliseconds(10))
-        }
-        Issue.record("condition not met in time", sourceLocation: sourceLocation)
-    }
-
     private func setUp() async throws -> (h: Harness, store: RecipeStore, id: UUID) {
         let h = Harness(recipes: 3)
         let store = try await h.signedInStore()
