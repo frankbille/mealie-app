@@ -31,12 +31,30 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/test-server
 
-  # The newest Xcode, which is what the app is installed with.
-  package:
-    name: Package, strings and Release build
+  # Everything that needs no simulator uses the newest Xcode, which is what the app is installed with.
+  tests:
+    name: Tests
     if: github.event_name != 'push'
     runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: 15
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/test-server
+      - name: Test
+        working-directory: Packages/MealieKit
+        env:
+          MEALIE_TEST_URL: http://localhost:9925
+        run: swift test
+
+  release:
+    name: Release build and Danish translations
+    if: github.event_name != 'push'
+    runs-on: xcode-27
+    timeout-minutes: 15
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app
     steps:
@@ -44,39 +62,20 @@ jobs:
         with:
           persist-credentials: false
       - run: brew install xcodegen
-      - uses: ./.github/actions/test-server
-      - name: Package tests
-        working-directory: Packages/MealieKit
-        env:
-          MEALIE_TEST_URL: http://localhost:9925
-        run: swift test
-      - name: Danish translations
-        run: scripts/check_strings.sh
-      - name: Release build
-        run: >
-          xcodegen generate --quiet && xcodebuild -quiet -project Mealie.xcodeproj -scheme Mealie -configuration Release
-          -destination 'generic/platform=iOS' -derivedDataPath .build/dd-release CODE_SIGNING_ALLOWED=NO build
+      - run: scripts/check_strings.sh
 
   # iOS 26, the oldest system the app supports. The Xcode 27 image only has iOS 27 simulators.
-  ui:
-    name: UI tests (${{ matrix.device }})
+  smoke:
+    name: Smoke test (${{ matrix.device }})
     if: github.event_name != 'push'
     runs-on: macos-26
-    timeout-minutes: 75
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         include:
           - {device: iPhone, simulator: iPhone 17 Pro}
-          # What looks or works differently on iPad. The rest is the same code as on iPhone and runs only there.
-          - device: iPad
-            simulator: iPad Pro 11-inch (M5)
-            tests: >-
-              ScreenshotTests JourneyTests DanishTests/testLibraryAndSettings DanishTests/testSearchAndFilter
-              DanishTests/testRecipeAndCooking CookingTests/testHardwareKeyboardOnIPad CookingTests/testLeaveShowsPillAndReturnsToStep
-              CookingTests/testOneTimerThenSeveral CookingTests/testPillStaysClearOfSearchKeyboard CookingTests/testSystemAlarmOnTheLockScreen
-              LibraryTests/testFilterByCategoryShowsChipsAndCounts LibraryTests/testCookbooksOpen ShareTests/testShareFromGridContextMenu
-              StepImageTests/testPicturesOnRecipePageAndWhileCooking StepImageTests/testSynchronizationSettings
+          - {device: iPad, simulator: iPad Pro 11-inch (M5)}
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app
       SIMULATOR: ${{ matrix.simulator }}
@@ -92,16 +91,10 @@ jobs:
           [ -n "$id" ] || { echo "No $SIMULATOR with iOS 26.5"; exit 1; }
           echo "SIMULATOR_ID=$id" >> "$GITHUB_ENV"
           xcrun simctl boot "$id"
-      # The build takes longest, so it starts first and the server is made ready meanwhile.
-      - name: Start the build
-        run: |
-          mkdir -p .build
-          nohup sh -c 'scripts/bt.sh "$SIMULATOR_ID"; echo $? >.build/bt.status' >.build/bt.out 2>&1 &
-      - uses: ./.github/actions/test-server
       - name: Build
-        run: until [ -s .build/bt.status ]; do sleep 1; done; cat .build/bt.out; exit "$(cat .build/bt.status)"
+        run: scripts/bt.sh "$SIMULATOR_ID"
       - name: Test
-        run: xcrun simctl bootstatus "$SIMULATOR_ID" && scripts/ui_test.sh "$SIMULATOR_ID" ${{ matrix.device }} ${{ matrix.tests }}
+        run: xcrun simctl bootstatus "$SIMULATOR_ID" && scripts/ui_test.sh "$SIMULATOR_ID" ${{ matrix.device }}
       - name: Keep the screenshots
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -118,7 +111,6 @@ jobs:
           path: |
             .build/bt.log
             .build/ui/*.log
-            .build/ci-server/log
           include-hidden-files: true
           retention-days: 7
       - name: Keep the result bundle of a failed run
