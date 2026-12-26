@@ -1,16 +1,35 @@
 #!/bin/sh
-# Fails on strings without a Danish translation, catalog keys no longer in code and mismatched format specifiers.
+# Makes the Release build, then fails on strings without a Danish translation, catalog keys no longer in code and mismatched
+# format specifiers. While building, the compiler lists the strings it finds in the code (.stringsdata).
 set -eu
 cd "$(dirname "$0")/.."
+xcodegen generate --quiet
+xcodebuild -quiet -project Mealie.xcodeproj -scheme Mealie -configuration Release -destination 'generic/platform=iOS' \
+  -derivedDataPath .build/dd-release CODE_SIGNING_ALLOWED=NO build
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-# Exporting rewrites the catalogs to match the code (adding and marking keys stale), so it runs on a copy.
-mkdir "$tmp/src"
-rsync -a --exclude .build --exclude .swiftpm App TimerWidget UITests Packages project.yml "$tmp/src/"
-(cd "$tmp/src" && xcodegen generate --quiet && xcodebuild -exportLocalizations -project Mealie.xcodeproj \
-  -localizationPath "$tmp/out" -exportLanguage en -exportLanguage da >"$tmp/log" 2>&1) || { tail -30 "$tmp/log"; exit 1; }
-python3 -I - "$tmp/src" <<'P'
-import glob, json, os, re, sys
-root = sys.argv[1]
+python3 -I - "$tmp" <<'P'
+import glob, json, os, re, shutil, subprocess, sys
+problems, checked = [], 0
+
+def catalog(path, target):
+    """A copy of the catalog, updated to match the code: missing keys are added and unused ones marked stale."""
+    copy = f"{sys.argv[1]}/{target}/{os.path.basename(path)}" # the tool goes by the file name
+    os.makedirs(os.path.dirname(copy))
+    shutil.copy(path, copy)
+    if target:
+        found = glob.glob(f".build/dd-release/Build/Intermediates.noindex/*/Release-iphoneos/{target}.build/Objects-normal/arm64/*.stringsdata")
+        # Files that have been moved or deleted since an earlier build leave theirs behind.
+        found = [f for f in found if os.path.exists(json.load(open(f))["source"])]
+        if not found: sys.exit(f"the build has no strings for {target}")
+        subprocess.run(["xcrun", "xcstringstool", "sync", copy, "--stringsdata", *found], check=True)
+    return json.load(open(copy))["strings"]
+
+catalogs = {
+    "App/Resources/Localizable.xcstrings": "Mealie",
+    "App/Resources/InfoPlist.xcstrings": None, # not used from code
+    "TimerWidget/Localizable.xcstrings": "MealieTimers",
+    "Packages/MealieKit/Sources/MealieKit/Resources/Localizable.xcstrings": "MealieKit-t",
+}
 SPEC = re.compile(r"%(?:(\d+)\$)?[-+0#']*\d*(?:\.\d+)?((?:hh|h|ll|l|q|z)?[@dioux XfFeEgGcsp%])".replace(" ", ""))
 
 def specifiers(text):
@@ -26,11 +45,8 @@ def units(node):
     for key, child in node.items():
         if key != "stringUnit" and isinstance(child, dict): yield from units(child)
 
-problems, checked = [], 0
-catalogs = glob.glob(f"{root}/App/**/*.xcstrings", recursive=True) + glob.glob(f"{root}/TimerWidget/*.xcstrings") + glob.glob(f"{root}/Packages/*/Sources/**/*.xcstrings", recursive=True)
-for path in catalogs:
-    name = os.path.relpath(path, root)
-    for key, entry in json.load(open(path))["strings"].items():
+for name, target in catalogs.items():
+    for key, entry in catalog(name, target).items():
         if entry.get("extractionState") == "stale":
             problems.append(f"{name}: not in code any more: {key!r}")
             continue
@@ -45,7 +61,8 @@ for path in catalogs:
         for unit in danish:
             if specifiers(unit["value"]) != specifiers(english):
                 problems.append(f"{name}: format specifiers differ: {key!r} -> {unit['value']!r}")
-if len(catalogs) < 4: problems.append(f"expected at least 4 string catalogs, found {len(catalogs)}")
+known = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "*.xcstrings"], capture_output=True, text=True, check=True).stdout.split()
+problems += [f"{name}: not checked, add it to scripts/check_strings.sh" for name in known if name not in catalogs]
 print("\n".join(sorted(problems)) or f"{checked} strings, all translated to Danish")
 sys.exit(1 if problems else 0)
 P
