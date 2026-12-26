@@ -25,7 +25,8 @@ struct Harness {
     func signedInStore(headers: [HTTPHeader] = []) async throws -> RecipeStore {
         try await signIn(headers: headers)
         guard case .signedIn(let store) = session.phase else { throw MealieError.badResponse }
-        await store.sync(force: true)
+        // Not one of its own: that could come just after this one, and then everything would be asked twice.
+        await session.firstSync?.value
         return store
     }
 
