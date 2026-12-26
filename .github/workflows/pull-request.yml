@@ -66,6 +66,7 @@ jobs:
           echo "SIMULATOR_ID=$id" >> "$GITHUB_ENV"
           scripts/build.sh "$id"
       - name: Open the library, a recipe being cooked and the first launch
+        timeout-minutes: 9 # less than the job's, so that the pictures are kept
         run: scripts/smoke.sh "$SIMULATOR_ID" ci library cooking first-launch
       - name: Keep the pictures
         if: ${{ !cancelled() }}

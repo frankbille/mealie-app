@@ -8,6 +8,8 @@ final class SystemTimerAlerts: TimerAlerts {
     /// AlarmKit answers these only when the system's alarm service does, and blocks the thread until then.
     /// In order, so that a removed alarm is gone from the next list.
     private let queue = DispatchQueue(label: "dk.frankbille.mealie.alarms", qos: .userInitiated)
+    /// Changing notifications blocks in the same way, on another service. In order, so that one is added before it is removed.
+    private let notifications = DispatchQueue(label: "dk.frankbille.mealie.notifications", qos: .userInitiated)
 
     private func ask<Answer: Sendable>(_ question: @escaping @Sendable () -> Answer) async -> Answer {
         await withCheckedContinuation { continuation in queue.async { continuation.resume(returning: question()) } }
@@ -39,17 +41,22 @@ final class SystemTimerAlerts: TimerAlerts {
 
     /// Time-sensitive delivery needs an entitlement, so these are ordinary alerts.
     func notify(_ timer: CookTimer) {
-        let content = UNMutableNotificationContent()
-        content.title = String(localized: "Timer done")
-        content.body = "\(timer.title) · \(timer.recipeName)"
-        content.sound = .default
-        let request = UNNotificationRequest(identifier: timer.id.uuidString, content: content,
-                                            trigger: UNTimeIntervalNotificationTrigger(timeInterval: max(1, timer.remaining()), repeats: false))
-        center.add(request)
+        notifications.async {
+            let content = UNMutableNotificationContent()
+            content.title = String(localized: "Timer done")
+            content.body = "\(timer.title) · \(timer.recipeName)"
+            content.sound = .default
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, timer.remaining()), repeats: false)
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: timer.id.uuidString, content: content, trigger: trigger))
+        }
     }
 
-    func removePendingNotifications(_ ids: [UUID]) { center.removePendingNotificationRequests(withIdentifiers: ids.map(\.uuidString)) }
-    func removeDeliveredNotifications(_ ids: [UUID]) { center.removeDeliveredNotifications(withIdentifiers: ids.map(\.uuidString)) }
+    func removePendingNotifications(_ ids: [UUID]) {
+        notifications.async { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids.map(\.uuidString)) }
+    }
+    func removeDeliveredNotifications(_ ids: [UUID]) {
+        notifications.async { UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ids.map(\.uuidString)) }
+    }
 
     func startSound() { sound.start() }
     func stopSound() { sound.stop() }
