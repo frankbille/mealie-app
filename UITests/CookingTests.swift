@@ -410,14 +410,15 @@ final class CookingTests: UITestCase {
 
     func testNotificationFiresInBackground() {
         // As when alarms are refused: an ordinary notification instead.
-        launch(["-resetCooking", "-noAlarms", "-recipe", soup, "-timer", "20"])
+        // Long enough to leave the app before it rings, also on a slow machine.
+        launch(["-resetCooking", "-noAlarms", "-recipe", soup, "-timer", "45"])
         let allow = springboard.buttons["Allow"]
         if allow.waitForExistence(timeout: 8) { allow.tap() }
         XCTAssertTrue(pill.waitForExistence(timeout: 3))
         XCUIDevice.shared.press(.home)
         // The banner stays on screen for only a few seconds, so poll and capture the moment it appears.
         var seen = false
-        let deadline = Date.now + 30
+        let deadline = Date.now + 50
         while !seen, Date.now < deadline {
             seen = springboard.staticTexts["Timer done"].exists || springboard.otherElements["NotificationShortLookView"].exists
             if !seen { usleep(300_000) }
