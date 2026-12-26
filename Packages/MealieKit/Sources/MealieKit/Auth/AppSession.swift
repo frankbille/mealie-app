@@ -17,7 +17,8 @@ public final class AppSession {
     @ObservationIgnored private let protocols: [AnyClass]
     @ObservationIgnored private var stored: StoredSession?
     @ObservationIgnored private var client: APIClient?
-    /// Exposed so tests can wait for the best-effort token revocation.
+    /// Exposed so tests can wait for the sync that signing in starts, and for the best-effort token revocation.
+    @ObservationIgnored private(set) var firstSync: Task<Void, Never>?
     @ObservationIgnored var revocation: Task<Void, Never>?
 
     private init(phase: Phase) {
@@ -97,7 +98,7 @@ public final class AppSession {
                 for url in siblings where url.lastPathComponent != accountDirectory(account).lastPathComponent { try? FileManager.default.removeItem(at: url) }
             }
             phase = .signedIn(store)
-            Task { await store.sync(force: true) }
+            firstSync = Task { await store.sync(force: true) }
         }
         stored = session
         self.account = account

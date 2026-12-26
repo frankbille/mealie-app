@@ -1,6 +1,5 @@
 import Foundation
 import Observation
-import UserNotifications
 
 /// Owns every running kitchen timer, app wide. State is persisted so timers survive relaunch.
 ///
@@ -32,7 +31,7 @@ final class TimerCenter {
     }
 
     @ObservationIgnored private let defaults: UserDefaults
-    @ObservationIgnored private let alarm = AlarmSound()
+    @ObservationIgnored private let alerts: TimerAlerts
     @ObservationIgnored private var watcher: Task<Void, Never>?
     @ObservationIgnored private var observer: Task<Void, Never>?
     private static let key = "cooking.timers.v1"
@@ -45,8 +44,9 @@ final class TimerCenter {
         init(from decoder: Decoder) { timer = try? CookTimer(from: decoder) }
     }
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, alerts: TimerAlerts) {
         self.defaults = defaults
+        self.alerts = alerts
         if let data = defaults.data(forKey: Self.key), let saved = try? JSONDecoder().decode([Saved].self, from: data) {
             timers = saved.compactMap(\.timer)
             dropStale()
@@ -56,13 +56,13 @@ final class TimerCenter {
         #endif
         refresh()
         rangWhileAway = ringing
-        observer = Task { [weak self] in
+        observer = Task { [weak self, changes = alerts.alarmChanges] in
             await self?.readAuthorization()
-            self?.matchAlarms()
-            self?.reconcile()
-            for await _ in SystemAlarms.updates {
+            await self?.matchAlarms()
+            await self?.reconcile()
+            for await _ in changes {
                 guard let self else { return }
-                reconcile()
+                await reconcile()
             }
         }
     }
@@ -99,26 +99,29 @@ final class TimerCenter {
         CookingProgressStore(defaults: defaults).clear(recipeID)
         let ids = timers(forRecipe: recipeID).map(\.id)
         ids.forEach(dismiss)
-        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ids.map(\.uuidString))
+        alerts.removeDeliveredNotifications(ids)
     }
 
     /// Sign-out: nothing of this account's cooking may linger.
     func reset() {
-        silence(timers.map(\.id) + Array(SystemAlarms.ids ?? []))
+        silence(timers.map(\.id))
         timers = []
         ringing = []
-        alarm.stop()
+        alerts.stopSound()
         watcher?.cancel()
         defaults.removeObject(forKey: Self.key)
         CookingProgressStore(defaults: defaults).clearAll()
+        Task { await removeStrayAlarms() }
     }
 
     /// The app is in front again: permissions may have changed and alarms may have been stopped outside it.
     func becameActive() {
-        reconcile()
-        refresh()
-        rangWhileAway = ringing
-        Task { await readAuthorization() }
+        Task {
+            await reconcile() // first, or a timer stopped outside would ring here
+            refresh()
+            rangWhileAway = ringing
+            await readAuthorization()
+        }
     }
 
     // MARK: Private
@@ -134,13 +137,13 @@ final class TimerCenter {
             // A timer that ran out long ago while the app was closed was already announced by its notification.
             if timer.hasSystemAlarm != true && now.timeIntervalSince(timer.endDate) < 20 { fired = true }
         }
-        if bannerTimers.isEmpty { alarm.stop() } else if fired { alarm.start() }
+        if bannerTimers.isEmpty { alerts.stopSound() } else if fired { alerts.startSound() }
         rearm()
     }
 
     private func silence(_ ids: [UUID]) {
-        ids.forEach(SystemAlarms.remove)
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids.map(\.uuidString))
+        ids.forEach(alerts.removeAlarm)
+        alerts.removePendingNotifications(ids)
     }
 
     private func dropStale() {
@@ -195,15 +198,15 @@ final class TimerCenter {
     private func arrangeAlert(_ id: UUID) async {
         guard !skipsPermissions else { return }
         if !skipsAlarms {
-            let allowed = await SystemAlarms.authorize()
-            alarmsDenied = SystemAlarms.isDenied
+            let allowed = await alerts.authorizeAlarms()
+            alarmsDenied = await alerts.alarmsDenied()
             // Cancelled, or over, while the permission prompt was up: there is nothing left to announce.
             guard let timer = timer(id), timer.remaining() >= 1 else { return }
             if allowed {
                 do {
-                    try await SystemAlarms.schedule(timer)
+                    try await alerts.scheduleAlarm(timer)
                     // Only now: until it is registered, its absence says nothing.
-                    guard let index = timers.firstIndex(where: { $0.id == id }) else { return SystemAlarms.remove(id) }
+                    guard let index = timers.firstIndex(where: { $0.id == id }) else { return alerts.removeAlarm(id) }
                     timers[index].hasSystemAlarm = true
                     changed()
                     return
@@ -211,45 +214,36 @@ final class TimerCenter {
             }
         }
         await readAuthorization(requestingNotifications: true)
-        if let timer = timer(id), timer.remaining() > 0 { notify(timer) }
+        if let timer = timer(id), timer.remaining() > 0 { alerts.notify(timer) }
     }
 
     private func readAuthorization(requestingNotifications request: Bool = false) async {
         guard !skipsPermissions else { return }
-        alarmsDenied = skipsAlarms || SystemAlarms.isDenied
-        let center = UNUserNotificationCenter.current()
-        var settings = await center.notificationSettings()
-        if request, settings.authorizationStatus == .notDetermined {
-            _ = try? await center.requestAuthorization(options: [.alert, .sound])
-            settings = await center.notificationSettings()
-        }
-        notificationsDenied = settings.authorizationStatus == .denied
-    }
-
-    /// Time-sensitive delivery needs an entitlement, so these are ordinary alerts.
-    private func notify(_ timer: CookTimer) {
-        let content = UNMutableNotificationContent()
-        content.title = String(localized: "Timer done")
-        content.body = "\(timer.title) · \(timer.recipeName)"
-        content.sound = .default
-        let request = UNNotificationRequest(identifier: timer.id.uuidString, content: content,
-                                            trigger: UNTimeIntervalNotificationTrigger(timeInterval: max(1, timer.remaining()), repeats: false))
-        UNUserNotificationCenter.current().add(request)
+        let denied = await alerts.alarmsDenied()
+        alarmsDenied = skipsAlarms || denied
+        notificationsDenied = await alerts.notificationsDenied(asking: request)
     }
 
     /// A timer whose system alarm is gone was stopped or cancelled outside the app.
-    private func reconcile() {
-        // Read now rather than taken from an update, which may be older than the last alarm that was scheduled.
-        guard let ids = SystemAlarms.ids else { return }
-        timers.filter { $0.hasSystemAlarm == true && !ids.contains($0.id) }.forEach { dismiss($0.id) }
+    private func reconcile() async {
+        // Only those that had their alarm before asking: the answer may be older than one scheduled meanwhile.
+        let expected = timers.filter { $0.hasSystemAlarm == true }.map(\.id)
+        guard !expected.isEmpty, let ids = await alerts.alarmIDs() else { return }
+        expected.filter { !ids.contains($0) }.forEach(dismiss)
     }
 
     /// At launch: the app may have been killed between scheduling an alarm and saving that. Alarms without a timer are
     /// cancelled, and a timer that turns out to have one is marked, also if it is only just being scheduled.
-    private func matchAlarms() {
-        guard let ids = SystemAlarms.ids else { return }
-        ids.subtracting(timers.map(\.id)).forEach(SystemAlarms.remove)
+    private func matchAlarms() async {
+        guard let ids = await removeStrayAlarms() else { return }
         for index in timers.indices where ids.contains(timers[index].id) { timers[index].hasSystemAlarm = true }
         changed()
+    }
+
+    /// Cancels alarms that no timer belongs to, and returns all there were.
+    @discardableResult private func removeStrayAlarms() async -> Set<UUID>? {
+        guard let ids = await alerts.alarmIDs() else { return nil }
+        ids.subtracting(timers.map(\.id)).forEach(alerts.removeAlarm)
+        return ids
     }
 }
